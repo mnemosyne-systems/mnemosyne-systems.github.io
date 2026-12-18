@@ -38,8 +38,8 @@
 
     <div class="hero-left">
       <a class="hero-badge" href="#whats-new">
-        <span class="hero-badge-ver">2.0</span>
-        orangu 2.0.0 is out
+        <span class="hero-badge-ver">2.1</span>
+        orangu 2.1.0 is out
         <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
       </a>
 
@@ -199,7 +199,7 @@
           </li>
           <li class="arch-part">
             <h3>orangu-server</h3>
-            <p>A native pure-Rust GGUF inference engine: model loading, tokenization, the transformer forward pass, sampling, and request scheduling — with no llama.cpp, no ggml, and no Python. It serves OpenAI- and Anthropic-compatible endpoints and a built-in web console, draws pictures, makes short video clips and speaks text aloud, and since 2.0.0 can split one model over several machines as a tree of workers.</p>
+            <p>A native pure-Rust GGUF inference engine: model loading, tokenization, the transformer forward pass, sampling, and request scheduling — with no llama.cpp, no ggml, and no Python. It serves OpenAI- and Anthropic-compatible endpoints and a built-in web console, draws pictures, makes short video clips, speaks text aloud and listens to speech, and can split one model over several machines as a tree of workers. Since 2.1.0 it also answers the OpenAI Responses API and compacts long contexts on the server side.</p>
             <div class="arch-backends">
               <span>CPU</span><span>Vulkan</span><span>Metal</span><span>CUDA</span><span>ROCm</span><span>OpenCL</span><span>NPU</span>
             </div>
@@ -352,6 +352,21 @@
           <h3>Anthropic Claude API</h3>
           <p><code>orangu-server</code> answers <code>/v1/messages</code> as well as the OpenAI endpoints, so Claude API clients run against your own models.</p>
         </a>
+        <a href="doc/speech.html" class="doc-cell">
+          <span class="doc-cell-label">Speech</span>
+          <h3>Talk to it</h3>
+          <p>Speech recognition with Whisper on orangu&rsquo;s own engine, a microphone in the console and the terminal, and spoken replies.</p>
+        </a>
+        <a href="doc/ide.html" class="doc-cell">
+          <span class="doc-cell-label">IDE</span>
+          <h3>In your editor</h3>
+          <p>Plugins for IntelliJ, Visual Studio, VS Code and Emacs drive the same <code>orangu</code> binary, model and tools.</p>
+        </a>
+        <a href="doc/knowledge.html" class="doc-cell">
+          <span class="doc-cell-label">Knowledge</span>
+          <h3>Open Knowledge Format</h3>
+          <p>Point orangu at OKF bundles and the model looks up your tables, metrics, APIs and runbooks instead of guessing.</p>
+        </a>
       </div>
     </div>
   </section>
@@ -369,7 +384,7 @@
           <span class="stat-label">Cloud dependencies</span>
         </div>
         <div class="stat-cell">
-          <span class="stat-number">2.0</span>
+          <span class="stat-number">2.1</span>
           <span class="stat-label">Current version</span>
         </div>
       </div>
@@ -404,21 +419,21 @@
 
       <div class="release-card">
         <div class="release-head">
-          <span class="release-ver">orangu 2.0.0</span>
+          <span class="release-ver">orangu 2.1.0</span>
           <span class="release-badge">Latest</span>
-          <span class="release-date">November 2, 2026</span>
+          <span class="release-date">December 18, 2026</span>
         </div>
         <ul class="release-list">
-          <li><strong>New architecture</strong> &mdash; The inference server has been reworked from the ground up, and with it come massive performance improvements across the whole stack.</li>
-          <li><strong>Workers</strong> &mdash; Deploy <code>orangu-server</code> as a pyramid: a model too large for one machine is split layer by layer over a tree of nodes, with encryption between them.</li>
-          <li><strong>Video and speech</strong> &mdash; Initial support for short clips with sound from LTX-2.5, and for text spoken aloud by Qwen3-TTS.</li>
-          <li><strong>Anthropic Claude API</strong> &mdash; <code>orangu-server</code> answers <code>/v1/messages</code> alongside the OpenAI-compatible endpoints.</li>
-          <li><strong>Improved PDF support</strong> &mdash; Local OCR, tables preserved in the query context, and searchable PDF output.</li>
-          <li><strong>New models</strong> &mdash; DeepSeek 4.1, Mistral 4, Muse Spark, Qwen-Image 2.1, Gemma Embedding 2, FLUX2, and MiniMax 3.1.</li>
+          <li><strong>Speech support</strong> &mdash; Talk to orangu: speech recognition with Whisper on the server&rsquo;s own engine, a microphone in the web console and the terminal, and spoken replies.</li>
+          <li><strong>IDE integration</strong> &mdash; Plugins for IntelliJ, Visual Studio, VS Code and Emacs, each a thin layer over the same <code>orangu</code> binary.</li>
+          <li><strong>OpenAI Responses API</strong> &mdash; <code>orangu-server</code> answers <code>/v1/responses</code>, routed across workers too, with server-side context compaction for long conversations.</li>
+          <li><strong>SSH, Office and knowledge</strong> &mdash; Copy files to other machines over SSH, read LibreOffice and Office documents, and look things up in Open Knowledge Format bundles.</li>
+          <li><strong><code>orangu-gguf</code></strong> &mdash; Active parameters, multi-token prediction, Mixture of Experts, hybrid prefill, pre-training, LoRA, and workers.</li>
+          <li><strong>New models</strong> &mdash; Qwen4-35B-A3B, MiniMax H3, Inkling 2, Ternary Bonsai 2.5, and Flint 1.1.</li>
         </ul>
         <p class="release-note">
-          <strong>Also in 2.0.0:</strong>
-          A container image for the whole serving stack, a live Monitor pane in the web console, <code>/issue</code>, <code>/graph diff</code>, <code>/comment all</code>, chunked model downloads, the build&rsquo;s Git hash in <code>--version</code>, and Windows fixes. The <a href="https://github.com/mnemosyne-systems/orangu/releases/latest/download/orangu-en.pdf" style="color:var(--amber);text-decoration:none">complete manual</a> ships as PDF and HTML with the <a href="https://github.com/mnemosyne-systems/orangu/releases/latest/download/orangu-cheatsheet-en.pdf" style="color:var(--amber);text-decoration:none">cheat sheet</a>, and is embedded in the binary for <code>/manual</code>.
+          <strong>Also in 2.1.0:</strong>
+          Subagents, plan mode with <code>/plan</code>, MCP over stdio, <code>@</code> file references and undo in the terminal, edit and regenerate, chat search and a phone layout in the web console, faster model start-up, and many robustness fixes. The <a href="https://github.com/mnemosyne-systems/orangu/releases/latest/download/orangu-en.pdf" style="color:var(--amber);text-decoration:none">complete manual</a> ships as PDF and HTML with the <a href="https://github.com/mnemosyne-systems/orangu/releases/latest/download/orangu-cheatsheet-en.pdf" style="color:var(--amber);text-decoration:none">cheat sheet</a>, and is embedded in the binary for <code>/manual</code>.
         </p>
       </div>
 

@@ -51,7 +51,9 @@
         <li><a href="usage-tools.html">Usage Tools</a></li>
         <li><a href="workspaces.html">Workspaces</a></li>
         <li><a href="skills.html">Skills</a></li>
+        <li><a href="knowledge.html">Knowledge</a></li>
         <li><a href="extra.html">External Tools</a></li>
+        <li><a href="ide.html">IDE Integration</a></li>
       </ul>
     </div>
     <hr class="sidebar-divider" />
@@ -65,6 +67,7 @@
         <li><a href="image.html">Image Generation</a></li>
         <li><a href="video.html">Video Generation</a></li>
         <li><a href="audio.html">Speech Generation</a></li>
+        <li><a href="speech.html">Speech Recognition</a></li>
         <li><a href="workers.html">Workers</a></li>
         <li><a href="container.html">Container Image</a></li>
         <li><a href="http.html">HTTP Endpoints</a></li>
@@ -115,6 +118,11 @@ id="toc-fetch_url"><code>fetch_url</code></a></li>
 id="toc-expand_context"><code>expand_context</code></a></li>
 <li><a href="#run_shell_command"
 id="toc-run_shell_command"><code>run_shell_command</code></a></li>
+<li><a href="#subagents" id="toc-subagents">Subagents</a></li>
+<li><a href="#custom-agents" id="toc-custom-agents">Custom
+agents</a></li>
+<li><a href="#convert_document"
+id="toc-convert_document"><code>convert_document</code></a></li>
 </ul></li>
 </ul>
     </div>
@@ -145,8 +153,8 @@ declarations and will say it has no tools available.
 <code>orangu-server</code> passes the array through to the template and
 translates the answer back — see <strong>Tool calling</strong> in the
 Inference server chapter for which answer formats it recognises.</p>
-<p>Configured Streamable HTTP MCP servers can add tools to this list.
-Their names are namespaced as
+<p>Configured MCP servers, over Streamable HTTP or stdio, can add tools
+to this list. Their names are namespaced as
 <code>mcp__&lt;server&gt;__&lt;tool&gt;</code> so they cannot collide
 with built-in tools or another server. orangu discovers them once when a
 workspace opens; a server that cannot be reached is disabled with a
@@ -173,8 +181,8 @@ runtime.</p>
 <tbody>
 <tr>
 <td style="text-align: left;"><code>show_file</code></td>
-<td style="text-align: left;">Show a text file or extract PDF text from
-the workspace</td>
+<td style="text-align: left;">Show a text file, extract PDF text, or
+read a LibreOffice or Office document as Markdown</td>
 <td style="text-align: left;"><code>path</code>, optional
 <code>start_line</code>, optional <code>end_line</code>, optional
 <code>mode</code></td>
@@ -259,6 +267,64 @@ output using its hash ID</td>
 refreshing the embedding index first</td>
 <td style="text-align: left;"><code>query</code></td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>explore_repository</code></td>
+<td style="text-align: left;">Have a read-only subagent search the
+repository</td>
+<td style="text-align: left;"><code>query</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>write_tests</code></td>
+<td style="text-align: left;">Have a subagent write and run tests</td>
+<td style="text-align: left;"><code>task</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>write_docs</code></td>
+<td style="text-align: left;">Have a subagent write documentation</td>
+<td style="text-align: left;"><code>task</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>write_document</code></td>
+<td style="text-align: left;">Have a subagent write a LibreOffice,
+Markdown or HTML document</td>
+<td style="text-align: left;"><code>type</code>, <code>task</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>convert_document</code></td>
+<td style="text-align: left;">Render text into a document, or convert a
+document, for example to PDF</td>
+<td style="text-align: left;"><code>target</code>, either
+<code>source</code> or <code>content</code> + <code>format</code>,
+optional <code>overwrite</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>run_agent</code></td>
+<td style="text-align: left;">Have a custom subagent do a task, or list
+matching ones; offered only when agents are installed</td>
+<td style="text-align: left;"><code>agent</code>, <code>task</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>continue_agent</code></td>
+<td style="text-align: left;">Give a finished subagent task a follow-up;
+it keeps its earlier work. Interactive sessions only</td>
+<td style="text-align: left;"><code>task</code>, <code>message</code>,
+optional <code>background</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>research_web</code></td>
+<td style="text-align: left;">Have a subagent answer a question from the
+workspace or the web, with sources; not offered when
+<code>[orangu].web_search</code> is <code>off</code></td>
+<td style="text-align: left;"><code>question</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>use_ssh</code></td>
+<td style="text-align: left;">Have a subagent log in to a host over SSH,
+copy files between it and the workspace, or log out; not offered when
+<code>[orangu].ssh</code> is <code>deny</code>. See
+<strong>SSH</strong></td>
+<td style="text-align: left;"><code>task</code></td>
+</tr>
 </tbody>
 </table>
 <p><code>semantic_search</code> uses the same implementation and
@@ -279,6 +345,72 @@ its models are installed. Pages with a small amount of embedded text and
 an image also try OCR, which handles scans with digitally added page
 numbers. Failed pages are marked unavailable while readable pages remain
 usable.</p>
+<h3 id="libreoffice-and-office-documents">LibreOffice and Office
+documents</h3>
+<p><code>show_file</code> reads LibreOffice and Office documents as
+Markdown, so the model can answer questions about them the same way. Use
+<code>/show_file budget.ods</code> to load one into the conversation.
+Nothing has to be installed; it uses the same pure-Rust <a
+href="https://crates.io/crates/libreoffice-pure">libreoffice-pure</a>
+crate as <code>convert_document</code>.</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Kind</th>
+<th style="text-align: left;">Formats</th>
+<th style="text-align: left;">Read as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Text</td>
+<td style="text-align: left;"><code>.odt</code>, <code>.docx</code>,
+<code>.doc</code></td>
+<td style="text-align: left;">Markdown, with headings, lists and tables;
+a <code>.docx</code> with its tracked changes accepted</td>
+</tr>
+<tr>
+<td style="text-align: left;">Spreadsheet</td>
+<td style="text-align: left;"><code>.ods</code>, <code>.xlsx</code>,
+<code>.xls</code></td>
+<td style="text-align: left;">a Markdown table per sheet, under the
+sheet’s name when there are several</td>
+</tr>
+<tr>
+<td style="text-align: left;">Presentation</td>
+<td style="text-align: left;"><code>.odp</code>, <code>.pptx</code>,
+<code>.ppt</code></td>
+<td style="text-align: left;">the text of each slide under a
+heading</td>
+</tr>
+<tr>
+<td style="text-align: left;">Drawing</td>
+<td style="text-align: left;"><code>.odg</code></td>
+<td style="text-align: left;">the text of each page under a heading</td>
+</tr>
+</tbody>
+</table>
+<p>A spreadsheet shows the values the file stores, which for a file
+saved by LibreOffice or Excel are the results of its formulas. An
+<code>.ods</code> written by <code>convert_document</code> stores the
+formula itself, so that is what shows for its formula cells.</p>
+<p>A document is recognised by its extension, or by its content when the
+name has none, but only when the file really is a document package: a
+text file called <code>notes.doc</code> still reads as text. Line ranges
+refer to the lines of the Markdown. <code>fetch_url</code> reads a
+document it downloads the same way, and the web console reads uploaded
+<code>.odt</code>, <code>.odp</code>, <code>.odg</code>,
+<code>.doc</code> and <code>.ppt</code> files with it.</p>
+<p>A document cannot be edited as text: <code>modify_file</code> refuses
+one, since writing text into the package would break it. Write a new one
+with <code>convert_document</code>, from the Markdown or CSV the model
+has read. Reading is not LibreOffice’s own either; images, comments and
+most formatting are left out.</p>
 <p>Use page ranges or query keywords for larger documents:</p>
 <pre class="text"><code>/show_file --start-page 21 --end-page 30 report.pdf
 /show_file --query &quot;annual revenue&quot; report.pdf</code></pre>
@@ -422,15 +554,14 @@ a project that does not declare one. The licence texts are strings
 compiled into the binary rather than files read from disk, and they are
 shared with the web console’s code blocks, which use the same
 implementation.</p>
-<p><strong>Git.</strong> In a Git repository these tools make their
-change <em>with</em> the Git command —
-<code>create_file</code>/<code>modify_file</code> stage with
-<code>git add</code>, <code>move_file</code> moves with
+<p><strong>Git.</strong> Nothing is staged automatically: a change is a
+plain filesystem change unless the call passes <code>"git": true</code>.
+Then, in a Git repository, these tools make their change <em>with</em>
+the Git command — <code>create_file</code>/<code>modify_file</code>
+stage with <code>git add</code>, <code>move_file</code> moves with
 <code>git mv</code>, <code>delete_file</code> deletes with
-<code>git rm</code> — so work is staged as it happens. <strong>Nothing
-is ever committed</strong>; that stays your decision
-(<code>/commit</code>). Pass <code>"git": false</code> on a call for a
-plain filesystem change.</p>
+<code>git rm</code>. <strong>Nothing is ever committed</strong>; that
+stays your decision (<code>/commit</code>).</p>
 <h2 id="workspace-restrictions">Workspace restrictions</h2>
 <p>The tools are rooted in the active workspace. By default this is the
 current directory, unless <code>orangu</code> was started with
@@ -508,8 +639,9 @@ replaced file), <code>original_bytes</code>, <code>new_bytes</code>,
 <code>{start_line, end_line, replacement}</code> line ranges, exactly as
 <code>orangu-server</code>’s <code>/v1/modify_file</code> takes them.
 <code>edits</code> wins if both are supplied</li>
-<li>In a Git repository the change is staged with <code>git add</code>;
-pass <code>"git": false</code> to leave the index alone</li>
+<li>With <code>"git": true</code> in a Git repository, the change is
+staged with <code>git add</code>; by default the index is left
+alone</li>
 </ul>
 <h2 id="list_directory"><code>list_directory</code></h2>
 <p><code>list_directory</code> is a workspace-scoped directory listing
@@ -559,7 +691,9 @@ class="sourceCode json"><code class="sourceCode json"><span id="cb7-1"><a href="
 <li><code>url</code> is required</li>
 <li><code>max_chars</code> defaults to <code>20000</code></li>
 <li>HTML responses are converted into readable text</li>
-<li>Non-HTML responses are returned as plain text</li>
+<li>PDF responses, and LibreOffice and Office documents, are read the
+way <code>show_file</code> reads them</li>
+<li>Other responses are returned as plain text</li>
 <li>Long responses are truncated and end with
 <code>[truncated]</code></li>
 </ul>
@@ -600,7 +734,10 @@ class="sourceCode json"><code class="sourceCode json"><span id="cb9-1"><a href="
 <ul>
 <li><code>command</code> is required</li>
 <li><code>cwd</code> defaults to the workspace root</li>
-<li><code>timeout_seconds</code> defaults to <code>30</code></li>
+<li><code>timeout_seconds</code> defaults to <code>30</code>. When it
+runs out, the command and everything it started are stopped, and the
+error carries what the command printed until then. Cancelling the turn
+stops them the same way</li>
 <li>The command runs through the platform’s shell: <code>bash -lc</code>
 on Linux and macOS,
 <code>powershell -NoLogo -NonInteractive -Command</code> on Windows. It
@@ -618,6 +755,994 @@ unchanged.</li>
 <code>stderr</code></li>
 <li><code>stdout</code> and <code>stderr</code> are each truncated to at
 most 20,000 characters</li>
+</ul>
+<h2 id="subagents">Subagents</h2>
+<p><code>explore_repository</code>, <code>write_tests</code>,
+<code>write_docs</code>, <code>write_document</code>,
+<code>research_web</code>, <code>use_ssh</code> and
+<code>run_agent</code> hand one task to a subagent and return only its
+answer, so the main conversation’s context stays small. Each
+subagent:</p>
+<ul>
+<li>runs in a fresh conversation with its own system prompt. It never
+sees the main conversation, so the <code>query</code> or
+<code>task</code> must be complete in itself</li>
+<li>gets the model for its role: <code>explorer</code> for
+<code>explore_repository</code>, <code>code</code> for the writers. It
+starts from the connection the conversation is using, so it follows
+<code>-c</code> and <code>/server</code>. Behind a coordinator that
+connection is reused and the coordinator picks the model; otherwise a
+section with that <code>role</code> is used (the first by name), falling
+back to that connection</li>
+<li>follows the same <code>AGENTS.md</code> rules as the main agent
+(<code>~/.orangu/AGENTS.md</code> and the workspace’s), except
+<code>explore_repository</code>, which only searches, and
+<code>use_ssh</code>, which only copies files</li>
+<li>runs at the same time as the other subagents the model starts in the
+same turn, up to four at once; their answers come back in the order the
+model asked for them. Read-only tools the model starts together in one
+turn also run at the same time, and <code>run_agent</code> asked to
+<code>list</code> counts as one of them; a tool that writes, or a
+subagent beside a read, keeps the order the model asked for. Subagents
+that write share the workspace, so give concurrent writers separate
+files</li>
+<li>has a fixed budget of model requests, whatever
+<code>max_tool_rounds</code> says</li>
+<li>runs silently: no streaming; <code>/tasks</code> shows the tool it
+is on and the tokens it has used</li>
+<li>shares the main agent’s MCP tools (<code>write_tests</code>,
+<code>write_docs</code> and custom agents, as their <code>tools</code>
+allow; <code>explore_repository</code>, <code>research_web</code>,
+<code>use_ssh</code> and <code>write_document</code> get none), except
+the tools that ask for approval (<code>approval_mode = prompt</code>, or
+<code>writes</code> for a tool not marked read-only): nobody is there to
+approve them, so they are not offered</li>
+<li>can load the installed skills with <code>use_skill</code>
+(<code>write_tests</code>, <code>write_docs</code> and custom agents
+whose <code>tools</code> allow <code>Skill</code>): its prompt lists
+them by name and description, and <code>use_skill</code> returns one’s
+instructions, user skills included</li>
+<li>must end with a <code>&lt;final_answer&gt;</code> block, which is
+all the main agent receives. Without one, the raw reply is returned with
+a warning</li>
+</ul>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Tool</th>
+<th style="text-align: left;">Role</th>
+<th style="text-align: left;">Rounds</th>
+<th style="text-align: left;">Workspace access</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>explore_repository</code></td>
+<td style="text-align: left;"><code>explorer</code></td>
+<td style="text-align: left;">6</td>
+<td style="text-align: left;">read-only</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>write_tests</code></td>
+<td style="text-align: left;"><code>code</code></td>
+<td style="text-align: left;">12</td>
+<td style="text-align: left;">read and write; changes only tests and
+runs them</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>write_docs</code></td>
+<td style="text-align: left;"><code>code</code></td>
+<td style="text-align: left;">8</td>
+<td style="text-align: left;">read and write; changes only
+documentation</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>write_document</code></td>
+<td style="text-align: left;"><code>code</code></td>
+<td style="text-align: left;">8</td>
+<td style="text-align: left;">read and write; writes one document</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>research_web</code></td>
+<td style="text-align: left;"><code>code</code></td>
+<td style="text-align: left;">10</td>
+<td style="text-align: left;">read-only; <code>web_search</code> and
+<code>browse</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>use_ssh</code></td>
+<td style="text-align: left;"><code>code</code></td>
+<td style="text-align: left;">24</td>
+<td style="text-align: left;"><code>ssh_login</code>,
+<code>ssh_copy</code>, <code>ssh_logout</code> and
+<code>list_directory</code> only</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>run_agent</code></td>
+<td style="text-align: left;">by its <code>model</code> or
+<code>role</code></td>
+<td style="text-align: left;">15 by default</td>
+<td style="text-align: left;">as its <code>tools</code> allow</td>
+</tr>
+</tbody>
+</table>
+<p>The writers change the same workspace as the main agent. Their answer
+lists every file changed (and, for <code>write_tests</code>, the command
+run and its result). A subagent that runs out of model requests is
+asked, without tools, for what it got done and what is left, and the
+main agent receives that marked <code>[Partial: …]</code> rather than a
+bare error; whatever a writer already wrote stays in the workspace.</p>
+<p>Subagents are not offered subagent tools, except custom agents that
+ask for them (see <code>Agent</code> under Custom agents), so delegation
+goes at most <code>[orangu].subagent_depth</code> levels (three by
+default) below the main conversation. Read-only sessions such as
+<code>/review</code> offer none of them.</p>
+<h3 id="background-subagents-and-tasks">Background subagents and
+tasks</h3>
+<p>Every subagent run is a task, numbered <code>t1</code>,
+<code>t2</code>, … per conversation and listed by <code>/tasks</code>
+(see the Core tools chapter). The main agent receives the task’s id with
+its answer.</p>
+<p>In an interactive session, every subagent tool also takes
+<code>background</code>. With <code>background: true</code> the call
+returns at once and the main agent carries on. When the subagent
+finishes, its report arrives as a message of its own: the client hands
+it to the model as the next turn, within a second when idle, or after
+the turn that is running. A report never runs as a command, whatever it
+starts with, and <code>/pending</code> lists it as
+<code>(subagent report)</code> while it waits. While background tasks
+run, the status line shows <code>Tasks: N</code>. <code>Ctrl+B</code>
+moves the subagents the main conversation is waiting for to the
+background, as if they had been started with
+<code>background: true</code>; the turn goes on and their reports arrive
+later. Subagents started by other subagents stay where they are. With
+<code>[orangu].subagent_background = true</code>, subagents run in the
+background unless a call says <code>background: false</code>.
+<code>/tasks stop &lt;id&gt;</code> stops a background task; Esc stops
+the turn, and with it any subagent the turn is waiting for. A stopped
+task is marked so, sends no report, and cannot be continued.</p>
+<p><code>/fork &lt;task&gt;</code> starts a background subagent from the
+whole conversation instead of a fresh one (see the Core tools
+chapter).</p>
+<p><code>continue_agent</code> gives a finished task a follow-up
+<code>message</code>. The subagent picks up its own conversation where
+it ended, with its earlier work, on the same model and tools, in the
+foreground or (<code>background: true</code>) in the background. A task
+that ran out of model requests can be continued too, to finish what its
+partial answer says is left.</p>
+<p>Finished tasks are kept with the session, conversations included, so
+after orangu is restarted and the session resumed
+(<code>--resume</code>), <code>/tasks</code> lists them and
+<code>continue_agent</code> can still follow one up. A restored task’s
+tools are built again as they were (a custom agent’s from its file as it
+is now, so one that was removed cannot be continued), on the connection
+the configuration names now. A task that was running when orangu stopped
+is not kept.</p>
+<p>One-shot runs (<code>--prompt</code>) and workflow loops have no
+later turn to deliver a report in, so there subagents always run in the
+foreground and <code>continue_agent</code> is not offered. Tasks belong
+to the session that is running: they are not kept when orangu exits, and
+a tab’s reports wait while another tab is in front.</p>
+<h3 id="documents">Documents</h3>
+<p><code>write_document</code> starts one subagent per document
+<code>type</code>. Its <code>task</code> names what to write and,
+optionally, where and in which format:</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;"><code>type</code></th>
+<th style="text-align: left;">Written as</th>
+<th style="text-align: left;">Default target</th>
+<th style="text-align: left;">Also on request</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>text</code></td>
+<td style="text-align: left;">Markdown, rendered by
+<code>convert_document</code></td>
+<td style="text-align: left;"><code>.odt</code> (Writer)</td>
+<td style="text-align: left;"><code>.docx</code>, <code>.pdf</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>spreadsheet</code></td>
+<td style="text-align: left;">CSV, rendered by
+<code>convert_document</code></td>
+<td style="text-align: left;"><code>.ods</code> (Calc)</td>
+<td style="text-align: left;"><code>.xlsx</code>, <code>.pdf</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>presentation</code></td>
+<td style="text-align: left;">slide outline, rendered by
+<code>convert_document</code></td>
+<td style="text-align: left;"><code>.odp</code> (Impress)</td>
+<td style="text-align: left;"><code>.pptx</code>, <code>.pdf</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>drawing</code></td>
+<td style="text-align: left;">SVG, rendered by
+<code>convert_document</code></td>
+<td style="text-align: left;"><code>.odg</code> (Draw)</td>
+<td style="text-align: left;"><code>.pdf</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>markdown</code></td>
+<td style="text-align: left;">a plain file, by
+<code>create_file</code></td>
+<td style="text-align: left;"><code>.md</code></td>
+<td style="text-align: left;"><code>.pdf</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>html</code></td>
+<td style="text-align: left;">a plain file, by
+<code>create_file</code></td>
+<td style="text-align: left;"><code>.html</code></td>
+<td style="text-align: left;"><code>.pdf</code></td>
+</tr>
+</tbody>
+</table>
+<p>The LibreOffice writers never leave a source file behind: the source
+text goes straight into the document. When a PDF is asked for as well,
+they render it from that same source text.</p>
+<h3 id="web-research">Web research</h3>
+<p><code>research_web</code> answers a <code>question</code>, looking
+locally before going to the web. Its subagent first checks whether the
+workspace answers it (code, README, docs, vendored dependencies).
+Otherwise it searches with <code>web_search</code>, reads the promising
+pages with <code>browse</code>, checks important claims against a second
+source, and ends with the answer and a <code>Sources:</code> list of the
+URLs it relied on. It can read the workspace but not change it. The
+search results and pages stay in the subagent’s conversation, so only
+the answer reaches the main one.</p>
+<p><strong>Where searches go.</strong> <code>[orangu].web_search</code>
+is a comma-separated list of <a
+href="https://docs.searxng.org/">SearXNG</a> instances (by base URL) and
+public engines (<code>duckduckgo</code>, <code>bing</code>,
+<code>google</code>). They are tried in order until one returns results,
+but every SearXNG instance comes first, whatever order the list is
+written in: a self-hosted instance keeps searches local, and the public
+engines are only the fallback.</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[orangu]</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Local SearXNG first, then the public engines.</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="dt">web_search </span><span class="ot">=</span><span class="st"> http://localhost:8888, duckduckgo, bing, google</span></span></code></pre></div>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;"><code>web_search</code></th>
+<th style="text-align: left;">Searches</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">unset</td>
+<td style="text-align: left;"><code>duckduckgo</code>, then
+<code>bing</code>, then <code>google</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>http://localhost:8888</code></td>
+<td style="text-align: left;">only the local SearXNG instance</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>http://localhost:8888, duckduckgo, bing</code></td>
+<td style="text-align: left;">SearXNG, then DuckDuckGo, then Bing</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>off</code></td>
+<td style="text-align: left;">nothing: <code>research_web</code> is not
+offered</td>
+</tr>
+</tbody>
+</table>
+<p>A SearXNG instance must offer JSON results (<code>json</code> under
+<code>search.formats</code> in its <code>settings.yml</code>); it is the
+same backend <code>orangu-server</code>’s <code>web_search</code> server
+tool uses. The public engines are read from their plain result pages:
+DuckDuckGo’s lite page and Bing’s results page.</p>
+<p>Every request identifies itself as
+<code>orangu/&lt;version&gt;</code>. An engine that answers with a
+challenge, or with a page that needs JavaScript, counts as unavailable
+and the next one is tried; orangu never tries to get past an engine’s
+bot checks. Google currently answers such a client with a page that
+needs JavaScript, so in practice it is the last resort that does not
+answer. Querying public engines this way is subject to their terms and
+rate limits; a SearXNG instance avoids both.</p>
+<p><strong><code>web_search</code></strong>, with a <code>query</code>,
+returns numbered results with title, URL and excerpt, and names the
+engine that answered.</p>
+<p><strong><code>browse</code></strong> reads the web a page at a
+time:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Arguments</th>
+<th style="text-align: left;">Opens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>url</code></td>
+<td style="text-align: left;">that page</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>link</code></td>
+<td style="text-align: left;">link number <code>link</code> of the
+current page</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>part</code></td>
+<td style="text-align: left;">part <code>part</code> of the current page
+(with <code>url</code> or <code>link</code>: of that page)</td>
+</tr>
+</tbody>
+</table>
+<p>A page is rendered to text once and split into parts of about 6,000
+characters. Each part ends with the links it mentions, numbered and made
+absolute (anchors into the same page are left out), so the next step is
+<code>link: 7</code> rather than a copied URL. HTML, plain text, JSON
+and PDF pages can be read, up to 5 MB. Every page read stays cached for
+the rest of the subagent’s run (up to 64 pages), so going back to a page
+or to another part of it is answered locally, without a request, and is
+marked <code>(cached)</code>.</p>
+<p>Only subagents get <code>web_search</code> and <code>browse</code>:
+<code>research_web</code>, and custom agents whose <code>tools</code>
+include <code>WebSearch</code> or <code>WebFetch</code> (or that have no
+<code>tools</code> field).</p>
+<h3 id="ssh">SSH</h3>
+<p><code>use_ssh</code> hands a task such as “copy dist/app.tar.gz to
+/srv/app on build” to a subagent that can log in to other machines, copy
+files, and log out. It cannot run commands on them, and it has no
+shell.</p>
+<p>Its tools:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Tool</th>
+<th style="text-align: left;">Purpose</th>
+<th style="text-align: left;">Arguments</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>ssh_login</code></td>
+<td style="text-align: left;">Open a session, or find the one already
+open</td>
+<td style="text-align: left;"><code>host</code>: an alias from
+<code>~/.ssh/config</code>, or <code>[user@]host[:port]</code>, with
+<code>[address]:port</code> for IPv6</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ssh_copy</code></td>
+<td style="text-align: left;">Copy one file</td>
+<td style="text-align: left;"><code>session</code>,
+<code>direction</code> (<code>upload</code> or <code>download</code>),
+<code>local</code>, <code>remote</code>, optional
+<code>overwrite</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ssh_logout</code></td>
+<td style="text-align: left;">Close a session</td>
+<td style="text-align: left;"><code>session</code></td>
+</tr>
+</tbody>
+</table>
+<p><strong>Logging in.</strong> No tool takes a credential, so a
+password or passphrase never reaches the model, the transcript or the
+session files. <code>ssh_login</code> tries, in order, until one
+works:</p>
+<ol type="1">
+<li>The keys in your SSH agent (<code>SSH_AUTH_SOCK</code>), those
+matching the host’s <code>IdentityFile</code> first, at most four. On
+Windows that is the OpenSSH agent’s named pipe,
+<code>SSH_AUTH_SOCK</code> when it names a pipe and
+<code>\\.\pipe\openssh-ssh-agent</code> otherwise, and then PuTTY’s
+Pageant.</li>
+<li>The host’s <code>IdentityFile</code> entries, or
+<code>~/.ssh/id_ed25519</code>, <code>id_ecdsa</code> and
+<code>id_rsa</code>. An encrypted key asks for its passphrase.</li>
+<li>A password, if the server offers password login.</li>
+</ol>
+<p>A second factor and keyboard-interactive login are not supported: the
+error lists what the server accepts.</p>
+<p><strong>What you are asked.</strong> Questions appear in the input
+area, hidden while you type a secret, and also while the subagent works
+in the background. Esc cancels one, and one left unanswered for two
+minutes counts as cancelled.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Question</th>
+<th style="text-align: left;">When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Allow this conversation to log in to
+<code>user@host:port</code>?</td>
+<td style="text-align: left;">Once per host per conversation, before
+connecting, unless <code>[orangu].ssh</code> is <code>auto</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Trust this host key and add it to
+<code>known_hosts</code>?</td>
+<td style="text-align: left;">The host is not in
+<code>known_hosts</code>, or is there with another key type. Shows the
+fingerprint</td>
+</tr>
+<tr>
+<td style="text-align: left;">Passphrase or password</td>
+<td style="text-align: left;">The login needs one</td>
+</tr>
+</tbody>
+</table>
+<p><code>[orangu].ssh</code> sets the first row:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Value</th>
+<th style="text-align: left;">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>prompt</code></td>
+<td style="text-align: left;">The default. Ask, and refuse where nobody
+can answer: <code>orangu -p</code> and workflow loops</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>auto</code></td>
+<td style="text-align: left;">Do not ask. Questions from the other rows
+are still asked where someone can answer; elsewhere an unknown host, an
+encrypted key or a password login fails</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>deny</code></td>
+<td style="text-align: left;"><code>use_ssh</code> is not offered</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Host keys</strong> are always checked, whatever
+<code>StrictHostKeyChecking</code> says. A key that differs from the one
+in <code>known_hosts</code>, or one marked <code>@revoked</code>, is
+refused without asking. Host certificates are not supported.
+<code>known_hosts</code> entries may be hashed or use wildcards as in
+<code>ssh</code>: <code>*</code> matches any run of characters,
+<code>?</code> one character, and <code>!pattern</code> leaves a host
+out, so <code>*.example.com,!test.example.com</code> names every host
+under <code>example.com</code> but one. A host on another port is
+written <code>[*.example.com]:2222</code>.
+<code>UserKnownHostsFile</code> is honoured.</p>
+<p><strong><code>~/.ssh/config</code>.</strong> <code>Host</code>,
+<code>HostName</code>, <code>User</code>, <code>Port</code>,
+<code>IdentityFile</code>, <code>UserKnownHostsFile</code> and settings
+before the first <code>Host</code> are read, and so are the files
+<code>Include</code> names. As in <code>ssh</code>, a relative path is
+under <code>~/.ssh</code>, a file name may hold <code>*</code>,
+<code>?</code> or <code>[...]</code> and its matches are read in order,
+and a missing file is skipped. A file included inside a
+<code>Host</code> block is read for that host when it holds only
+settings; one with blocks of its own is not read there.
+<code>Match</code> and the system-wide configuration are not read, so a
+host can resolve differently than with <code>ssh</code>; the login
+result says so when that happens. A host with <code>ProxyJump</code> or
+<code>ProxyCommand</code> is refused rather than connected to
+directly.</p>
+<p><strong>Copying.</strong></p>
+<ul>
+<li><code>local</code> is confined to the workspace, like every file
+tool. Once you have allowed a host, copies to it are not asked about, so
+any workspace file can reach it</li>
+<li>A relative <code>remote</code>, or one starting with
+<code>~/</code>, is relative to the remote home</li>
+<li>Naming a directory, or ending the path in <code>/</code>, keeps the
+file’s name</li>
+<li>A local parent directory is created when missing; a remote one is
+not</li>
+<li>An existing file is replaced only with <code>overwrite</code></li>
+<li>One file per call. Directories are refused</li>
+<li>A file is written under a temporary name in the same directory, its
+size is checked, and only then does it take its name. A failed or
+cancelled copy leaves the target as it was. Replacing a remote file
+deletes the old one just before the rename</li>
+<li>The file’s mode comes along, without setuid, setgid or sticky
+bits</li>
+</ul>
+<p><strong>Sessions</strong> belong to the conversation and outlive the
+subagent, so a later task needs no second login. One closes on
+<code>ssh_logout</code>, after 15 minutes with no copy, or when orangu
+exits. Name the host in the next task to log in again.</p>
+<h2 id="custom-agents">Custom agents</h2>
+<p>orangu reads custom subagents in the format Claude Code uses, so a
+collection such as <a
+href="https://github.com/VoltAgent/awesome-claude-code-subagents">awesome-claude-code-subagents</a>
+works as it is. Each agent is a Markdown file: YAML frontmatter, then
+the agent’s system prompt.</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode markdown"><code class="sourceCode markdown"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="an">name:</span><span class="co"> api-designer</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="an">description:</span><span class="co"> Use this agent when designing new APIs or API specifications.</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a><span class="an">tools:</span><span class="co"> Read, Write, Edit, Bash, Glob, Grep</span></span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="an">model:</span><span class="co"> sonnet</span></span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="co">---</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>You are a senior API designer...</span></code></pre></div>
+<p>Agent files are read recursively, up to five directories deep,
+from:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Directory</th>
+<th style="text-align: left;">Scope</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>~/.claude/agents</code></td>
+<td style="text-align: left;">user</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>~/.orangu/agents</code></td>
+<td style="text-align: left;">user</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>&lt;workspace&gt;/.claude/agents</code></td>
+<td style="text-align: left;">project</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>&lt;workspace&gt;/.orangu/agents</code></td>
+<td style="text-align: left;">project</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>agents/</code> of each plugin</td>
+<td style="text-align: left;">plugin</td>
+</tr>
+</tbody>
+</table>
+<p>Plugins are those Claude Code installed
+(<code>~/.claude/plugins/installed_plugins.json</code>: every user-scope
+plugin, and project-scope ones of this workspace, less any that
+<code>enabledPlugins</code> turns off in Claude Code’s settings) and
+every directory in <code>~/.orangu/plugins/</code> and
+<code>&lt;workspace&gt;/.orangu/plugins/</code>. A plugin’s agents are
+named <code>&lt;plugin&gt;:&lt;agent&gt;</code>, the plugin named by its
+<code>.claude-plugin/plugin.json</code> or its directory; a model may
+leave the plugin out while no other agent has the name. As in Claude
+Code, a plugin’s agents get no <code>mcpServers</code> of their own.</p>
+<p>A project agent replaces a user agent of the same name. Agents
+installed for Claude Code are picked up without changes, and a whole
+collection can be cloned (or symlinked) into one of these
+directories:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/VoltAgent/awesome-claude-code-subagents <span class="dt">\</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>    ~/.orangu/agents/voltagent</span></code></pre></div>
+<p>A Markdown file without both <code>name</code> and
+<code>description</code> (a README) is skipped, as are hidden
+directories (<code>.git</code>) and directories named
+<code>commands</code>, <code>tools</code>, <code>skills</code> or
+<code>hooks</code>, where a collection keeps its other kinds of
+extensions. No agent may be called <code>list</code>. Frontmatter whose
+YAML does not parse is read line by line as <code>key: value</code>.</p>
+<p><strong><code>tools</code></strong> is a comma-separated list or a
+YAML list. It is an allowlist: the agent is offered, and may run, only
+these tools. Without <code>tools</code>, the agent gets every tool.
+<strong><code>disallowedTools</code></strong>, in the same form, takes
+tools away first, so <code>disallowedTools: Write, Edit, Bash</code>
+makes an agent without <code>tools</code> read-only.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Claude Code tool</th>
+<th style="text-align: left;">orangu tools</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>Read</code></td>
+<td style="text-align: left;"><code>show_file</code>,
+<code>expand_context</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Glob</code>, <code>LS</code></td>
+<td style="text-align: left;"><code>list_directory</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Grep</code></td>
+<td style="text-align: left;"><code>search_text</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Write</code></td>
+<td style="text-align: left;"><code>create_file</code>,
+<code>create_directory</code>, <code>convert_document</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Edit</code>,
+<code>MultiEdit</code></td>
+<td style="text-align: left;"><code>modify_file</code>,
+<code>move_file</code>, <code>move_directory</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Bash</code></td>
+<td style="text-align: left;"><code>run_shell_command</code>,
+<code>delete_file</code>, <code>delete_directory</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>WebFetch</code></td>
+<td style="text-align: left;"><code>fetch_url</code>,
+<code>browse</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>WebSearch</code></td>
+<td style="text-align: left;"><code>web_search</code>,
+<code>browse</code> (no search when <code>[orangu].web_search</code> is
+<code>off</code>)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Skill</code></td>
+<td style="text-align: left;"><code>use_skill</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Agent</code>, <code>Task</code></td>
+<td style="text-align: left;">the subagent tools:
+<code>run_agent</code>, <code>explore_repository</code>,
+<code>write_tests</code>, <code>write_docs</code>,
+<code>write_document</code>, <code>research_web</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Agent(a, b)</code></td>
+<td style="text-align: left;">the built-in subagents it names, and
+<code>run_agent</code> for only the custom agents it names</td>
+</tr>
+</tbody>
+</table>
+<p><code>ssh_login</code>, <code>ssh_copy</code> and
+<code>ssh_logout</code> have no Claude Code name, and an agent gets them
+only by listing them in <code>tools</code>: an agent without a
+<code>tools</code> field does not. A login still asks you what it would
+ask <code>use_ssh</code> (see <strong>SSH</strong>).</p>
+<p>orangu’s own tool names may be listed too, and MCP tools by their
+names: <code>mcp__&lt;server&gt;__&lt;tool&gt;</code> for one tool,
+<code>mcp__&lt;server&gt;</code> for all of a server’s (in
+<code>disallowedTools</code> too). Anything else, such as
+<code>Task</code>, is unsupported: the agent runs without it and is told
+so, as it is about <code>WebSearch</code> when
+<code>[orangu].web_search</code> is <code>off</code>.
+<code>search_text</code> exists only for custom agents: a
+regular-expression search of file contents that respects
+<code>.gitignore</code>, with optional <code>path</code>,
+<code>glob</code>, <code>ignore_case</code> and
+<code>max_results</code>.</p>
+<p><strong><code>model</code></strong> picks the role, and so the model:
+<code>haiku</code> asks for <code>explorer</code>, the small fast model,
+and anything else (<code>sonnet</code>, <code>opus</code>,
+<code>inherit</code>) for <code>code</code>. Two fields of orangu’s own
+may be added: <code>role</code> (<code>all</code>, <code>code</code>,
+<code>review</code> or <code>explorer</code>) overrides that, and
+<code>max_tool_rounds</code> sets the agent’s budget of model requests
+(default 15, at most 50).</p>
+<p><strong><code>omitClaudeMd: true</code></strong> runs the agent
+without the project’s <code>AGENTS.md</code> rules, which every custom
+agent follows otherwise.</p>
+<p><strong><code>maxTurns</code></strong> sets the agent’s budget of
+model requests, like <code>max_tool_rounds</code> (which wins when both
+are set). An agent that uses them all returns a partial answer, as
+above.</p>
+<p><strong>Agents that start agents.</strong> An agent whose
+<code>tools</code> list <code>Agent</code> (or Claude Code’s older
+<code>Task</code>) may start subagents itself;
+<code>Agent(worker, researcher)</code> limits it to those, so
+<code>run_agent</code> refuses and does not list the others. Nesting is
+asked for: an agent without a <code>tools</code> field starts none, and
+<code>disallowedTools: Agent</code> forbids it. Subagents go at most
+<code>[orangu].subagent_depth</code> levels below the main conversation
+(three by default); an agent at the last level is told it cannot start
+more. Every run, at any level, is a task of the session in
+<code>/tasks</code>. The built-in subagents never start others. With
+<code>--agent</code>, the same <code>Agent</code> entries decide which
+subagent tools the conversation keeps.</p>
+<p><strong><code>hooks</code></strong> runs commands around the agent’s
+tool calls, in Claude Code’s shape:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">hooks</span><span class="kw">:</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">PreToolUse</span><span class="kw">:</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> </span><span class="fu">matcher</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Bash&quot;</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">hooks</span><span class="kw">:</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="kw">-</span><span class="at"> </span><span class="fu">type</span><span class="kw">:</span><span class="at"> command</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="at">          </span><span class="fu">command</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;./scripts/validate-command.sh&quot;</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">PostToolUse</span><span class="kw">:</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> </span><span class="fu">matcher</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;Edit|Write&quot;</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">hooks</span><span class="kw">:</span></span>
+<span id="cb13-10"><a href="#cb13-10" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="kw">-</span><span class="at"> </span><span class="fu">type</span><span class="kw">:</span><span class="at"> command</span></span>
+<span id="cb13-11"><a href="#cb13-11" aria-hidden="true" tabindex="-1"></a><span class="at">          </span><span class="fu">command</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;./scripts/run-linter.sh&quot;</span></span></code></pre></div>
+<p>A hook command runs through the shell in the workspace, with the call
+as JSON on its standard input: <code>hook_event_name</code>,
+<code>tool_name</code> (Claude Code’s name for the tool, such as
+<code>Bash</code> or <code>Glob</code>, when there is one),
+<code>tool_input</code>, <code>cwd</code>, and for
+<code>PostToolUse</code> <code>tool_response</code>.
+<code>matcher</code> is a regular expression for the whole tool name,
+Claude Code’s or orangu’s; without one, or <code>*</code>, every tool
+matches. A <code>PreToolUse</code> hook that exits with 2 blocks the
+call, and the agent is told its standard error; a
+<code>PostToolUse</code> hook that exits with 2 adds its standard error
+to the tool’s result. Any other exit status lets the call go on, and a
+hook runs for at most 60 seconds. orangu runs <code>PreToolUse</code>
+and <code>PostToolUse</code> command hooks; other events and hook types
+are listed by <code>/agents</code> as not run. The hooks also apply with
+<code>--agent</code>.</p>
+<p><strong><code>permissionMode: plan</code></strong> makes the agent
+read-only: every tool that changes the workspace is taken away. orangu’s
+subagents never ask for permission, so the other modes change
+nothing.</p>
+<p><strong><code>background: true</code></strong> runs the agent in the
+background whenever the conversation can take its report later (an
+interactive tab).</p>
+<p><strong><code>initialPrompt</code></strong> is the first turn of a
+new conversation run as the agent with <code>--agent</code>, as if
+typed, so it may be a command or a skill.</p>
+<p><strong><code>isolation: worktree</code></strong> runs the agent in a
+temporary git worktree: a checkout of <code>HEAD</code> on a branch of
+its own (<code>orangu/&lt;agent&gt;-…</code>), in the repository’s git
+directory (<code>.git/orangu-worktrees/</code>), so what it changes
+stays out of the workspace. A workspace in a subdirectory of the
+repository is the same subdirectory of the worktree, and a
+<code>project</code> memory stays the workspace’s. After each run a
+worktree the agent left as it found it is removed with its branch, and
+the report says it changed no files, whatever the agent itself claims.
+One with commits or changes stays, and the report says where and how to
+merge or remove it. <code>continue_agent</code> puts a removed worktree
+back. The workspace must be a git repository with a commit. Isolation
+applies to agents started by <code>run_agent</code>, not to
+<code>--agent</code>.</p>
+<p><strong><code>color</code></strong> is shown by <code>/agents</code>.
+<strong><code>effort</code></strong> is read but has no effect: orangu
+sends no effort setting to the server.</p>
+<p>As in Claude Code, a plugin’s agents get no <code>hooks</code> and no
+<code>permissionMode</code>.</p>
+<p><strong><code>skills</code></strong> names skills, as a list or
+comma-separated, whose instructions are part of the agent’s prompt from
+the start, whatever its <code>tools</code> say. A skill that is not
+installed is left out, and the agent is told so.</p>
+<p><strong><code>mcpServers</code></strong> lists MCP servers for the
+agent, by name or defined inline:</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mcpServers</span><span class="kw">:</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> github</span><span class="co">                  # a server configured as [mcp.github]</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">docs</span><span class="kw">:</span><span class="co">                   # the agent&#39;s own, connected for its runs</span></span>
+<span id="cb14-4"><a href="#cb14-4" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">type</span><span class="kw">:</span><span class="at"> http</span></span>
+<span id="cb14-5"><a href="#cb14-5" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">url</span><span class="kw">:</span><span class="at"> http://localhost:8300/mcp</span></span>
+<span id="cb14-6"><a href="#cb14-6" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">files</span><span class="kw">:</span><span class="co">                  # a stdio server the agent starts</span></span>
+<span id="cb14-7"><a href="#cb14-7" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">type</span><span class="kw">:</span><span class="at"> stdio</span></span>
+<span id="cb14-8"><a href="#cb14-8" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">command</span><span class="kw">:</span><span class="at"> npx</span></span>
+<span id="cb14-9"><a href="#cb14-9" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">args</span><span class="kw">:</span><span class="at"> </span><span class="kw">[</span><span class="st">&quot;-y&quot;</span><span class="kw">,</span><span class="at"> </span><span class="st">&quot;@modelcontextprotocol/server-filesystem&quot;</span><span class="kw">,</span><span class="at"> </span><span class="st">&quot;.&quot;</span><span class="kw">]</span></span>
+<span id="cb14-10"><a href="#cb14-10" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">env</span><span class="kw">:</span></span>
+<span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">LOG_LEVEL</span><span class="kw">:</span><span class="at"> warn</span></span>
+<span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">cwd</span><span class="kw">:</span><span class="at"> tools</span><span class="co">            # relative to the workspace; optional</span></span></code></pre></div>
+<p>The servers it lists come with the agent even when <code>tools</code>
+does not name them. An inline server is connected when the agent starts
+and its tools need no approval; a configured server of the same name
+wins over it. An inline server is Streamable HTTP (<code>url</code>) or
+stdio (<code>command</code>, with optional <code>args</code>,
+<code>env</code> and <code>cwd</code>). A stdio server runs only while
+the agent does, in its own process group or job object, like a
+<code>[mcp.&lt;name&gt;]</code> one.</p>
+<p>An agent file in the workspace (<code>.orangu/agents/</code> or
+<code>.claude/agents/</code>) could come with a repository you have just
+cloned, so orangu asks before it starts one of its stdio servers: the
+approval panel names the agent and shows each server’s whole command
+line, with its environment. <code>y</code> starts them for the rest of
+the session; <code>n</code> runs the agent without them. orangu asks
+once per agent and server in a session. Where nobody can be asked
+(noninteractive runs, or an agent started by a subagent before you
+allowed it), the server is not started. Your own agents in
+<code>~/.orangu/agents/</code> or <code>~/.claude/agents/</code> and
+those defined with <code>--agents</code> start theirs without asking. An
+inline <code>sse</code> server, a name that is not configured, a server
+that is not started, or one that cannot be reached is left out, and the
+agent is told which.</p>
+<p><strong><code>memory</code></strong> gives the agent notes that
+outlive the task:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;"><code>memory</code></th>
+<th style="text-align: left;">Directory</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>user</code></td>
+<td
+style="text-align: left;"><code>~/.orangu/agent-memory/&lt;agent&gt;/</code>,
+shared by every project</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>project</code></td>
+<td
+style="text-align: left;"><code>&lt;workspace&gt;/.orangu/agent-memory/&lt;agent&gt;/</code>,
+meant to be committed</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>local</code></td>
+<td
+style="text-align: left;"><code>&lt;workspace&gt;/.orangu/agent-memory-local/&lt;agent&gt;/</code>;
+add it to <code>.gitignore</code></td>
+</tr>
+</tbody>
+</table>
+<p>The start of the directory’s <code>MEMORY.md</code> (its first 200
+lines, at most 25 KB) is part of the agent’s prompt, and the agent
+rewrites it with <code>save_memory</code> (at most 64 KB), a tool it
+gets whatever its <code>tools</code> say. The agent is told never to
+store secrets there.</p>
+<p>The main agent reaches custom agents through one tool,
+<code>run_agent</code>, offered only when at least one agent is
+installed. <code>agent</code> names the agent and <code>task</code> is a
+self-contained task. With <code>agent: "list"</code>, <code>task</code>
+is search words instead, and the best ten matches come back with their
+descriptions. A whole collection therefore costs one tool definition per
+request, not one per agent. An unknown name is answered with the closest
+matches. Like every other subagent, a custom agent starts in a fresh
+conversation and is asked to end with a
+<code>&lt;final_answer&gt;</code> block.</p>
+<p>Agent files are read again when they change: an agent added, edited
+or removed applies within seconds, without restarting orangu or opening
+a new tab. A task already running keeps the agent it started with.</p>
+<p><strong>Agents for one run.</strong> <code>--agents</code> defines
+agents as JSON, Claude Code’s format: an object from agent name to its
+<code>description</code>, its system prompt as <code>prompt</code>, and
+any of the fields above. They are offered in every tab of the run and
+win over agent files of the same name.</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu</span> <span class="at">--agents</span> <span class="st">&#39;{&quot;reviewer&quot;: {&quot;description&quot;: &quot;Reviews code.&quot;, &quot;prompt&quot;: &quot;You review code for bugs.&quot;, &quot;tools&quot;: [&quot;Read&quot;, &quot;Grep&quot;]}}&#39;</span></span></code></pre></div>
+<p><strong>The whole conversation as an agent.</strong>
+<code>--agent &lt;name&gt;</code> runs the main conversation,
+interactive or <code>-p</code>, as an agent: its prompt (with its memory
+and <code>skills</code>) joins the system prompt, and its
+<code>tools</code> and <code>disallowedTools</code> limit the main
+agent’s tools. A <code>tools</code> list without the subagent tools
+leaves the conversation without them. The conversation keeps its
+connection, whatever the agent’s <code>model</code> says.</p>
+<p><strong>Asking for an agent.</strong>
+<code>@agent-&lt;name&gt;</code> in a prompt asks for that agent, a
+custom one or a built-in subagent
+(<code>@agent-explore_repository</code>): the model is told to hand the
+request to it. Tab completes the names. A mention of an agent that is
+not installed is left as typed.</p>
+<p><code>/agents</code> lists the installed agents (see the Core tools
+chapter).</p>
+<h2 id="convert_document"><code>convert_document</code></h2>
+<p><code>convert_document</code> writes LibreOffice and Office documents
+without LibreOffice installed, through the pure-Rust <a
+href="https://crates.io/crates/libreoffice-pure">libreoffice-pure</a>
+crate. The format of <code>target</code> comes from its extension. The
+input is either an existing workspace file, <code>source</code>, or
+text, <code>content</code>, in a <code>format</code>:</p>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;target&quot;</span><span class="fu">:</span> <span class="st">&quot;budget.ods&quot;</span><span class="fu">,</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;content&quot;</span><span class="fu">:</span> <span class="st">&quot;Item,Cost</span><span class="ch">\n</span><span class="st">Rent,1200</span><span class="ch">\n</span><span class="st">Food,400</span><span class="ch">\n</span><span class="st">Total,=SUM(B2:B3)</span><span class="ch">\n</span><span class="st">&quot;</span><span class="fu">,</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;format&quot;</span><span class="fu">:</span> <span class="st">&quot;csv&quot;</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;source&quot;</span><span class="fu">:</span> <span class="st">&quot;budget.ods&quot;</span><span class="fu">,</span></span>
+<span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;target&quot;</span><span class="fu">:</span> <span class="st">&quot;budget.pdf&quot;</span></span>
+<span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;"><code>format</code></th>
+<th style="text-align: left;">What it is</th>
+<th style="text-align: left;">Targets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>md</code>, <code>html</code>,
+<code>txt</code></td>
+<td style="text-align: left;">a text document</td>
+<td style="text-align: left;"><code>odt</code>, <code>docx</code>,
+<code>pdf</code>, <code>html</code>, <code>md</code>,
+<code>txt</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>csv</code></td>
+<td style="text-align: left;">one sheet; the first row is the header, a
+cell starting with <code>=</code> is a formula</td>
+<td style="text-align: left;"><code>ods</code>, <code>xlsx</code>,
+<code>odb</code>, <code>pdf</code>, <code>html</code>,
+<code>md</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>outline</code></td>
+<td style="text-align: left;">slides: <code># Title</code> starts one,
+<code>- point</code> adds a bullet</td>
+<td style="text-align: left;"><code>odp</code>, <code>pptx</code>,
+<code>pdf</code>, <code>html</code>, <code>md</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>svg</code></td>
+<td style="text-align: left;">a drawing</td>
+<td style="text-align: left;"><code>odg</code>, <code>pdf</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>latex</code>,
+<code>mathml</code></td>
+<td style="text-align: left;">a formula</td>
+<td style="text-align: left;"><code>odf</code>, <code>pdf</code></td>
+</tr>
+</tbody>
+</table>
+<p>Existing documents (<code>odt</code>, <code>docx</code>,
+<code>doc</code>, <code>ods</code>, <code>xlsx</code>, <code>xls</code>,
+<code>odp</code>, <code>pptx</code>, <code>ppt</code>, <code>odg</code>,
+<code>odb</code>, and PDF as a source) convert by extension;
+<code>format</code> overrides the source’s extension.</p>
+<p>Behavior:</p>
+<ul>
+<li><code>target</code> and <code>source</code> must stay inside the
+workspace</li>
+<li><code>overwrite</code> defaults to <code>true</code></li>
+<li>No Git command is run</li>
+<li>HTML comments in Markdown are dropped, so a licence header in a
+<code>.md</code> file never shows up in the document</li>
+<li>Markdown rendered straight to PDF supports Mermaid, math and images
+by relative path</li>
+<li>The result is JSON with <code>target</code>, <code>format</code>,
+<code>bytes_written</code> and <code>overwritten</code></li>
+<li>Fidelity is not LibreOffice’s own. In particular, reading an
+existing <code>.odp</code> loses the text of its bulleted lists, so
+render a presentation’s PDF from its outline rather than from the
+<code>.odp</code></li>
 </ul>
   </main>
 </div>

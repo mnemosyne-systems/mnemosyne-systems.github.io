@@ -88,12 +88,24 @@
           <p>Short clips with sound from LTX-2.5 over <code>/v1/videos</code>, and text spoken aloud by Qwen3-TTS over <code>/v1/audio/speech</code> &mdash; from the same server.</p>
         </div>
         <div class="g-cell">
+          <h3>Speech recognition</h3>
+          <p>Whisper runs on orangu&rsquo;s own engine: speak to the web console or the terminal through the microphone, transcribe a file, and hear the reply.</p>
+        </div>
+        <div class="g-cell">
+          <h3>IDE integration</h3>
+          <p>Plugins for IntelliJ, Visual Studio, VS Code and Emacs &mdash; a thin layer over the <code>orangu</code> binary, with the same server, model, tools and skills.</p>
+        </div>
+        <div class="g-cell">
+          <h3>Knowledge bundles</h3>
+          <p>Read Open Knowledge Format bundles, and LibreOffice and Office documents, so the model looks things up rather than guesses.</p>
+        </div>
+        <div class="g-cell">
           <h3>Workers</h3>
           <p>Deploy <code>orangu-server</code> as a pyramid: a tree of nodes splits one model layer by layer, so a model too large for any one machine can still be served.</p>
         </div>
         <div class="g-cell">
           <h3>OpenAI and Anthropic APIs</h3>
-          <p><code>orangu-server</code> answers the OpenAI-compatible endpoints and the Anthropic Claude API&rsquo;s <code>/v1/messages</code>, so existing clients run against your own models.</p>
+          <p><code>orangu-server</code> answers the OpenAI-compatible endpoints, including the Responses API, and the Anthropic Claude API&rsquo;s <code>/v1/messages</code>, so existing clients run against your own models.</p>
         </div>
         <div class="g-cell">
           <h3>Model Context Protocol</h3>

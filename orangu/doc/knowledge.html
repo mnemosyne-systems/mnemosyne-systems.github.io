@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Knowledge — orangu</title>
+  <link rel="stylesheet" href="doc.css" />
+  <style>
+    .doc-content img { max-width: min(100%, 640px); height: auto; display: block; border-radius: 6px; margin: 1.25rem 0; }
+    .doc-content figcaption { font-size: 0.8rem; color: var(--text-2); margin-top: -0.75rem; margin-bottom: 1rem; }
+  </style>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('ou-theme') || 'dark');</script>
+</head>
+<body>
+
+<nav class="doc-nav">
+  <a class="doc-nav-logo" href="../index.html">ORANGU</a>
+  <ul class="doc-nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../features.html">Features</a></li>
+    <li><a href="getting-started.html">Docs</a></li>
+    <li><a href="../demo.html">Demo</a></li>
+    <li><a href="../releases.html">Releases</a></li>
+    <li><a href="../community.html">Community</a></li>
+    <li><a href="https://mnemosyne-systems.ai/products/orangu/" target="_blank">Support</a></li>
+  </ul>
+  <div class="doc-nav-right">
+    <a href="https://github.com/mnemosyne-systems/orangu" target="_blank">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+      GitHub
+    </a>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+      <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</nav>
+
+<div class="doc-shell">
+  <aside class="doc-sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">User Manual</div>
+      <ul>
+        <li><a href="introduction.html">Introduction</a></li>
+        <li><a href="getting-started.html">Getting Started</a></li>
+        <li><a href="configuration.html">Configuration</a></li>
+        <li><a href="terminal.html">Terminal Interface</a></li>
+        <li><a href="tools.html">Tools</a></li>
+        <li><a href="core-tools.html">Core Tools</a></li>
+        <li><a href="git-tools.html">Git Tools</a></li>
+        <li><a href="usage-tools.html">Usage Tools</a></li>
+        <li><a href="workspaces.html">Workspaces</a></li>
+        <li><a href="skills.html">Skills</a></li>
+        <li><a href="knowledge.html" class="active">Knowledge</a></li>
+        <li><a href="extra.html">External Tools</a></li>
+        <li><a href="ide.html">IDE Integration</a></li>
+      </ul>
+    </div>
+    <hr class="sidebar-divider" />
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">The Stack</div>
+      <ul>
+        <li><a href="coordinator.html">Coordinator</a></li>
+        <li><a href="workflows.html">Workflow Files</a></li>
+        <li><a href="server.html">Inference Server</a></li>
+        <li><a href="gguf.html">Building a Model</a></li>
+        <li><a href="image.html">Image Generation</a></li>
+        <li><a href="video.html">Video Generation</a></li>
+        <li><a href="audio.html">Speech Generation</a></li>
+        <li><a href="speech.html">Speech Recognition</a></li>
+        <li><a href="workers.html">Workers</a></li>
+        <li><a href="container.html">Container Image</a></li>
+        <li><a href="http.html">HTTP Endpoints</a></li>
+        <li><a href="local-llm.html">Serving Models per Role</a></li>
+        <li><a href="compression.html">Compression</a></li>
+        <li><a href="completions.html">Shell Completions</a></li>
+      </ul>
+    </div>
+    <hr class="sidebar-divider" />
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Developer</div>
+      <ul>
+        <li><a href="building.html">Developer Information</a></li>
+        <li><a href="coordinator-internals.html">Coordinator Internals</a></li>
+        <li><a href="server-internals.html">Server Internals</a></li>
+        <li><a href="benchmarking.html">Benchmarking</a></li>
+        <li><a href="gguf-internals.html">Model Building Internals</a></li>
+        <li><a href="contributing.html">Contributing</a></li>
+      </ul>
+    </div>
+    <hr class="sidebar-divider" />
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Offline</div>
+      <ul>
+        <li><a href="https://github.com/mnemosyne-systems/orangu/releases/latest/download/orangu-en.pdf">Manual (PDF)</a></li>
+        <li><a href="https://github.com/mnemosyne-systems/orangu/releases/latest/download/orangu-cheatsheet-en.pdf">Cheat sheet (PDF)</a></li>
+      </ul>
+    </div>
+    <hr class="sidebar-divider" />
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">On this page</div>
+<ul>
+<li><a href="#knowledge" id="toc-knowledge">Knowledge</a>
+<ul>
+<li><a href="#where-bundles-live" id="toc-where-bundles-live">Where
+bundles live</a></li>
+<li><a href="#what-the-model-sees" id="toc-what-the-model-sees">What the
+model sees</a></li>
+<li><a href="#the-consumer-rules" id="toc-the-consumer-rules">The
+consumer rules</a></li>
+<li><a href="#knowledge-1" id="toc-knowledge-1">/knowledge</a></li>
+</ul></li>
+</ul>
+    </div>
+    <hr class="sidebar-divider" />
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Community</div>
+      <ul>
+        <li><a href="https://github.com/mnemosyne-systems/orangu/issues" target="_blank">Issues</a></li>
+        <li><a href="https://github.com/mnemosyne-systems/orangu/discussions" target="_blank">Discussions</a></li>
+        <li><a href="https://github.com/mnemosyne-systems/orangu/blob/main/LICENSE" target="_blank">License (GPL v3)</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="doc-content">
+<h1 id="knowledge">Knowledge</h1>
+<p>A knowledge bundle is a directory of Markdown files in the <a
+href="https://github.com/open-knowledge-format/open-knowledge-format">Open
+Knowledge Format</a> (OKF, version 0.3). Each file is one concept, such
+as a table, a metric, an API or a runbook, with YAML frontmatter that
+says what it is and how far to trust it. orangu reads bundles; it does
+not write them.</p>
+<p>Use a bundle for knowledge the model should look things up in rather
+than carry in every request: too big for <code>AGENTS.md</code>, and
+with structure and trust attached.</p>
+<h2 id="where-bundles-live">Where bundles live</h2>
+<p>orangu finds bundles in:</p>
+<ol type="1">
+<li>the paths in <code>[orangu].knowledge</code>, a comma-separated list
+(relative paths are from the workspace, <code>~</code> is the home
+directory)</li>
+<li><code>~/.orangu/knowledge/</code>, where each directory is a
+bundle</li>
+<li><code>&lt;workspace&gt;/.orangu/knowledge/</code>, where each
+directory is a bundle</li>
+<li>the workspace itself, when its <code>index.md</code> declares
+<code>okf_version</code></li>
+</ol>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[orangu]</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="dt">knowledge </span><span class="ot">=</span><span class="st"> docs/knowledge, ~/bundles/acme_retail</span></span></code></pre></div>
+<p>A bundle is called by its directory’s name. Run
+<code>/knowledge</code> to see what orangu found.</p>
+<h2 id="what-the-model-sees">What the model sees</h2>
+<p>The model sees each bundle’s name, and the <code>title</code> and
+<code>description</code> from its root <code>index.md</code>, in the
+description of the <code>knowledge</code> tool. Nothing else is sent
+until it asks. The tool has three actions:</p>
+<ul>
+<li><code>list</code> shows a directory’s <code>index.md</code>, the
+bundle root when no <code>path</code> is given. A directory without one
+gets a list made from its concepts.</li>
+<li><code>search</code> finds concepts whose path, <code>type</code>,
+<code>title</code>, <code>description</code> or <code>tags</code> hold
+every word of <code>query</code>, across all bundles unless
+<code>bundle</code> names one. Deprecated concepts come last.</li>
+<li><code>read</code> returns the concept at <code>path</code>
+(<code>metrics/revenue</code>, with or without <code>.md</code> or a
+leading <code>/</code>), under a header that says how far to trust it,
+for example:</li>
+</ul>
+<pre class="text"><code>Concept: [acme_retail] metrics/gross-margin (Metric)
+Title: Gross Margin
+Trust: human-reviewed, stable, fresh until 2026-12-31</code></pre>
+<p>A deprecated concept names its <code>superseded_by</code>
+replacement, and an <code>Attested Computation</code> says that orangu
+has not run or attested it.</p>
+<h2 id="the-consumer-rules">The consumer rules</h2>
+<p>orangu keeps the spec’s consumer rules itself, so they do not depend
+on the model:</p>
+<ul>
+<li>The trust tier (<code>unverified</code>,
+<code>machine-confirmed</code> or <code>human-reviewed</code>) comes
+only from <code>verified</code> events at or after
+<code>generated.at</code>. A human review of text an agent has since
+rewritten does not count. Only a <code>human:</code> actor gives
+<code>human-reviewed</code>.</li>
+<li>A concept is stale when the time is at or past its
+<code>stale_after</code>. A <code>stale_after</code> that does not parse
+is reported as such, and never as fresh.</li>
+<li><code>status</code> is <code>stable</code> when absent. Any other
+value is shown as it is.</li>
+<li><code>index.md</code> and <code>log.md</code> are never concepts,
+nor is a <code>.md</code> file without a <code>type</code>, so a
+<code>README.md</code> in a bundle is skipped.</li>
+<li>Unknown keys and types are accepted. A scalar <code>tags</code> is
+one tag.</li>
+<li>Nothing outside the bundle’s root is read: not <code>..</code>, not
+a URL, not a hidden file, and not a symbolic link that leads out.</li>
+</ul>
+<h2 id="knowledge-1">/knowledge</h2>
+<pre class="text"><code>/knowledge
+/knowledge stale
+/knowledge deprecated
+/knowledge unverified</code></pre>
+<p>With no argument it lists the bundles, where each came from, and how
+many of their concepts are stale, deprecated, unverified or drafts. The
+others list those concepts. It works with <code>-p</code> too, so a CI
+job can check a bundle:</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu</span> <span class="at">-w</span> path/to/repo <span class="at">-p</span> <span class="st">&quot;/knowledge stale&quot;</span></span></code></pre></div>
+  </main>
+</div>
+
+<footer class="doc-site-footer">
+  <span>© <a href="https://mnemosyne-systems.ai/" target="_blank">mnemosyne systems</a> · GPL v3</span>
+  <span><a href="https://github.com/mnemosyne-systems/orangu" target="_blank">GitHub</a> · <a href="../community.html">Community</a> · <a href="https://mnemosyne-systems.ai/products/orangu/" target="_blank">Commercial Support</a></span>
+</footer>
+
+<script>
+  (function() {
+    var btn = document.getElementById('theme-toggle');
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('ou-theme', t);
+      btn.querySelector('.icon-sun').style.display = t === 'dark' ? 'block' : 'none';
+      btn.querySelector('.icon-moon').style.display = t === 'light' ? 'block' : 'none';
+    }
+    applyTheme(localStorage.getItem('ou-theme') || 'dark');
+    btn.addEventListener('click', function() {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+  })();
+</script>
+
+<script src="../copy-code.js"></script>
+</body>
+</html>

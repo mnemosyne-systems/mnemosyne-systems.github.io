@@ -51,7 +51,9 @@
         <li><a href="usage-tools.html">Usage Tools</a></li>
         <li><a href="workspaces.html">Workspaces</a></li>
         <li><a href="skills.html">Skills</a></li>
+        <li><a href="knowledge.html">Knowledge</a></li>
         <li><a href="extra.html">External Tools</a></li>
+        <li><a href="ide.html">IDE Integration</a></li>
       </ul>
     </div>
     <hr class="sidebar-divider" />
@@ -65,6 +67,7 @@
         <li><a href="image.html">Image Generation</a></li>
         <li><a href="video.html">Video Generation</a></li>
         <li><a href="audio.html">Speech Generation</a></li>
+        <li><a href="speech.html">Speech Recognition</a></li>
         <li><a href="workers.html">Workers</a></li>
         <li><a href="container.html">Container Image</a></li>
         <li><a href="http.html">HTTP Endpoints</a></li>
@@ -107,6 +110,8 @@ id="toc-pointing-orangu.conf-at-it">Pointing orangu.conf at it</a></li>
 <li><a href="#how-it-decides-which-model-to-use"
 id="toc-how-it-decides-which-model-to-use">How it decides which model to
 use</a></li>
+<li><a href="#joining-a-workers-channel"
+id="toc-joining-a-workers-channel">Joining a workers channel</a></li>
 <li><a href="#file-operations-through-the-coordinator"
 id="toc-file-operations-through-the-coordinator">File operations through
 the coordinator</a></li>
@@ -417,6 +422,26 @@ check before a swap counts this context’s KV cache</td>
 <code>orangu-server</code> as <code>[web].port</code> when set, exposing
 that profile’s own web console while it’s active</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>speech</code></td>
+<td style="text-align: left;">profile</td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Forwarded to this profile’s
+<code>orangu-server</code> as <code>[orangu-server].speech</code>: a
+speech-to-text model loaded beside its own.
+<code>/v1/audio/transcriptions</code> goes to the profile that sets
+one</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>tts</code></td>
+<td style="text-align: left;">profile</td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Forwarded to this profile’s
+<code>orangu-server</code> as <code>[orangu-server].tts</code>: a
+<code>qwen3tts</code> model loaded beside its own.
+<code>/v1/audio/speech</code> and <code>/v1/audio/voices</code> go to
+the profile that sets one</td>
+</tr>
 </tbody>
 </table>
 <p>Run it with:</p>
@@ -451,13 +476,17 @@ bash/zsh/fish/PowerShell completion script for the shell detected from
 <code>-c</code>/<code>--config</code> completing files:</p>
 <div class="sourceCode" id="cb4"><pre
 class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># bash — add to ~/.bashrc:</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="bu">eval</span> <span class="st">&quot;</span><span class="va">$(</span><span class="ex">orangu-coordinator</span> <span class="at">-s</span><span class="va">)</span><span class="st">&quot;</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># zsh — write once to your fpath directory:</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-coordinator</span> <span class="at">-s</span> <span class="op">&gt;</span> ~/.zsh/completions/_orangu-coordinator</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="co"># fish — add to ~/.config/fish/config.fish:</span></span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-coordinator</span> <span class="at">-s</span> <span class="kw">|</span> <span class="bu">source</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="co"># PowerShell — add to $PROFILE:</span></span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-coordinator</span> <span class="at">-s</span> <span class="kw">|</span> <span class="ex">Out-String</span> <span class="kw">|</span> <span class="ex">Invoke-Expression</span></span></code></pre></div></li>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="bu">eval</span> <span class="st">&quot;</span><span class="va">$(SHELL</span><span class="op">=</span>bash <span class="ex">orangu-coordinator</span> <span class="at">-s</span><span class="va">)</span><span class="st">&quot;</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"># zsh — write once to a directory on fpath:</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/.zsh/completions</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="va">SHELL</span><span class="op">=</span>zsh <span class="ex">orangu-coordinator</span> <span class="at">-s</span> <span class="op">&gt;</span> ~/.zsh/completions/_orangu-coordinator</span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="co"># In ~/.zshrc, add the directory before initializing completion:</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="co"># fpath=(~/.zsh/completions $fpath)</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="co"># autoload -Uz compinit &amp;&amp; compinit</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="co"># fish — add to ~/.config/fish/config.fish:</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="fu">env</span> SHELL=fish orangu-coordinator <span class="at">-s</span> <span class="kw">|</span> <span class="bu">source</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="co"># PowerShell — add to $PROFILE:</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-coordinator</span> <span class="at">-s</span> <span class="kw">|</span> <span class="ex">Out-String</span> <span class="kw">|</span> <span class="ex">Invoke-Expression</span></span></code></pre></div></li>
 <li><p><code>-h</code>/<code>--help</code> and
 <code>-V</code>/<code>--version</code> are also available, as on every
 orangu binary.</p></li>
@@ -494,14 +523,15 @@ use</h2>
 <code>/review</code> and <code>/auto_review</code> ask for the
 <code>review</code> role, the explorer subagent asks for
 <code>explorer</code>, semantic <code>/search</code> asks for
-<code>embeddings</code>, and ordinary chat asks for <code>code</code>
-(or <code>all</code> if you haven’t configured a dedicated
-<code>code</code> profile). The coordinator reads that and starts (or
-keeps running) whichever <code>orangu-server</code> actually backs the
-requested role, stopping first whatever it cannot run beside (with the
-default <code>resident = 1</code>, anything else that is running). You
-never pick a model yourself when a coordinator is in charge — that’s the
-whole point.</p>
+<code>embeddings</code>, and ordinary chat and the
+<code>write_tests</code>/<code>write_docs</code> subagents ask for
+<code>code</code> (or <code>all</code> if you haven’t configured a
+dedicated <code>code</code> profile). The coordinator reads that and
+starts (or keeps running) whichever <code>orangu-server</code> actually
+backs the requested role, stopping first whatever it cannot run beside
+(with the default <code>resident = 1</code>, anything else that is
+running). You never pick a model yourself when a coordinator is in
+charge — that’s the whole point.</p>
 <h3 id="keeping-several-models-resident">Keeping several models
 resident</h3>
 <p>With <code>resident</code> above one, a profile that has a place of
@@ -510,26 +540,40 @@ them, and going back to any of them restarts nothing. A profile has a
 place of its own when it listens on its own <code>port</code> and runs
 on the CPU (<code>backend = cpu</code>) or on a <code>device</code> no
 running profile names. Two profiles that name no device both use the
-default one, and two servers on one card would each size their memory as
-if they had it alone, so those still swap. When the set is full, the
-least recently used profile is the one stopped. A server stopped either
-way finishes what it is streaming and saves its slots first, exactly as
-a swap does.</p>
+default one.</p>
+<p>Two profiles on one card, each on its own <code>port</code>, run side
+by side when their card needs fit the card together. A server on a card
+another profile could share is started with its share of the card: what
+its plan says it needs there, with half a gigabyte for a prompt’s
+working memory, and it places its weights and sizes its KV cache within
+that. A profile joins the ones already on the card when its share fits
+beside theirs, and replaces them when it does not. When the set is full,
+the least recently used profile is the one stopped. A server stopped
+either way finishes what it is streaming and saves its slots first,
+exactly as a swap does.</p>
 <p>Before a profile starts — whether it replaces a running one or starts
 beside them — the coordinator asks
 <code>orangu-server plan --deep --json</code> whether its model can run
 here: its shards are present, this build knows its architecture, and
-what it needs fits. What it needs is the weights every token touches
-plus, when the profile sets <code>context</code>, that context’s KV
-cache; what the machine has is its memory plus its dedicated cards’
-memory; and the models that stay running beside it count against that
-too. A start that does not fit is refused with what it would take, and
-every running profile keeps serving:</p>
+what it needs fits. What it needs comes in two parts. The weights a card
+would take, with their KV cache for every slot at the profile’s
+<code>context</code>, want a card. The rest of the weights and the host
+KV pool need the machine’s memory. The models that stay running beside
+it add their two parts to these. Card bytes fill the dedicated cards
+together, whatever the cards cannot hold runs from the machine’s memory,
+and the machine’s memory decides: a card’s free room never stands in for
+memory only the host can give. A start that does not fit is refused with
+what it would take, and every running profile keeps serving:</p>
 <pre class="text"><code>&#39;big&#39; cannot run on this machine: it needs 40.2 GB, and beside &#39;chat&#39; (30.1 GB)
-that is more than this machine&#39;s 66.8 GB — &#39;chat&#39; keeps serving</code></pre>
+that is 70.4 GB of host memory where this machine has 66.8 GB — &#39;chat&#39; keeps serving</code></pre>
 <p>Only a definite answer refuses: a plan that cannot be had in time, or
 a server too old to report what a model needs, lets the start go
 ahead.</p>
+<p>The check runs beside the profiles already serving, not in their way:
+their requests go on while it runs, and the checks a start needs (its
+own, and those of running profiles whose need is not yet known) run side
+by side. A verdict answers for 30 seconds, so requests that arrive
+together for a profile that is not running ask once.</p>
 <div class="sourceCode" id="cb7"><pre
 class="sourceCode ini"><code class="sourceCode ini"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[orangu-coordinator]</span></span>
 <span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="dt">models </span><span class="ot">=</span><span class="st"> ~/.cache/huggingface/hub</span></span>
@@ -547,6 +591,58 @@ class="sourceCode ini"><code class="sourceCode ini"><span id="cb7-1"><a href="#c
 <code>orangu-coordinator.conf</code>, the coordinator falls back to the
 <code>all</code> profile instead, so nothing errors out; it just means
 that role doesn’t get its own specialized model.</p>
+<h2 id="joining-a-workers-channel">Joining a workers channel</h2>
+<p>A <code>[workers]</code> section in
+<code>orangu-coordinator.conf</code> puts every profile’s
+<code>orangu-server</code> on a workers channel (see the Workers
+chapter). It is not a profile: its keys are copied, as written, into the
+<code>[workers]</code> section of the config the coordinator writes for
+each profile, so whichever profile runs joins the same channel. Every
+server on a channel listens on its one <code>port</code>, so with a
+<code>[workers]</code> section one profile runs at a time, whatever
+<code>resident</code> says. A reload that changes the section stops the
+running server, and the next request starts it with the new one.</p>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[orangu-coordinator]</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="dt">models </span><span class="ot">=</span><span class="st"> ~/.cache/huggingface/hub</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="kw">[workers]</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="dt">port </span><span class="ot">=</span><span class="st"> </span><span class="dv">8400</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a><span class="dt">name </span><span class="ot">=</span><span class="st"> lab</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="dt">secret </span><span class="ot">=</span><span class="st"> a-long-random-string</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="kw">[main]</span></span>
+<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="dt">model </span><span class="ot">=</span><span class="st"> unsloth/gemma-4-E2B-it-GGUF:Q4_K_M</span></span>
+<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="kw">[qwen]</span></span>
+<span id="cb8-13"><a href="#cb8-13" aria-hidden="true" tabindex="-1"></a><span class="dt">model </span><span class="ot">=</span><span class="st"> unsloth/Qwen3-8B-GGUF:Q4_K_M</span></span></code></pre></div>
+<p>Every ten seconds the coordinator reads the running server’s
+<code>/v1/workers</code> <code>demand</code>: the models requests asked
+the channel for while no free node served them. It moves this machine to
+another of its profiles’ models — the same swap a request makes, which
+lets every answer still streaming finish first — only when all of these
+hold:</p>
+<ul>
+<li>a profile here serves the model (its <code>model</code> names it,
+with or without the <code>:QUANT</code> tag), and that profile is not
+paused after repeated crashes;</li>
+<li>the channel wanted the model in the last five minutes and no node
+serving it is free;</li>
+<li>this machine is free: no request in flight through the coordinator,
+no swap under way, and its server works for no other node, leads no
+workers and has a load under 0.3;</li>
+<li>its own model has no unserved demand, and another node of the
+channel serves it too: the last node serving a model never leaves
+it;</li>
+<li>ten minutes have passed since this coordinator last moved.</li>
+</ul>
+<p>Of several such models it takes the most wanted. Before it moves it
+waits a random 0–15 seconds and reads the demand again, so two
+coordinators that see the same demand do not both move; it moves only if
+the move is still called for. Each move is logged with its reason:</p>
+<pre class="text"><code>workers: moving from &#39;main&#39; to &#39;qwen&#39; (unsloth/Qwen3-8B-GGUF:Q4_K_M): &#39;unsloth/Qwen3-8B-GGUF:Q4_K_M&#39; was wanted 7 time(s) with no free node serving it, and &#39;unsloth/gemma-4-E2B-it-GGUF:Q4_K_M&#39; is served by 1 other node(s)</code></pre>
+<p><code>GET /v1/coordinator</code> shows the last decision and the last
+move under <code>workers</code>.</p>
 <h2 id="file-operations-through-the-coordinator">File operations through
 the coordinator</h2>
 <p><code>orangu-server</code>’s file-lifecycle endpoints
@@ -580,9 +676,12 @@ real cold-load cost, same as starting <code>orangu-server</code>
 fresh.</li>
 <li>A swap saves the outgoing model’s conversations to disk first, and
 the model’s next start loads them back, so a conversation picks up where
-it was instead of reading its whole history again. Saving a long
-conversation adds a few seconds to the swap away from it (a 4 800-token
-one on a 3B model is a 1.1 GB file).</li>
+it was instead of reading its whole history again. That is each slot’s
+latest conversation and every other one the model’s shared cache still
+holds, whichever slot ran it: a client with more conversations than
+slots, such as one running subagents, keeps them all, up to
+<code>ORANGU_POOL_SAVE_MIB</code> (1 GiB) of cache. Saving a long
+conversation adds a few seconds to the swap away from it.</li>
 <li>Once connected to a coordinator, orangu shows “Automatic” for the
 model everywhere in the UI (the header banner, the status line,
 <code>/review</code> and <code>/auto_review</code>) instead of a
@@ -606,9 +705,20 @@ swap gets its response straight away, opening with a progress line every
 two seconds — SSE comment lines such as
 <code>: orangu-coordinator: making 'code' active: loading org/model (12s) — &lt;the server's last line of output&gt;</code>,
 which every OpenAI-compatible client ignores — and then the model’s
-answer. A swap that fails after that point arrives as an error event in
-the stream rather than a <code>502</code>. Any client can also read the
-same progress from <code>GET /v1/coordinator</code> under
+answer. The status line has gone by then, so a refusal after that point
+arrives as an error event that carries it:
+<code>data: {"error": {"message": …, "type": …, "code": …, "status": 400}}</code>,
+the server’s own error object with the status it would have had. A
+prompt too long for the server is
+<code>type: "invalid_request_error"</code> with
+<code>code: "context_length_exceeded"</code>, so a client that shortens
+its prompt on a <code>400</code> can do the same here; a server out of
+room is <code>overloaded_error</code> (<code>503</code>), and a swap
+that fails is <code>coordinator_error</code> (<code>502</code>). On the
+Messages API (<code>/v1/messages</code>) and the Responses API
+(<code>/v1/responses</code>) the same failure is that API’s own
+<code>event: error</code>. Any client can also read the same progress
+from <code>GET /v1/coordinator</code> under
 <code>activating</code>.</li>
 <li><strong>Crash recovery</strong>: a profile whose
 <code>orangu-server</code> has stopped — it lost its GPU device to a
@@ -618,6 +728,21 @@ in flight when it stopped is sent again once, after that restart, rather
 than failed: nothing had been written back to you yet, so the request
 was still whole. What you see is a slow answer, not an error. A second
 failure is reported rather than retried.</li>
+<li><strong>Crash loops pause a profile</strong>: a profile whose
+<code>orangu-server</code> crashes three times within ten minutes —
+exits on its own while serving, stops answering and is restarted, or
+exits before it is ready — is paused for ten minutes. A server that
+exits after losing its GPU device has not crashed, and neither has one
+the coordinator stopped. While a profile is paused it is not started,
+and its requests are answered <code>503</code> with a
+<code>Retry-After</code> header and an error object with
+<code>code: "profile_paused"</code>, saying when it is started again
+(<code>resumes_in_seconds</code>, and <code>resumes_at</code> as a UTC
+time); they do not fall back to the <code>all</code> profile. When the
+pause ends the profile is tried again, and its crashes are counted
+afresh. Reloading the configuration ends every pause.
+<code>GET /v1/coordinator</code> lists the paused profiles under
+<code>paused</code>.</li>
 <li>On shutdown (<code>Ctrl+C</code> or the internal
 <code>GET /v1/coordinator/shutdown</code> API), the coordinator
 gracefully stops whatever <code>orangu-server</code> process is

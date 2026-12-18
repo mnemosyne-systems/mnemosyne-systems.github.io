@@ -51,7 +51,9 @@
         <li><a href="usage-tools.html">Usage Tools</a></li>
         <li><a href="workspaces.html">Workspaces</a></li>
         <li><a href="skills.html">Skills</a></li>
+        <li><a href="knowledge.html">Knowledge</a></li>
         <li><a href="extra.html">External Tools</a></li>
+        <li><a href="ide.html">IDE Integration</a></li>
       </ul>
     </div>
     <hr class="sidebar-divider" />
@@ -65,6 +67,7 @@
         <li><a href="image.html">Image Generation</a></li>
         <li><a href="video.html">Video Generation</a></li>
         <li><a href="audio.html">Speech Generation</a></li>
+        <li><a href="speech.html">Speech Recognition</a></li>
         <li><a href="workers.html">Workers</a></li>
         <li><a href="container.html">Container Image</a></li>
         <li><a href="http.html">HTTP Endpoints</a></li>
@@ -192,6 +195,9 @@ line <code>generate::run</code> rewrites in place, on for a console and
 off for a file or a daemon. Subcommand output and interactive prompts
 stay on <code>println!</code>, as does the fatal <code>error:</code>
 line <code>main</code> exits on.</li>
+<li><code>best.rs</code> — <code>--sort best</code>: ranks the installed
+models for <code>list</code> and <code>suggest</code> by fit, date and
+the version in their name.</li>
 <li><code>suggest.rs</code> — <code>suggest</code>: a hardware-based
 model-size estimate built on top of <code>orangu::hardware</code>’s own
 detection; see below.</li>
@@ -219,7 +225,7 @@ uploaded grid buffer all read from one copy.</li>
 <li><code>engine/tensor.rs</code> — the handful of numeric ops (matmul,
 RMSNorm, softmax, RoPE, SwiGLU/GEGLU) a forward pass needs, on plain
 <code>f32</code> slices — not a general ND-array library.</li>
-<li><code>engine/arch/{mod,llama,gemma,phi,mistral,muse,muse_spark,inkling,nemotron,qwen35moe,qwen35,qwen3next,qwen4exp,deepseek4,deepseek41,glm,kimi3,dflash}.rs</code>
+<li><code>engine/arch/{mod,llama,gemma,phi,mistral,muse,muse_spark,inkling,inkling2,nemotron,qwen35moe,qwen35,qwen3next,qwen4exp,deepseek4,deepseek41,glm,kimi3,dflash}.rs</code>
 — one <code>ModelForward</code> implementor per architecture
 family.</li>
 <li><code>engine/backend/{mod,cpu,vulkan,vulkan_shaders,metal,cuda,opencl,rocm}.rs</code>
@@ -427,17 +433,23 @@ rather than listed.</p>
 before any shard grouping, so only unique models are ever counted or
 listed:</p>
 <ul>
-<li><strong>Duplicate-file collapsing.</strong> All matching paths are
-collected and sorted first, then each is resolved with
+<li><strong>Duplicate-model collapsing.</strong> All matching paths are
+collected and sorted first, then resolved with
 <code>std::fs::canonicalize</code> (which follows symlinks to their real
-target) into a <code>seen_targets: HashSet</code>; a path whose
-canonical target was already seen is skipped. This matters because the
-Hugging Face hub cache can reference the exact same blob from more than
-one <code>snapshots/&lt;rev&gt;/</code> directory — when a repo’s ref
-moves but a file’s content doesn’t change, the cache creates a new
-snapshot folder that symlinks to the already-downloaded blob rather than
+target) into one target set per model, keyed the same way
+<code>group_models</code> keys a row. A model whose target set is
+contained in another model’s is skipped: for two identical sets the
+first is kept, and a smaller set is what a superseded revision leaves
+behind once its own shards are gone. This matters because the Hugging
+Face hub cache can reference the exact same blob from more than one
+<code>snapshots/&lt;rev&gt;/</code> directory — when a repo’s ref moves
+but a file’s content doesn’t change, the cache creates a new snapshot
+folder that symlinks to the already-downloaded blob rather than
 re-fetching it, so without this step a single physical download could
-count twice.</li>
+count twice. The comparison is per model, not per file, because two
+quantizations of one repo can share a table shard: each row then lists
+every shard it needs and its full size, and the shared bytes appear in
+both rows.</li>
 <li><strong>Multimodal projector (“mmproj”) exclusion.</strong> After a
 file parses successfully, <code>GgufFile::is_clip_projector</code> is
 checked (<code>general.architecture == "clip"</code>, identified the
@@ -1238,6 +1250,37 @@ configuration’s server section after its last setting, leaving every
 other line as written. <code>every_entry_is_well_formed</code> checks
 the list: one <code>/</code> per repo, a known role, a drafter that is
 not the model itself, smallest first, no repo twice.</p>
+<h3 id="ranking-installed-models-best.rs">Ranking installed models
+(<code>best.rs</code>)</h3>
+<p><code>rank_installed</code> backs <code>list --sort best</code> and
+<code>suggest --sort best</code>. <code>Fit::of</code> places each model
+from <code>plan::analyze_shards</code>, whose summary opens leave the
+vocabulary unread, plus <code>kv_bytes_at</code> for the configured
+context. Its capacity is <code>plan --json</code>’s
+<code>capacity_bytes</code> (<code>device_memory_bytes</code> beside
+total RAM): a ranking of one sequence’s fit. <code>plan --json</code>’s
+<code>runs</code> places the model card by card with every slot’s KV
+cache (<code>fit_plan</code>), which is the coordinator’s question
+before a start.</p>
+<p><code>rank</code> sorts by a single key per model, which keeps the
+order total: the fit tier, a ranking date, the version, then placement,
+<code>quant_preference</code> and size. <code>ranking_dates</code>
+raises a model’s date to the newest of any lower version in its family,
+so comparing that one number also orders a family by version;
+<code>family_and_version</code> reads both from the repo id. Models that
+cannot be served raise nothing.</p>
+<p>Dates are the Hub’s <code>createdAt</code>, from
+<code>model_download::repo_created_times</code>. They never change, so
+<code>model_registry</code> keeps them under <code>repo_created</code>
+in <code>~/.orangu/models</code> and only unknown repos cost a request.
+A failed lookup falls back to <code>file_date</code>, and the
+<code>DATE</code> cell’s <code>~</code> says so; nothing is recorded, so
+the next online run corrects it.</p>
+<p><code>Ranking::top</code> is <code>suggest</code>’s view: models that
+run, one per repo, at most <code>TOP</code>.
+<code>model_spec::format_groups_in_view</code> prints both views, with
+<code>NR</code> kept canonical so that a ranked row still names its
+model.</p>
 <h3 id="hardware-based-model-size-suggestion-suggest.rs">Hardware-based
 model-size suggestion (<code>suggest.rs</code>)</h3>
 <p><code>main.rs</code>’s <code>Command::Suggest</code> arm calls the
@@ -1475,16 +1518,16 @@ algorithms are taken directly from ggml’s own
 (<code>dequantize_row_*</code>), not reimplemented from a description,
 so the CPU path is bit-for-bit compatible with what other GGUF loaders
 read. Supported types: the floats (<code>F32</code>, <code>F16</code>,
-<code>BF16</code>), the legacy quants (<code>Q4_0</code>,
-<code>Q4_1</code>, <code>Q5_0</code>, <code>Q5_1</code>,
-<code>Q8_0</code>), the whole K-quant family (<code>Q2_K</code> through
-<code>Q6_K</code>), and the <code>IQ*</code> codebook quants
-(<code>IQ1_S</code>, <code>IQ1_M</code>, <code>IQ1_XS</code>,
-<code>IQ1_XXS</code>, <code>IQ1_XXXS</code>, <code>IQ2_XXS</code>,
-<code>IQ2_XS</code>, <code>IQ2_S</code>, <code>IQ3_XXS</code>,
-<code>IQ3_S</code>, <code>IQ4_NL</code>, <code>IQ4_XS</code>) — any
-other <code>ggml_type</code> fails to load with a clear “not yet
-supported” error rather than misreading it.</p>
+<code>BF16</code>), the legacy quants (<code>Q2_0</code>,
+<code>Q4_0</code>, <code>Q4_1</code>, <code>Q5_0</code>,
+<code>Q5_1</code>, <code>Q8_0</code>), the whole K-quant family
+(<code>Q2_K</code> through <code>Q6_K</code>), and the <code>IQ*</code>
+codebook quants (<code>IQ1_S</code>, <code>IQ1_M</code>,
+<code>IQ1_XS</code>, <code>IQ1_XXS</code>, <code>IQ1_XXXS</code>,
+<code>IQ2_XXS</code>, <code>IQ2_XS</code>, <code>IQ2_S</code>,
+<code>IQ3_XXS</code>, <code>IQ3_S</code>, <code>IQ4_NL</code>,
+<code>IQ4_XS</code>) — any other <code>ggml_type</code> fails to load
+with a clear “not yet supported” error rather than misreading it.</p>
 <p><code>IQ4_NL</code> is worth calling out because it turns up in files
 whose <em>name</em> promises a pure K-quant. It is the one
 <code>IQ*</code> type that blocks at 32 elements rather than 256, and a
@@ -2018,13 +2061,16 @@ layer its norm and four projections once over every row
 that walk the tokens in order inside one dispatch each — the conv step
 (<code>shader_source_recurrent_prep_rows</code>) and the delta rule
 (<code>shader_source_gated_delta_rows</code>), the state stepped in
-place in its mirror — and every layer’s output projection and FFN one
-chain over all the rows, then the final norm and the head on the device
-over the rows whose logits are wanted (every row of a verify, a prompt
-chunk’s last), which alone come back. A verify’s kernels also keep the
-state behind each of its rows but the last
-(<code>VulkanStateMirror::row_states</code>), so a draft accepted in
-part keeps the state behind its last accepted token
+place in its mirror, each state column split over a few threads that
+keep their rows in registers for the whole pass — then the delta rule’s
+output norm and gate over every row at once
+(<code>shader_source_gated_delta_rows_out</code>), and every layer’s
+output projection and FFN one chain over all the rows, then the final
+norm and the head on the device over the rows whose logits are wanted
+(every row of a verify, a prompt chunk’s last), which alone come back. A
+verify’s kernels also keep the state behind each of its rows but the
+last (<code>VulkanStateMirror::row_states</code>), so a draft accepted
+in part keeps the state behind its last accepted token
 (<code>KvCache::keep_verified</code>) instead of returning to the copy
 saved before the verify and running the accepted tokens again. A folded
 file, a packed beta/alpha or a mixture-of-experts FFN takes the host’s
@@ -2124,14 +2170,21 @@ and the dilation is folded into the kernel at load
 the same <code>RecurrentLayerState::conv_step</code> — and the same
 rolling history, carryover and slot persistence — as every other short
 convolution here.</p></li>
+<li><p><code>qwen35_mtp.rs</code> — the <strong>multi-token-prediction
+draft head</strong> of a <code>qwen35</code> or <code>qwen35moe</code>
+model: one full-attention block with the trunk’s kind of feed-forward
+(<code>Qwen35MtpHead&lt;F&gt;</code> over <code>HybridFfn</code>), run
+on the host, its experts too. It reads the residual after the final
+norm, which the host layer loop exports
+(<code>Trunk::forward_states</code>).</p></li>
 <li><p><code>qwen4exp_mtp.rs</code> — the <strong>multi-token-prediction
-draft head</strong> released beside a <code>qwen4exp</code> model
-(<code>MTP/mtp-*.gguf</code>), confirmed against upstream’s own MTP
-graph for this architecture and the driver that feeds it. One block of
-exactly the shape <code>qwen4exp.rs</code> runs — so
-<code>HcMixer</code>, <code>hc_mix</code>, <code>hc_combine</code>,
-<code>FullAttn</code> and <code>MoeFfn</code> are used from there rather
-than copied — with
+draft head</strong> of a <code>qwen4exp</code> model, in a file beside
+it (<code>MTP/mtp-*.gguf</code>) or as the last block of the model’s
+own, confirmed against upstream’s own MTP graph for this architecture
+and the driver that feeds it. One block of exactly the shape
+<code>qwen4exp.rs</code> runs — so <code>HcMixer</code>,
+<code>hc_mix</code>, <code>hc_combine</code>, <code>FullAttn</code> and
+<code>MoeFfn</code> are used from there rather than copied — with
 <code>nextn.enorm</code>/<code>nextn.hnorm</code>/<code>nextn.eh_proj</code>
 in front of it and <code>nextn.hc_head_*</code> behind it. It is an
 <code>MtpHead</code>, not a <code>ModelForward</code>, and deliberately:
@@ -2583,6 +2636,22 @@ chooses. The dense layers’ indexer tensors are present in the file and
 unused. The Hadamard rotation of the cached keys and values in the
 reference is not carried: it is orthonormal on both sides of every
 product it touches.</p></li>
+<li><p><code>flint.rs</code> — <code>flint</code> (Flint),
+e.g. <code>unsloth/flint-v1.1-GGUF</code>. Grouped-query attention with
+a per-head QK RMSNorm and NEOX rotation of the whole head, then
+<code>ffn::LayerFfn</code> with <code>FfnLimits::NONE</code> — dense on
+the <code>leading_dense_block_count</code> first layers, sigmoid-routed
+experts beside the shared expert after. Each layer’s attention is
+sliding-window or full by <code>attention.sliding_window_pattern</code>,
+and rotates or not by <code>attention.rope_pattern</code> (the released
+files rotate exactly the sliding-window layers). Every head carries a
+learned sink logit (<code>attn_sinks</code>) that joins its softmax’s
+denominator and adds no value; <code>sink_attention</code> runs that on
+the host, one task per token and head, since
+<code>attention::attention</code>’s kernels take no sink. The layer loop
+is host-orchestrated and batches through <code>arch::Seqs</code>, so
+decode batches and batched verifies take each row’s tokens into one
+pass.</p></li>
 <li><p><code>muse.rs</code> — <code>muse-glimmer</code> (Muse-Glimmer),
 e.g. <code>unsloth/Muse-Glimmer-30B-GGUF</code>, confirmed against
 upstream <code>src/models/muse-glimmer.cpp</code>. A dense GQA decoder:
@@ -2745,6 +2814,19 @@ convolution window it cannot roll back.</p>
 <code>GPT4O_PRE_TYPES</code> arm <code>muse-glimmer</code> uses, and the
 <code>mmproj-*.gguf</code> shipped beside it is a separate
 <code>clip</code> model that is not loaded.</p></li>
+<li><p><code>inkling2.rs</code> — <code>inkling2</code> and
+<code>inkling2_loop</code> (Inkling 2), e.g.
+<code>unsloth/Inkling-2-Mini-GGUF</code>. <code>inkling.rs</code>‘s
+rotation-free attention on a different network: block attention
+residuals in place of the running residual, queries and keys clipped to
+a norm rather than normed, a per-<code>(token, head)</code> attention
+sink, an output gate, input-dependent taps on the full-attention layers’
+key/value convolutions, SiTU experts, and a final logit softcap. On the
+files with a looped core, every pass has its own KV and convolution
+state, so the cache holds
+<code>n_layer + (passes - 1) * (core_end - core_start)</code> layer
+slots. The module doc lists both tensor layouts the loop’s message
+queries come in.</p></li>
 <li><p><code>phi.rs</code> — <code>phi3</code>, covering both Phi-3 and
 Phi-4-mini (e.g. <code>unsloth/Phi-4-mini-instruct-GGUF</code>),
 confirmed against upstream <code>src/models/phi3.cpp</code> and the ggml
@@ -2810,7 +2892,7 @@ direction. The startup picker (<code>select_model_interactively</code>)
 draws the table in one of four <code>model_spec::Dimming</code> modes —
 <code>ImageModels</code> under <code>--image</code>,
 <code>VideoModels</code> under <code>--video</code>,
-<code>AudioModels</code> under <code>--audio</code>,
+<code>AudioModels</code> under <code>role = audio</code>,
 <code>TextModels</code> under any other flag, <code>Unsupported</code>
 with none — from <code>ModelSupport::image</code>,
 <code>ModelSupport::video</code> and <code>ModelSupport::audio</code>,
@@ -3092,8 +3174,8 @@ yet.</p>
 exactly as <code>Role::Image</code> is: <code>Role::required_by</code>
 names it for <code>ltxv</code>, <code>Role::fixed_by_model</code> covers
 both, <code>main::fix_role_for_model</code> refuses a conflict either
-way, the picker greys rows in
-<code>model_spec:: Dimming::VideoModels</code> under
+way, the picker lists only the rows
+<code>model_spec:: Dimming::VideoModels</code> selects under
 <code>--video</code> (from <code>ModelSupport::video</code>), and
 <code>--init</code> asks the video keys (<code>init::VideoKeys</code>,
 <code>prompt_video_keys</code>). <code>bundle</code> refuses it before
@@ -3317,10 +3399,11 @@ exactly as <code>Role::Image</code> and <code>Role::Video</code> are:
 <code>Role::required_by</code> names it for <code>qwen3tts</code>,
 <code>Role::fixed_by_model</code> covers all three,
 <code>main::fix_role_for_model</code> refuses a conflict either way, the
-picker greys rows in <code>model_spec::Dimming::AudioModels</code> under
-<code>--audio</code> (from <code>ModelSupport::audio</code>), and
-<code>--init</code> answers <code>role: audio</code> on its own and asks
-no keys of its own. <code>bundle</code> refuses it before the copy, and
+picker lists only the rows <code>model_spec::Dimming::AudioModels</code>
+selects under <code>role = audio</code> (from
+<code>ModelSupport::audio</code>), and <code>--init</code> answers
+<code>role: audio</code> on its own and asks no keys of its own.
+<code>bundle</code> refuses it before the copy, and
 <code>prepare_audio</code> refuses an embedded model in case one reaches
 it.</p>
 <p><code>main.rs</code>’s <code>prepare</code> hands a
@@ -3398,6 +3481,17 @@ is the <code>audio</code> object of <code>/props</code> and
 <code>/api/props</code>, and <code>apply_settings</code> its
 <code>POST</code>. <code>http::audio::log_speech</code> writes the
 <code>[audio] … of speech</code> line.</p>
+<p><code>http::transcriptions</code> is
+<code>/v1/audio/transcriptions</code>: the multipart form read into a
+<code>Form</code>, checked into a request (<code>check</code>),
+transcribed by <code>engine::speech::Served</code> on a blocking thread,
+one at a time, and answered as <code>json</code>, <code>text</code> or
+<code>verbose_json</code> (<code>render</code>). The speech model is
+<code>Engine::speech</code>, the served model when it hears or
+<code>[orangu-server].speech</code> beside it, as
+<code>Engine::audio</code> is the served <code>qwen3tts</code> model or
+<code>[orangu-server].tts</code>. Text endpoints are refused by the
+<code>audio</code> role, not by either being loaded.</p>
 <p><strong>What is verified, and what is not.</strong> The unit tests
 pin the pieces: the rotary embedding, the codec transformer’s sliding
 window and causal attention, the causal, dilated and transposed
@@ -3409,6 +3503,114 @@ directory with a model, its codec and a voice pack,
 reference codes to <code>ref.wav</code> and speaks one sentence to
 <code>speech.wav</code> with the real weights, for listening. There is
 no captured-tensor fixture from the reference.</p>
+<h3 id="text-adapters-enginetext_lora">Text adapters
+(<code>engine::text_lora</code>)</h3>
+<p><code>[orangu-server].text_lora</code>
+(<code>config::ServerConfiguration::text_lora</code>, <code>None</code>
+for an absent, empty or <code>none</code> key) is handled in
+<code>main::prepare</code> right after
+<code>weights_source.load()</code> and before anything else touches the
+weights: <code>apply_text_lora</code> resolves the spec
+(<code>text_lora::resolve</code>: a file, or a directory holding
+<code>adapter_model.safetensors</code>, as given or under
+<code>models</code>), opens it against <code>loaded.config</code>, and
+merges it into the <code>LoadedModel</code>. Placement, residency and
+every architecture’s constructor then read the merged tensors through
+<code>LoadedModel::matrix</code> as if the file had held them.</p>
+<p>It merges rather than applying the adapter per pass. A per-pass hook
+would have to sit on every route a weight takes into a matmul — each
+backend’s <code>matmul</code>, <code>matmul_batch</code> and decode
+variants, the fused CPU kernels, the GPU backends that upload
+<code>raw_bytes</code> and dequantize on the shader, and
+<code>QuantMatrix::adjacent_pair</code>, which joins Q, K and V into one
+matmul when they are adjacent in the file — and missing one is a wrong
+answer, not an error. Rewriting the tensors before the model is built
+needs none of that, runs at the base model’s speed, and works on every
+backend. Swapping adapters per request is therefore not possible without
+that hook; <code>text_lora</code> is one adapter per process.</p>
+<p><code>TextLora::open</code> reads the <code>safetensors</code> with
+<code>orangu::safetensors</code>, pairing
+<code>&lt;base&gt;.lora_A.weight</code> with
+<code>&lt;base&gt;.lora_B.weight</code> (the kohya
+<code>lora_down</code>/<code>lora_up</code> spellings too) and refusing
+any other tensor name except a kohya <code>&lt;base&gt;.alpha</code>:
+that is what turns <code>peft</code>’s <code>lora_embedding_A</code>,
+DoRA’s <code>lora_magnitude_vector</code> and
+<code>modules_to_save</code> copies into an error instead of a silently
+partial adapter. The scale is the kohya alpha over the rank if present,
+else <code>adapter_config.json</code>’s <code>lora_alpha / r</code>
+(<code>/ √r</code> under <code>use_rslora</code>), else 1; a config with
+a non-empty <code>rank_pattern</code> or <code>alpha_pattern</code>, or
+<code>use_dora</code>, is refused.</p>
+<p><code>gguf_name</code> maps the checkpoint linear to its GGUF tensor:
+any prefix up to <code>layers.&lt;n&gt;.</code> (so
+<code>base_model.model.model.</code>, and the
+<code>language_model.model.</code> of a multimodal checkpoint, map
+alike), then <code>self_attn.{q,k,v,o}_proj</code> to
+<code>blk.&lt;n&gt;.attn_{q,k,v,output}.weight</code>,
+<code>mlp.{gate,up,down}_proj</code> to
+<code>blk.&lt;n&gt;.ffn_{gate,up,down}.weight</code>, and
+<code>lm_head</code> to <code>output.weight</code> — the names
+<code>orangu-gguf</code>’s converters and llama.cpp’s write. A name it
+does not know is an error.</p>
+<p>One correction is needed for <code>llama</code>, <code>granite</code>
+and <code>mistral3</code>. Their converters regroup each head’s Q and K
+rows from the checkpoint’s half-split rotary order into the pairwise
+order the engine rotates in (<code>orangu-gguf</code>’s
+<code>Transform::PermuteRotary</code>, <code>ModelConfig::n_head</code>
+heads for Q and <code>n_head_kv</code> for K). The adapter is in
+checkpoint order, so <code>TextLora::open</code> applies the same
+permutation to the up projection’s rows — enough on its own, since
+<code>P · (B·A) = (P·B) · A</code> — or the update would be added to the
+wrong rows. Other architectures are converted unpermuted and need
+nothing.</p>
+<p>The delta rule of <code>qwen35</code>, <code>qwen35moe</code> and
+<code>qwen4exp</code> needs another. With more value heads than key
+heads, their converters tile the value heads
+(<code>Transform::TileHeads</code>: head <code>g · per_group + j</code>
+of the checkpoint becomes head <code>j · groups + g</code>). That
+affects the rows of <code>attn_qkv</code> after its query and key rows,
+the rows of <code>attn_gate</code>, and the columns of
+<code>ssm_out</code>. <code>target_of</code> marks those pairs
+(<code>Tile</code>), and <code>TextLora::merge</code> first regroups
+their up projection’s rows, or the down projection’s columns for
+<code>ssm_out</code>. It reads the head counts from the file’s
+<code>ssm.group_count</code>, <code>ssm.time_step_rank</code> and
+<code>ssm.state_size</code> (<code>LoadedModel::metadata_u64</code>), as
+the architectures do.</p>
+<p>Routed experts are named one at a time
+(<code>mlp.experts.&lt;e&gt;.gate_proj</code> and the rest) and kept
+apart from the other pairs. <code>merge_experts</code> copies each
+stacked tensor’s bytes, merges every adapted expert’s slice through
+<code>ExpertQuantMatrix::expert</code> and
+<code>LoraPair::merge_into</code>, writes it into the copy, and swaps
+the copy in. The cache holds whole tensors, so an adapter with expert
+pairs is merged at every start.</p>
+<p><code>TextLora::merge</code> checks every pair’s shape against
+<code>LoadedModel::matrix</code> first, so a mismatched or missing
+tensor fails before any work, then reuses the image adapter’s machinery:
+<code>LoraPair::merge_into</code> for each tensor (dequantize, add
+<code>scale · B·A</code>, re-encode with <code>orangu::quantize</code>,
+an error for a type with no encoder) and
+<code>image::lora::MergedCache</code> for the cache, keyed by the model
+file and the adapter file. A complete cache hit is mapped and nothing is
+merged. After a fresh merge the cache is flushed and reopened, and the
+tensors are swapped to the mapped copies so the heap copies are freed; a
+failed write is a warning and the heap copies stay. The swap is
+<code>LoadedModel::replace_tensor_range</code>, the
+<code>replace_tensor</code> variant that points a tensor at a range
+inside a shared mapping, with <code>QuantMatrix::byte_start</code>
+giving that range for a cached matrix.</p>
+<p>The tests in <code>text_lora.rs</code> cover the name mapping, the
+scale and the refused configurations, the rotary permutation’s identity
+with the permuted product, and opening a <code>peft</code> directory for
+<code>llama</code> (permuted) and <code>qwen3</code> (not), the expert
+and delta-rule names and the head tiling. The merge itself is
+<code>LoraPair::merge_into</code>, tested in <code>image::lora</code>.
+That the merged experts and regrouped delta rule give the trained
+model’s logits is tested from <code>orangu-gguf</code>
+(<code>lora::tests::the_server_merges_what_was_trained</code>), which
+trains the pairs.</p>
 <h3
 id="constrained-decoding-engineconstraint-enginesamplingconstraint">Constrained
 decoding (<code>engine::constraint</code>,
@@ -3440,6 +3642,39 @@ quote means “expect <code>:</code>” after a key and “expect
 which one it opened. Without that, <code>{"a" "b"}</code> reads as two
 values in a row.</li>
 </ul>
+<p><strong>General grammars</strong> are <code>engine/grammar.rs</code>.
+<code>Grammar::parse</code> reads GBNF into flat rules, and
+<code>Matcher</code> follows them a byte at a time. A schema is compiled
+to GBNF text (<code>json_schema.rs</code>, with numeric ranges, formats
+and <code>pattern</code> in <code>schema_text.rs</code>) and read the
+same way, and <code>tool_learn::CallGrammar</code> writes one for a
+request’s tools. The matcher is built for input from outside:</p>
+<ul>
+<li>A way of having read the input is a <em>head</em>, the character
+element next and a stack number. Stacks are hash-consed, so two readings
+that reach the same place are one head, and ambiguity costs what it
+costs to compare two numbers.</li>
+<li>A call in tail position pushes nothing, so <code>x*</code> reads in
+constant space, and closures run on a work list, so no grammar can
+overflow the stack.</li>
+<li>The first bytes each state allows are a table, so most tokens a
+sampler asks about are refused by one lookup.</li>
+<li><code>MAX_HEADS</code> bounds the rest. A grammar built to keep many
+different stacks alive can be made to refuse text it describes, and not
+to take the server’s time.</li>
+<li>A rule that reaches itself before reading anything is refused only
+if the call leaves something to come back for. <code>(x*)*</code> only
+returns to where it was.</li>
+</ul>
+<p><strong>Tool calls</strong> are held lazily.
+<code>Sampler::with_calls</code> keeps a <code>WaitingCall</code> that
+watches the reply’s bytes for the call’s opener, and until then the
+sampler asks for nothing from the host, so prose keeps the device’s fast
+paths. <code>Sampler::note_device_pick</code> is how a token the device
+chose reaches it. Once the opener appears, a <code>Constraint</code>
+over the call’s grammar takes over, and when the call is complete it
+lets go and the watch resumes, ready for a parallel call. While the
+reply is in a reasoning body the watch is paused.</p>
 <p><code>Constraint</code> joins the grammar to a vocabulary. It holds
 the tokenizer’s <code>token_bytes</code> table — built once, on the
 first constrained request, and shared by <code>Arc</code>, so a
@@ -3457,16 +3692,41 @@ ordered and walked. On the sampled path the mask is applied after
 renormalized over the allowed set; if every one of the top
 <code>k</code> is rejected the field is refilled from the whole
 vocabulary rather than failing.</p>
-<p><strong>Two things a constrained request gives up</strong>, both
-because they choose tokens without consulting the mask: the device-side
-argmax fast path and the batch coordinator’s greedy sampling. Both are
-gated on <code>Sampler::is_constrained</code>. Speculation is kept: the
-verifier picks every drafted position with the request’s own sampler, in
-order, so the mask has accepted exactly the tokens before a position
-when it is picked.</p>
+<p><strong>The device picks candidates, the host checks them.</strong>
+The device-side argmax chooses without consulting the mask, so a
+constrained step asks the device for its largest penalized logits
+instead (<code>Sampler::device_constrained_k</code>): 64 for a greedy
+step, the request’s <code>top_k</code> for a sampled one. It reads back
+only those pairs. <code>Sampler::sample_constrained</code> then makes
+exactly the pick the host makes over every logit. Greedy: the first
+candidate the mask allows is the best allowed token in the vocabulary.
+Sampled: the candidates are the <code>top_k</code> field the host masks
+after truncating. When the candidates cannot settle the pick (greedy:
+none is allowed; sampled: none of the field is), the step runs again
+over the same position for every logit, after the KV cache is cut back
+one row. That needs a cache that can be cut back, so a model with
+recurrent layers reads every logit each step. The candidates take the
+place of the whole readback only when the constraint is the one thing
+that needs it; a forced token, <code>logprobs</code>, a bias or the
+presence and frequency penalties still read everything
+(<code>Sampler::needs_host_logits</code>), and so does the batch
+coordinator’s greedy sampling.
+<code>ORANGU_NO_DEVICE_CONSTRAINED=1</code> reads every logit for a
+constrained step, as the control arm. Speculation is kept: the verifier
+picks every drafted position with the request’s own sampler, in order,
+so the mask has accepted exactly the tokens before a position when it is
+picked. A verify run on its own on an architecture that samples its rows
+on the device (<code>ModelForward::forward_verify_sampled</code>) reads
+back the same candidates a row, on a cache without recurrent layers. A
+row they cannot settle ends the verify there: past the first row, the
+tokens accepted before it stand and the next step starts from it; at the
+first row, the verify’s rows are cut back and the step is a plain
+one.</p>
 <p><strong>Stopping.</strong> End-of-sequence ids are masked until the
 document is complete, and once it <em>is</em> complete they are the only
-ids left. The second half is not symmetry for its own sake: measured
+ids left, so the reply ends with the token that completed it
+(<code>Sampler::document_finished</code>): no step runs to pick the stop
+token. The second half is not symmetry for its own sake: measured
 without it, a model that had just written <code>{}</code> went on
 emitting blank lines to <code>max_tokens</code>, because whitespace
 after a finished document is legal JSON and far more probable to that
@@ -3497,9 +3757,15 @@ once for all of them. A slot joins when its prefill ends and leaves when
 it finishes, so no step waits for a request that is not decoding, and a
 slot decoding alone takes its solo step. A request verifying a
 prompt-lookup draft offers its draft as rows of the same step
-(<code>ORANGU_BATCH_VERIFY</code>). A prompt being prefilled beside the
-batch yields to it between layers, so the decoding requests are not held
-up for the length of someone else’s prompt.</p>
+(<code>ORANGU_BATCH_VERIFY</code>). A request with a
+<code>draft_model</code> joins as any other: its plain steps are rows of
+the batched step, its verifies ride in it where the model batches
+verifies, and its draft model steps its own cache beside. A request with
+a multi-token-prediction head stays out: every one of its steps is a
+verify that exports the served model’s states, which the batched step
+does not, so it would never step with the batch. A prompt being
+prefilled beside the batch yields to it between layers, so the decoding
+requests are not held up for the length of someone else’s prompt.</p>
 <p>The number a batching claim carries is the mean batch size, not a
 setting: a rendezvous whose steps hold two rows measures a rendezvous,
 not a batch. The <code>ORANGU_DECODE_BATCH</code> row of the variables
@@ -3818,6 +4084,28 @@ architectures, because the method is defaulted and there is nothing to
 ask a type about; probing the call speculation makes also places on the
 device exactly the weights it reads, where a probe down another path
 left that path’s own layout of them resident for the server’s life.</p>
+<p><strong>A verify can be sampled where its logits are.</strong>
+<code>forward_verify</code> brings every row’s logits home, a
+vocabulary’s worth a row, for the request’s sampler to pick from.
+<code>forward_verify_sampled</code> runs the same pass and has the
+device pick instead, row by row, as a batched decode step’s rows already
+are (<code>VulkanBackend::decode_batch_tail</code>): the greedy token,
+or the <code>top_k</code> candidates a sampled step looks at, a few
+dozen values a row in one readback. A verify running alone takes it, and
+so does one riding the batched step as rows of it
+(<code>ModelForward::forward_decode_batch_verify</code>), when the
+sampler has no repeat penalty (its window moves with every accepted
+token, and the device applies one window to every row) and nothing else
+needs the logits: no <code>logprobs</code>, bias or presence and
+frequency penalty. A row held to a constraint reads back the candidates
+the constraint is checked against. The picks are the ones the host makes
+from the same logits. Each row has sampler scratch of its own, past
+every request slot’s (<code>VERIFY_SAMPLE_SLOTS</code>), alone and in
+the batch alike (<code>arch::batch_sample_slots</code>). An architecture
+without the path answers <code>None</code>, and its verify reads every
+row’s logits back; the llama family has it, and <code>gemma4</code> runs
+it as the batched step’s device pass with the verify’s tokens as one row
+(<code>ORANGU_GEMMA_VERIFY_SAMPLED</code>).</p>
 <p><strong>The draft is charged against the card before the KV pages are
 sized.</strong> Its weights join the served model’s in the planned
 bytes, and the pages take the served model’s share of each token’s KV
@@ -3921,10 +4209,20 @@ Prefill stops there, copies the recurrent state
 the slot retains the cache rewound to that point
 (<code>KvCache::rewind_to_checkpoint</code>) rather than its end. The
 next turn reuses everything up to the checkpoint and prefills the reply
-and the new message. A non-recurrent model’s retained cache has its
-decoded rows read back from the device first
-(<code>KvCache::pull_decoded_rows</code>), so its next turn can reuse
-the reply as well.</p>
+and the new message.</p>
+<p>A second checkpoint lets <strong>another conversation</strong> reuse
+the system prompt and tools. Where the leading system messages end —
+what two renderings of the system part and the first user message agree
+on when that message differs, cut back to a line’s end — becomes the
+request’s <code>shared_point</code>. Prefill stops there too and keeps
+the state with the cache (<code>KvCache::shared_checkpoint</code>). A
+conversation that repeats the retained one only that far reuses its
+attention rows and that state (<code>KvCache::state_at</code>), from the
+slot’s own retained cache or the prefix pool, and prefills its own
+messages.</p>
+<p>A non-recurrent model’s retained cache has its decoded rows read back
+from the device first (<code>KvCache::pull_decoded_rows</code>), so its
+next turn can reuse the reply as well.</p>
 <p><code>engine::slot_store</code> still copies, and the asymmetry is
 deliberate: it retains its snapshot for the same slot’s <em>next</em>
 request, so it does not own the source and cannot move out of it. Both
@@ -4002,6 +4300,66 @@ href="coordinator-internals.html">the coordinator</a>).</p>
 days on every run (<code>slot_store::sweep_stale_slot_files</code>),
 alongside its empty-session sweep — see <a href="server.html">Session
 management</a>.</p>
+<h3 id="precision-policy">Precision policy</h3>
+<p>Every kernel belongs to one of three classes, and a change to a
+kernel keeps it in its class or moves it on purpose, with the
+measurement below.</p>
+<p><strong>The reference is one-token decode on the same
+backend.</strong> What a model answers is what its one-token decode path
+computes on the device serving it. Anything that computes several tokens
+at once, such as a verify, a batched decode step or the prompt pass, is
+judged against that path, not against another backend or another
+engine.</p>
+<p><strong>Exact: bit for bit with the reference.</strong> These kernels
+sum every token in the order its one-token kernel does, and a test pins
+that:</p>
+<ul>
+<li>the Vulkan multi-token <code>Q4_K</code> and <code>Q6_K</code> rows
+(<code>q4k_integer_dot_rows_match_one_token_at_a_time_bit_for_bit</code>,
+<code>q6k_light_rows_match_one_token_at_a_time_bit_for_bit</code>);</li>
+<li>the CPU narrow pass
+(<code>a_narrow_pass_matches_one_token_at_a_time_bit_for_bit</code>,
+<code>a_row_against_several_tokens_is_each_token_alone_bit_for_bit</code>);</li>
+<li>the batched CPU kernels at every width they dispatch
+(<code>batched_kernels_are_bit_identical_at_every_dispatchable_width</code>);</li>
+<li>the expert grouping of a mixture-of-experts layer
+(<code>grouping_by_expert_reproduces_the_per_token_result_bit_for_bit</code>).</li>
+</ul>
+<p>A change that breaks one of these tests moves the kernel out of this
+class, and that is a decision to make on purpose, never a test to
+relax.</p>
+<p><strong>Rounding: the same arithmetic in another order.</strong> The
+short-row <code>Q4_K</code> form, the prompt GEMM tiles, the multi-token
+forms of the other weight types and batched attention all add the same
+terms in a different order. Their result differs from the reference by
+rounding. Where two tokens score within rounding of each other, the
+reply can take the other one, and every statement in the user manual
+about speculation or batching says “up to rounding” for this reason.
+Drift is measured, not argued:
+<code>orangu-bench --kl &lt;reference&gt; --kl-rows 8</code> scores the
+multi-row path against a reference saved from one-token decode. A change
+to a kernel in this class records that figure, plus the 2–48-row sweep
+when it changes how widths are chosen, for every architecture and weight
+type it touches, in a working document. The reference can also be the
+<code>f32</code> one (<code>ORANGU_EXACT_MATMUL=1</code> on the CPU
+backend), which shares no kernel with what it measures.
+<code>--kl</code> judges each figure against a threshold for the weight
+type (0.01 nats and 98% top-1 for 4-bit and wider, twice the KL for 3-
+and 2-bit, 0.002 for floats), and <code>--fail-on-regression</code>
+exits <code>2</code> past it. Mean KL near the batched-against-decode
+floor, with top-1 agreement unchanged, is the bar. A change that moves
+either one needs a reason.</p>
+<p><strong>Lossy by choice: a format that stores less.</strong> Compact
+KV storage (<code>q8_0</code> on the device, <code>q8_0</code> or
+<code>q4_0</code> CPU host rows) and the <code>int8</code> VAE store
+fewer bits than the model computes with. They are configuration, not
+kernel detail: each is named in the configuration reference with what it
+costs. A format is measured three ways before it becomes a default
+anywhere: - perplexity against the full-precision format; -
+<code>--kl</code> against a reference saved with the full-precision
+format, which <code>/logits</code> scores through the server’s own host
+KV formats; - decode speed at depth, because a compact format is only
+worth it where it is faster or lets more fit.</p>
 <h3 id="gpu-backend-architecture">GPU backend architecture</h3>
 <p><code>engine::backend::Backend</code> (<code>backend/mod.rs</code>)
 is the trait every backend implements —
@@ -4227,22 +4585,33 @@ path and no residual to shuttle by hand.</p>
 <code>[orangu-server].context</code>). Unset, every layer goes to the
 card when the weights fit and the context is whatever the card has left
 after them — the pool’s share of the headroom, sized from the driver’s
-budget — and a longer prompt is refused. Set, the KV cache that many
+budget — and a longer prompt is refused. The exception is a card with no
+room for <code>MIN_USABLE_CONTEXT</code> tokens beside the weights,
+which is treated as asking for that much. Set, the KV cache that many
 tokens need (in the device’s own storage width,
 <code>n_layer · n_head_kv · head_dim · 2</code> per token) plus the
 prefill’s scratch reserve is taken out of the head card’s budget
-<em>before</em> the layers are placed, so a model whose weights fit the
-card with no room for that context has its last layers moved to the host
-until there is (<code>device_split = cpu</code>, reported at startup
-with the plan). It is a choice rather than a default because it costs
-decode: a layer on the host is read at the host’s rate every token, and
-the refusal is what keeps a model that fits the card at its full rate.
-Measured on a 4 GiB card with a 3.2 GiB <code>Q8_0</code> model asked
-for 8192 tokens: 12 of 28 layers to the host, 9344 tokens of context
-where there were 1728, decode 43 → 9 tok/s at depth 0. A model already
-split for its size gets the same reserve on top of its placement. The
-card’s other tenants count: what the compositor holds is planned around,
-not over.</p>
+<em>before</em> the layers are placed. When the weights fit the card
+with no room for that context, the context steps down to the largest
+<strong>tier</strong> whose KV cache does fit
+(<code>context_tiers_below</code>: powers of two from
+<code>MIN_USABLE_CONTEXT</code> and the halfway points between them),
+every layer stays on the card, and startup says which tier is served in
+place of what. <code>/props</code> reports it under
+<code>context_tier</code> (<code>asked</code>, <code>served</code>) and
+serves its <code>default_generation_settings.n_ctx</code> from it. When
+not even <code>MIN_USABLE_CONTEXT</code> fits beside every layer, that
+is the tier served, and the last layers move to the host only until it
+fits (<code>device_split = cpu</code>, reported at startup with the
+plan). With <code>ORANGU_CONTEXT_TIERS=0</code> layers move until the
+asked-for context fits. The tier is the default because moving layers
+costs decode: a layer on the host is read at the host’s rate every
+token. Measured on a 4 GiB card with a 3.2 GiB <code>Q8_0</code> model
+asked for 8192 tokens: 12 of 28 layers to the host, 9344 tokens of
+context where there were 1728, decode 43 → 9 tok/s at depth 0. A model
+already split for its size gets the same reserve on top of its
+placement. The card’s other tenants count: what the compositor holds is
+planned around, not over.</p>
 <p><strong>Windowed layers keep a window.</strong> A gemma-4 file’s
 sliding-window layers — five of every six — never attend further back
 than their window (512 or 1024 tokens), so their device copy is a ring
@@ -4828,6 +5197,19 @@ rather than a tuning knob; <code>0</code> takes the sizer’s width as it
 comes.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>ORANGU_PREFILL_PIPELINE</code></td>
+<td style="text-align: left;">on (<code>0</code> turns it off)</td>
+<td style="text-align: left;">On a hyper-connection model with a GPU,
+splits a prompt pass of 64 tokens or more into two halves and overlaps
+them: while the host runs one half’s routed experts, a second thread
+runs the other half’s stream mixes and attention or recurrent layer on
+the card. The halves keep their order wherever one depends on the other
+— the cache rows and recurrent state a layer writes for the first half
+are complete before the second half’s layer reads them — so the result
+is exactly that of the two halves passed in order. A speculative verify
+pass is never split. <code>0</code> runs every pass in order.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>ORANGU_PREFILL_BATCH</code></td>
 <td style="text-align: left;">unset (chosen per prefill; see below)
 (integer, not a presence flag)</td>
@@ -4956,15 +5338,36 @@ disk.</td>
 <td
 style="text-align: left;"><code>ORANGU_PREFILL_YIELD_LAYERS</code></td>
 <td style="text-align: left;">on (<code>0</code> turns it off)</td>
-<td style="text-align: left;">While another request is decoding, a
-prompt on the device-resident stream submits one layer at a time and
-waits for its previous layer before queueing the next, so a decode step
-issued mid-prompt waits for about two layers of the chunk instead of the
-whole chunk. On Llama-3.2-3B the decoding stream’s worst stall behind a
-1 024–3 072-token prompt measured 85–160 ms against 0.5–1.4 s without
-it; the prompt takes up to 40% longer, since it runs the decode steps it
-lets through. Its own passes — a batched step, a speculative verify —
-keep their grouping.</td>
+<td style="text-align: left;">While another request decodes on the same
+device, a prompt on the device-resident stream submits a few layers at a
+time and waits for its previous group before queueing the next, so a
+decode step issued mid-prompt waits for about two groups instead of the
+whole chunk. A request counts as decoding on a device when it waited
+there in the last two seconds; one decoding on another device or on the
+cores does not hold a prompt back. The prompt runs the decode steps it
+lets through, so it takes longer;
+<code>ORANGU_PREFILL_YIELD_TTFT_MS</code> and
+<code>ORANGU_PREFILL_YIELD_EVERY</code> bound that. Its own passes — a
+batched step, a speculative verify — keep their grouping.</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>ORANGU_PREFILL_YIELD_TTFT_MS</code></td>
+<td style="text-align: left;"><code>5000</code> (integer
+milliseconds)</td>
+<td style="text-align: left;">How long a yielding prompt’s request may
+have waited since it arrived before it yields less: one layer a group
+until then, <code>ORANGU_PREFILL_YIELD_EVERY</code> layers a group
+after. Keeps a long prompt’s time to first token from paying for every
+decode step of every other request.</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>ORANGU_PREFILL_YIELD_EVERY</code></td>
+<td style="text-align: left;"><code>4</code> (layers)</td>
+<td style="text-align: left;">The group a yielding prompt submits once
+its request has waited <code>ORANGU_PREFILL_YIELD_TTFT_MS</code>; a
+decode step then waits for about two such groups.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ORANGU_CHUNK_POLICY</code></td>
@@ -5085,6 +5488,38 @@ byte-identical; about a third faster per byte. The control arm of its
 measurement.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>ORANGU_CONTEXT_TIERS</code></td>
+<td style="text-align: left;">on (<code>0</code> turns it off)</td>
+<td style="text-align: left;">Whether a configured <code>context</code>
+the card cannot hold beside the weights is served at the largest context
+tier that fits, with every layer on the card. Off, layers move to the
+host until the configured context fits. See <em>Splitting a model across
+devices</em>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ORANGU_EXACT_MATMUL</code></td>
+<td style="text-align: left;">unset (off)</td>
+<td style="text-align: left;">Set on the CPU backend to run every matmul
+as an <code>f32</code> dot over dequantized weights, instead of the
+<code>int8</code> fused kernels and the prompt-weight copies. Slow by
+design: a <code>--kl</code> reference saved from such a server is the
+<code>f32</code> reference the precision policy measures drift against,
+and it shares none of the kernels under test.</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>ORANGU_NO_DEVICE_CONSTRAINED</code></td>
+<td style="text-align: left;">unset (device candidates
+<strong>on</strong>)</td>
+<td style="text-align: left;">Set to have a decode step held to a JSON
+schema, <code>json_object</code> or a grammar read the whole
+vocabulary’s logits back, instead of having the device return its
+largest penalized logits for the host to check against the constraint
+(see <em>Constrained decoding</em>); a speculative verify’s rows too.
+The control arm of its measurement; the pick is the same either
+way.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>ORANGU_NO_DEVICE_TOPK</code></td>
 <td style="text-align: left;">unset (device top-k
 <strong>on</strong>)</td>
@@ -5195,12 +5630,20 @@ stream.</td>
 (<code>1</code> forces it on, <code>0</code> off)</td>
 <td style="text-align: left;">Unset, the kernels are built wherever the
 device has the packed 8-bit dot, and start-up times a few one-token
-decode steps of the loaded model on them and on the float kernels,
-alternating, and keeps the faster (an
-<code>[adapt] decode kernels</code> line says which and why); the answer
-is kept in the probe cache (<code>ORANGU_PROBE_CACHE</code>) for later
-starts of the same build, device and file. Whether the driver calls the
-dot accelerated is only where it starts, and is what a skipped probe
+decode steps of the loaded model on them and on the float kernels — and,
+where the model verifies drafts (speculation on, and for a model with
+recurrent layers <code>ORANGU_SPEC_RECURRENT</code>‘s default or
+setting), a few 4-token verify-shaped passes too, the two added, since
+the kernels serve both and can rank differently on each — the arms
+taking turns to go first as the clock rises, and keeps the faster by
+each arm’s fastest step — other work on the card, such as a compositor
+copying frames to a display the card drives, only adds time to the steps
+it lands in, and the fastest step is the one it missed — the integer dot
+keeping anything within 1% (an <code>[adapt] decode kernels</code> line
+says which and why); the answer is kept in the probe cache
+(<code>ORANGU_PROBE_CACHE</code>) for later starts of the same build,
+device and file. Whether the driver calls the dot accelerated is only
+where it starts, and is what a skipped probe
 (<code>ORANGU_DECODE_PROBE=0</code>) keeps. The decode mat-vec of
 <code>Q2_K</code>, <code>Q3_K</code>, <code>IQ4_XS</code>,
 <code>IQ3_S</code>, <code>IQ2_S</code> and the legacy <code>Q4_0</code>,
@@ -5214,7 +5657,7 @@ projections, the fused activation·multiply writes the product’s for the
 down projection, and the attention norm writes its output’s for the
 Q/K/V projections — so no quantize dispatch and no copy is added and
 every fusion stays. That is the difference from
-<code>ORANGU_Q4K_MMVQ</code>‘s form, a quantize dispatch per projection
+<code>ORANGU_Q4K_MMVQ</code>’s form, a quantize dispatch per projection
 and the copy-in input path, which lost 3 ms a token to its dispatches
 and the fusions it gives up. Measured on the E2B UD-Q2_K_XL file: gate
 and up 65 → 43 µs a layer, down 100 → 63, wq 32 → 28 (the norms’
@@ -5354,6 +5797,24 @@ everything. Measured −12% on the E2B <code>Q2_K</code> FFN gate, neutral
 elsewhere.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>ORANGU_LIGHT_WIDE</code></td>
+<td style="text-align: left;">on (<code>0</code> turns it off)</td>
+<td style="text-align: left;">For <code>Q4_K</code>, <code>Q5_K</code>
+and <code>Q6_K</code>, the light decode kernel built a second time at
+<strong>two rows per workgroup</strong>, taken for a projection of 2048
+rows or more (for <code>Q6_K</code>, only where its rows are 4096
+elements or longer — a shorter <code>Q6_K</code> row is faster at one
+row per workgroup): the two rows share each activation load in a
+longer-lived workgroup, while on a narrow projection they leave too few
+workgroups (a 1024-row <code>attn.wv</code> runs 5% slower), hence the
+split by width rather than <code>ORANGU_REDUCE_N_ROWS=2</code> for
+everything. The same sums in the same order, so output is identical.
+Measured on the matmuls of a decode token: −2.6% on Llama-3.2-3B
+(<code>ffn.down</code> −8%), −2.5% on gemma-4-E2B (FFN gate and up −4%).
+Not built when <code>ORANGU_REDUCE_N_ROWS</code> is already 2 or more,
+or under <code>ORANGU_REPLAY</code>.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>ORANGU_TERNARY_IDOT</code></td>
 <td style="text-align: left;">on where the device executes
 <code>dot4I8Packed</code> natively (<code>0</code> turns it off,
@@ -5422,17 +5883,44 @@ submission. Measured level at depth 0 and +3% at depth 512 on the 27B
 ternary model; the control arm.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>ORANGU_ATTN_GATHER</code></td>
+<td style="text-align: left;">on (<code>0</code> turns it off)</td>
+<td style="text-align: left;"><code>qwen4exp</code>’s one-token
+attention step once its sparse key selection applies: the selected
+positions go to the device as a table, and the fused step’s split
+attention reads only those rows. Off, such a step runs the projections
+on the device and the attention over the selection on the host. Takes
+effect only with <code>ORANGU_FUSED_ATTN_LAYER</code> on, split
+attention on, and the layer’s rows in the request’s own device copy (not
+the shared pool’s pages).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ORANGU_HC_PREFILL_DEVICE</code></td>
+<td style="text-align: left;">on (<code>0</code> turns it off)</td>
+<td style="text-align: left;"><code>qwen4exp</code>’s hyper-connection
+in-mix over several tokens (a prompt chunk, a verify) on a Vulkan device
+as one submission a stripe: the merged down-and-inject projection, the
+low-rank activation, the up projection and the gate-and-collapse,
+reading the normed streams uploaded once and returning the collapsed
+rows and the injection logits. Off, each projection is its own
+submission and the activation, gate and collapse run on the host. One
+token runs on the host either way.</td>
+</tr>
+<tr>
 <td
 style="text-align: left;"><code>ORANGU_HYBRID_FLUSH_LAYERS</code></td>
-<td style="text-align: left;"><code>8</code> (<code>0</code> for one
+<td style="text-align: left;"><code>2</code> (<code>0</code> for one
 submission)</td>
 <td style="text-align: left;">How many layers of the Qwen hybrid trunk’s
 device token go into one submission: the device runs the layers already
 submitted while the host records and finishes the next, where one
-submission per token left it idle through the encoder’s
-<code>finish</code> (~7 µs a dispatch, 14 ms for the 27B’s token on the
-CIX P1). On that board <code>PQ2_0</code> decode 3.64 → 3.86 tok/s at 8;
-16 and 4 are within 1% of it.</td>
+submission per token leaves it idle through the whole recording. A layer
+takes the card about as long as the host takes to record it, so short
+groups of equal size keep the card right behind the host; larger groups
+leave it idle while the first one is recorded, and groups that grow
+along the token leave it waiting on the long ones. Each submission has a
+fixed cost, so a model with many layers on a slow host may want a larger
+value.</td>
 </tr>
 <tr>
 <td
@@ -5457,7 +5945,11 @@ tokens on the device (<code>Trunk::rows_on_device</code>): a prompt
 chunk or a speculative verify with the residual stream on the card, each
 recurrent layer’s projections once over the rows and its conv step and
 delta rule walking them in one dispatch each, a verify keeping the state
-behind each row. Off, such a pass is the host’s layer loop: every
+behind each row. A trunk whose layer loop runs on the host — a
+mixture’s, whose routed experts are chosen on the host between layers —
+keeps that loop but takes each recurrent sub-layer over all the pass’s
+rows as one submission in the same form, the rows uploaded and its
+output read back. Off, such a pass is the host’s layer loop: every
 sub-layer’s projections a submission of their own, the norms, the conv
 step and the delta rule on the host, the state downloaded for it. Same
 output to the batched kernels’ rounding; the control arm.</td>
@@ -5506,20 +5998,33 @@ answer when the device wins, the start-up choices of
 <code>ORANGU_DECODE_MMVQ</code> and <code>ORANGU_PREFILL_MMQ</code>, the
 vote of the vocabulary projection’s probe
 (<code>ORANGU_TAIL_HOST</code>, on a <code>[workers]</code> node too),
-<code>prefill_backend = auto</code>’s choice of where prompts run, the
-worker pool prompts run in on the cores (<code>ORANGU_CPU_POOLS</code>),
-and the prefill chunk sizer’s cost line (its fixed and per-token
-seconds, so the first prompt opens at a width that fits instead of
-probing up to one), in <code>~/.orangu/server/tuning/probes.json</code>,
-under the device and driver — or, on a run with no device, the processor
-— the model file’s content (its length and the bytes at either end, so a
-file moved or copied keeps its answers and one replaced at the same path
-does not), this server’s build and its thread count. A later start with
-all of those the same takes the answer without building the model on the
-cores or timing anything; an answer older than seven days is measured
-again. A cores win is always measured, since acting on it releases the
-device, and so is the decode worker pool, which the same timings
-decide.</td>
+the prompt GEMM tile (<code>ORANGU_MMQ_TOKS</code>), the draft length of
+a multi-token-prediction head in the model’s own file (or that it is not
+used), the check that the model has the multi-position forward prompt
+lookup verifies with, <code>prefill_backend = auto</code>’s choice of
+where prompts run, and the prefill chunk sizer’s cost line (its fixed
+and per-token seconds, so the first prompt opens at a width that fits
+instead of probing up to one), in
+<code>~/.orangu/server/tuning/probes.json</code>, under the device and
+driver — or, on a run with no device, the processor — the model file’s
+content (its length and the bytes at either end, so a file moved or
+copied keeps its answers and one replaced at the same path does not),
+this server’s build and its thread count. A later start with all of
+those the same takes the answer without building the model on the cores
+or timing anything; an answer older than seven days is measured again. A
+timing that read more than 128 MiB of the model from storage timed the
+disk: its answer serves that run and is not kept (an
+<code>[adapt] … not kept in the probe cache</code> line says so). On a
+model’s first start, when less than half of its host-resident weights
+are in the page cache (<code>mincore</code>), every probe takes its
+default without reading anything, and the next start times them. The
+kernel-family choices first run one untimed pass; when that pass reads
+the model from storage, they and the probes after them (the short-row
+count, the prompt GEMM tile, the multi-token-prediction head) take their
+defaults for that run without timing, and the next start that finds the
+model in memory times them. A cores win is always measured, since acting
+on it releases the device, and so is the decode worker pool, which the
+same timings decide.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ORANGU_HEAD_SPLIT</code></td>
@@ -5551,17 +6056,21 @@ for measuring.</td>
 <td style="text-align: left;"><code>ORANGU_CPU_POOLS</code></td>
 <td style="text-align: left;">on (<code>0</code> turns it off)</td>
 <td style="text-align: left;">With the default worker pool, the pools a
-request runs <em>inside</em> (<code>engine::cpu_pools</code>): every
-core, and on a machine with big and little cores the big ones, pinned —
-each CPU phase timed in both after load (prompts on the model’s widest
-FFN GEMM at 256 tokens, decode on its one-token steps) and run in the
-faster. Running inside a pool matters by itself: a request on a tokio
-thread hands each parallel region to the global pool from outside, and
-on the CIX P1 decode on the same eight cores went 12.6 → 17.5 tok/s from
-that alone; on the big cores rather than all twelve, 8.2 → 17.7.
-<code>0</code> runs requests on the global pool, as before. Not built
-when <code>threads</code> or <code>ORANGU_EXPERT_BIG_CORES</code> names
-the pool.</td>
+request that decodes on the cores runs <em>inside</em>
+(<code>engine::cpu_pools</code>): every core, and on a machine with big
+and little cores the big ones, pinned — the decode timed in both after
+load on the model’s one-token steps and run in the faster. Running
+inside a pool matters by itself: a request on a tokio thread hands each
+parallel region to the global pool from outside, and on the CIX P1
+decode on the same eight cores went 12.6 → 17.5 tok/s from that alone;
+on the big cores rather than all twelve, 8.2 → 17.7. A request that
+decodes on a device runs on its own thread whatever this says: a request
+inside a pool is one of its jobs, and a worker waiting in a parallel
+loop’s join takes up whatever job is queued — so a decoding request
+could take one up with a piece of another request’s prompt beneath it,
+and that prompt then waited for the whole answer. <code>0</code> runs
+requests on the global pool. Not built when <code>threads</code> or
+<code>ORANGU_EXPERT_BIG_CORES</code> names the pool.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ORANGU_ATTENTION_MIXED</code></td>
@@ -5921,7 +6430,9 @@ built (the Mali-G720’s subgroups are 16 wide) and decode fell back to
 the classic split kernel’s serial per-thread dot. Measured on the CIX P1
 with <code>gemma-4-E2B</code>: decode attention 4.4 → 1.1–1.8 ms a token
 at depth 0 and 27.8 → 7.3 at depth 2048. Prefill keeps its own kernels.
-<code>0</code> is the control arm.</td>
+The subgroup width is the one a compute pipeline runs at where the
+device reports it (Metal), and otherwise the narrowest the adapter
+advertises. <code>0</code> is the control arm.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ORANGU_PACKED_DOT</code></td>
@@ -5977,10 +6488,10 @@ it.</td>
 <code>kv_cache</code>)</td>
 <td style="text-align: left;"><code>f16</code>, <code>q8_0</code> or
 <code>f32</code> — the same three values
-<code>[orangu-server].kv_cache</code> takes, overriding it for one run.
-The variable a sweep should use: it is the only one that can name all
-three arms, so a sweep does not have to express “not the other
-one”.</td>
+<code>[orangu-server].kv_cache</code> takes, overriding it for one run,
+on the CPU backend as on a device. The variable a sweep should use: it
+is the only one that can name all three arms, so a sweep does not have
+to express “not the other one”.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ORANGU_NO_TILED_PREFILL</code></td>
@@ -6273,7 +6784,20 @@ squared ReLU fused on the card, but keeps its experts on the host at
 every width unless <code>ORANGU_GPU_EXPERTS</code> is set: it picks six
 of 128 experts per token, so a wide chunk streams 650–830 MiB of stack
 per layer and the device form measured level with the host GEMM, which
-leaves the card’s memory to the KV pool.</td>
+leaves the card’s memory to the KV pool. <code>qwen4exp</code> keeps its
+routed experts on the host at every width unless this is set.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ORANGU_EXPERT_K_GEMM</code></td>
+<td style="text-align: left;">on (<code>0</code> turns it off)</td>
+<td style="text-align: left;">Whether a routed expert’s host projection
+over several tokens, in a K-quant type
+(<code>Q3_K</code>–<code>Q6_K</code>, <code>IQ4_XS</code>), runs the
+dense matmul’s K-quant kernels: a raw-row pass for a few tokens, the
+tiled GEMM (a quad of rows against a token tile, <code>i32</code> across
+the super-block) for more. Off, every row is unpacked and dotted against
+each token’s activations in turn. The outputs are the dense matmul’s
+over the same rows.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ORANGU_EXPERT_PACK</code></td>
@@ -6286,14 +6810,30 @@ all inside the one submission — rather than the whole stack uploaded and
 the region sized to hold it. A 512-token chunk routes to 70–95 of a
 128-expert layer, so it moves 60–75% of the bytes, and the region is
 <code>ORANGU_EXPERT_REGION_MIB</code> instead of the largest stack; the
-staging pair becomes a trio so the next layer’s stack can be filled
-while the stripes’ copies are still in flight. Measured on a 26B-A4B
-file: 100 → 112 tok/s at 512 tokens, the region 333 → 128 MiB, and the
-card’s KV pool 1408 → 1600 tokens. Needs the mapped staging (a discrete
-card whose host-visible heap is known and is a window smaller than the
-card’s memory — on unified memory, an integrated GPU, there is no window
-for a half to be sized past, so the pair is not used and uploads take
-the belt); otherwise, or with <code>0</code>, the stack goes whole.</td>
+staging pair becomes a pool of one buffer for each of the layer’s own
+stacks (in flight in its submission) and one for each of the next
+layer’s (filled meanwhile: gemma stages the next layer’s gate/up stack,
+the Qwen hybrid mixtures all three of its stacks), so a fill never waits
+for the card. A <code>Q6_K</code> stack is put into its device layout as
+the cores copy it into the staging. Measured on a 26B-A4B file: 100 →
+112 tok/s at 512 tokens, the region 333 → 128 MiB, and the card’s KV
+pool 1408 → 1600 tokens. Needs the mapped staging (a discrete card whose
+host-visible heap is known and is a window smaller than the card’s
+memory — on unified memory, an integrated GPU, there is no window for a
+half to be sized past, so the pair is not used and uploads take the
+belt); otherwise, or with <code>0</code>, the stack goes whole.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ORANGU_MOE_HOST_SPLIT</code></td>
+<td style="text-align: left;">on (<code>0</code> turns it off)</td>
+<td style="text-align: left;">In a mixture’s wide prefill pass, which
+routed experts run on the CPU beside the card’s submission. On the card
+an expert costs its bytes over the bus whatever its tokens; on the host
+it costs per token. The experts fewest tokens routed to go to the host
+while its share stays within what the card’s remaining share costs, so
+the two finish together. Both costs are learned from the passes run.
+Off, every expert of the pass goes to the card. Not used where an
+expert’s gate or up scale is set.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ORANGU_EXPERT_REGION_MIB</code></td>
@@ -6410,11 +6950,18 @@ would take a tenth of it warm). The holder is a one-workgroup spin on a
 where the card has one, its own hardware ring, so it never sits in the
 working queue’s order — armed for the step and released after it.
 Measured on a 30B-A3B hybrid: 8.9 → 11.0 tok/s, the card at its full
-clock through the step and drawing ~17 W more. A dense model, whose step
-never leaves the card, arms nothing — nor does a split dense model,
-whose token is mostly the host’s row dots: measured level to 12% behind
-there, the holder’s power coming out of the host’s share of a laptop’s
-budget. <code>0</code> is the control arm.</td>
+clock through the step and drawing ~17 W more. A model whose prompt
+alternates the same way — a hyper-connection model mixes its streams on
+the host between every pair of device steps — holds it through its
+prompt passes as well. The dense Qwen 3.5 hybrid (<code>qwen35</code>)
+holds it through its one-token steps too: its step is one submission,
+but the host’s turn between tokens leaves the card idle long enough for
+the governor to lower the clock, so the token’s rate followed wherever
+the governor had settled at that start. Other dense models arm nothing —
+nor does a split dense model, whose token is mostly the host’s row dots:
+measured level to 12% behind there, the holder’s power coming out of the
+host’s share of a laptop’s budget. <code>0</code> is the control
+arm.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ORANGU_CONTEXT</code></td>
@@ -6439,6 +6986,19 @@ also bounded by the card (<code>ORANGU_KV_DEVICE_BUDGET</code> below),
 and the startup line names the resulting capacity.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>ORANGU_VENDOR_WORKGROUP</code></td>
+<td style="text-align: left;"><code>64</code> (<code>32</code>,
+<code>64</code>, <code>128</code> or <code>256</code>)</td>
+<td style="text-align: left;">The workgroup (block) size of the CUDA,
+ROCm and OpenCL matmul kernels: each group computes four output rows,
+its lanes split the input dimension and reduce their partial sums in
+halves. The kernels are built for this size and launched at it, when the
+device is brought up, so a tuning profile can set it per card and
+<code>orangu-bench --sweep 'ORANGU_VENDOR_WORKGROUP=64,128' --write-profile</code>
+keeps a winner. No effect on Vulkan or Metal, whose kernels have their
+own knobs.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>ORANGU_TUNING_PROFILE</code></td>
 <td style="text-align: left;">on (<code>0</code> ignores the
 profile)</td>
@@ -6453,12 +7013,14 @@ GPU tuning variables in this table, value variables and on/off flags
 alike, kept for one card and one driver version. A variable set in the
 environment outranks the profile, and the profile outranks the built-in
 default. A driver update changes the file name, so a profile is never
-applied to a driver it was not made on. The variables are read once for
-the whole process, so only the first device’s profile applies; a second
-device that has a profile of its own logs that it is not applied.
-<code>/props</code> names the profile in use under
-<code>gpu.tuning.profile</code> and the file this device reads under
-<code>gpu.tuning.key</code>;
+applied to a driver it was not made on. Every device’s profile is
+loaded: the variables a device reads while it is brought up come from
+its own profile, so each card of a split model gets its own; a variable
+kept for the whole process takes the first device’s. A variable read
+before the first profile is installed cannot take a value from it, and
+start-up names any such variable the profile sets. <code>/props</code>
+names the profile in use under <code>gpu.tuning.profile</code> and the
+file this device reads under <code>gpu.tuning.key</code>;
 <code>orangu-bench --sweep … --write-profile</code> writes a sweep’s
 winner there.</td>
 </tr>
@@ -6482,9 +7044,9 @@ are within 3%, and caps the tile at 64 when that is more than 3% faster
 Which wins depends on the device: on one card 64 ran Qwen3-1.7B’s 1 024-
 and 4 096-token prompts 4–11% faster and never lost, on another the two
 tie. It is not timed where a 128-token pass predicts more than 1.5 s for
-the 1024-token one, and the answer is kept in the probe cache like
-<code>ORANGU_Q4K_SHORT_ROWS</code>’s. Fixing the tile skips the
-timing.</td>
+the 1024-token one. Either answer, timed or not, is kept in the probe
+cache like <code>ORANGU_Q4K_SHORT_ROWS</code>’s, so a later start runs
+neither pass. Fixing the tile skips the timing.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ORANGU_MMQ_ROWS</code></td>
@@ -6521,6 +7083,17 @@ the attention scratch. A sweep knob: the prefill’s transient set is what
 it is, and the answer to a card at its last page is to shrink that set
 (every layer of a chunk recycles its scratch), not to grow the
 reserve.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ORANGU_DEVICE_BYTES</code></td>
+<td style="text-align: left;">unset (the whole card)</td>
+<td style="text-align: left;">The card memory this server may take
+(bytes), when it shares the card with another server: weight placement,
+the KV pool and the driver’s budget are read against it in place of the
+whole card, and only this server’s own allocations count against it —
+what the card held when it started, and what the driver reports for
+other processes, is the other servers’ share. The coordinator sets it
+for a profile that shares a card.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ORANGU_KV_DEVICE_BUDGET</code></td>
@@ -6643,6 +7216,41 @@ early when the room runs out. A prompt larger than the whole pool, or a
 pool nobody else holds, never waits. The promise is traded for the
 sequence’s own in one step under the pool’s lock
 (<code>KvCache::try_into_paged_promising</code>).</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>ORANGU_KV_ADMIT_DEADLINE_MS</code></td>
+<td style="text-align: left;"><code>120000</code> (<code>0</code> waits
+for as long as it takes)</td>
+<td style="text-align: left;">How long a request waits for the paged KV
+pool to promise its prompt’s pages (<code>ORANGU_KV_ADMIT_WAIT</code>).
+Past it the request is refused with a <code>503</code> that says the KV
+cache had no room for it and how long it waited, so the client can retry
+instead of being held behind other requests’ long answers with nothing
+to show.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ORANGU_POOL_SAVE_MIB</code></td>
+<td style="text-align: left;"><code>1024</code></td>
+<td style="text-align: left;">The most key and value bytes
+<code>POST /slots/pool?action=save</code> writes: the pool’s pages in
+use first, then its cached ones newest first, until this much. What a
+coordinator’s swap keeps of a model’s conversations beyond each slot’s
+last one.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ORANGU_KV_DEVICE_IDLE_S</code></td>
+<td style="text-align: left;"><code>300</code> (<code>0</code>
+never)</td>
+<td style="text-align: left;">Seconds the paged KV pool may sit with no
+sequence holding, promised or tabled a page before its device pages are
+given back to the driver (<code>KvPool::release_idle_device</code>). An
+idle server then holds no card memory for its cache, and another model
+on the card can use it. Every page that holds data is sealed and kept on
+the host, so nothing is lost: the next request builds the device pages
+again and refills each sealed page from its host rows
+(<code>KvPool::device_pages</code>), and startup’s log says so both
+ways.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ORANGU_KV_TRACE</code></td>
@@ -6819,6 +7427,24 @@ with its interval — the per-layer structure the totals fold away, for
 the question “which dispatch of the seventy is the slow one”.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>ORANGU_DECODE_LOOKAHEAD</code></td>
+<td style="text-align: left;">unset (off)</td>
+<td style="text-align: left;">Set to <code>1</code> to have a greedy
+request decoding alone take each step before it has read the last one’s
+token (<code>ModelForward::decode_lookahead</code>, the llama family on
+a device): step N’s pick stays on the device, a gather kernel
+dequantizes its embedding row there
+(<code>VulkanBackend::record_row_gather</code>), and step N+1 is
+submitted from it while the host reads N’s token and emits it. A step
+taken ahead for a token the reply does not go on with — a stop, a stop
+string, a forced token — is taken back (<code>KvCache::truncate</code>).
+The output is the same either way. Off by default because the decode
+chain already submits a layer at a time, so the device rarely waits for
+the host between tokens; it is for a host whose turn between tokens is
+long. Only with no drafter, greedy sampling, no repeat penalty and
+nothing that needs the logits.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>ORANGU_DECODE_BATCH</code></td>
 <td style="text-align: left;">on (<code>0</code> turns it off)</td>
 <td style="text-align: left;">Concurrent slots’ decode steps run as one
@@ -6834,24 +7460,27 @@ that orchestrate a step from the host — <code>qwen35moe</code>,
 <code>qwen3next</code>, <code>qwen4exp</code>,
 <code>nemotron_h_moe</code>, <code>bailingmoe3</code>,
 <code>kimi-k3</code>, <code>glm5-next</code>, <code>deepseek4</code>,
-<code>minimax-m3</code> and <code>inkling</code> — run each sequence’s
-attention, recurrence and convolutions on its own cache and every
-projection, expert and the head once over all of the rows. Each decoding
-slot joins a rendezvous; a step runs when every joined slot has offered
-one, and a slot that finishes leaves so no step waits for it. One slot
-decoding alone takes its solo step. The batched step’s projections and
-feed-forward run on the narrow-pass kernels a speculative verify uses
-and each row’s attention as its solo step would, so an answer equals its
-solo answer to those kernels’ rounding: greedy output can differ with
-which requests share its steps. Each row samples as its solo step would:
-the output norm, the head and each row’s greedy pick or top-k candidates
-run on the device after the last layer, in one submission, so a batched
-step reads back a token (or a few dozen candidates) a row instead of
-every row’s logits; a row the host must sample (a grammar,
-<code>ORANGU_NO_GPU_SAMPLE</code>, <code>ORANGU_NO_DEVICE_TOPK</code>)
-gets its logits from the same submission. Measured on one card, four
-streams of Llama-3.2-3B decode 110–121 tok/s together against 46–57 one
-after another, and gemma-4-E2B 130–140 against 85.</td>
+<code>minimax-m3</code>, <code>flint</code> and <code>inkling</code> —
+run each sequence’s attention, recurrence and convolutions on its own
+cache and every projection, expert and the head once over all of the
+rows. Each decoding slot joins a rendezvous; a step runs when every
+joined slot has offered one, and a slot that finishes leaves so no step
+waits for it. One slot decoding alone takes its solo step. The batched
+step’s projections and feed-forward run on the narrow-pass kernels a
+speculative verify uses and each row’s attention as its solo step would,
+so an answer equals its solo answer to those kernels’ rounding: greedy
+output can differ with which requests share its steps. Each row samples
+as its solo step would: the output norm, the head and each row’s greedy
+pick or top-k candidates run on the device after the last layer, in one
+submission, so a batched step reads back a token (or a few dozen
+candidates) a row instead of every row’s logits; a row held to a grammar
+reads back the candidates the grammar is checked against (see
+<em>Constrained decoding</em>), and a row the host must sample
+(<code>ORANGU_NO_GPU_SAMPLE</code>, <code>ORANGU_NO_DEVICE_TOPK</code>,
+<code>logprobs</code>, a bias) gets its logits from the same submission.
+Measured on one card, four streams of Llama-3.2-3B decode 110–121 tok/s
+together against 46–57 one after another, and gemma-4-E2B 130–140
+against 85.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ORANGU_PREFILL_ATTN</code></td>
@@ -7200,11 +7829,12 @@ type may have and still take the row kernels, rather than the prompt
 GEMM. This covers a speculative verify or a short prompt chunk. The GEMM
 unpacks and re-interleaves every weight row before its first token tile,
 and a pass of a few tokens cannot spread that cost. The row kernels read
-each raw row once and, for <code>Q4_K</code> and <code>Q6_K</code>,
-unpack its scales and quants once for up to eight tokens; a wider pass
-takes them in passes as even as that allows (17 tokens as 6, 6 and 5).
-Past about 32 tokens the GEMM is the faster of the two. Each token’s
-output is bit for bit what a one-token pass of it gives.</td>
+each raw row once and, for <code>Q4_K</code>, <code>Q5_K</code>,
+<code>Q6_K</code>, <code>IQ4_XS</code> and <code>IQ3_S</code>, unpack
+its scales and quants once for up to eight tokens; a wider pass takes
+them in passes as even as that allows (17 tokens as 6, 6 and 5). Past
+about 32 tokens the GEMM is the faster of the two. Each token’s output
+is bit for bit what a one-token pass of it gives.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ORANGU_DECODE_STAGES</code></td>
@@ -7230,11 +7860,23 @@ architecture without them reports the remainder under
 <code>other</code>; a token recorded as one device submission (the Qwen
 hybrid trunk on Vulkan) reports its host-side recording as
 <code>device.record</code> and the submissions, the wait and the
-readback as <code>device.submit</code>. Off by default because two clock
-reads and two atomic adds per stage entry are not free at the rate a
-decode step enters them, and a measurement that perturbs what it
-measures whenever it is linked in is worse than none. A diagnostic; no
-effect on the computation.</td>
+readback as <code>device.submit</code>. <code>qwen4exp</code> also
+reports its hyper-connection stream mixers as <code>hc.mix</code>, its
+per-layer embedding injection as <code>ple</code>, its sparse-attention
+key selection as <code>indexer</code> and its head as <code>head</code>.
+Its attention layers report the fused device step as <code>attn</code>
+and, where they run on the host (a pass of several tokens past the
+sparse selection’s start), the projections, the attention and the output
+projection as <code>attn.project</code>, <code>attn.read</code> and
+<code>attn.out</code>. A speculative verify counts as one decode pass,
+its rows among the tokens, whatever its width. Stages that run side by
+side within a pass (a mixture’s shared expert on the device beside its
+routed experts on the host, as a verify’s rows do) each count their own
+elapsed time, so their sum can exceed the pass and <code>other</code>
+then reads 0. Off by default because two clock reads and two atomic adds
+per stage entry are not free at the rate a decode step enters them, and
+a measurement that perturbs what it measures whenever it is linked in is
+worse than none. A diagnostic; no effect on the computation.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ORANGU_DUMP_SHADERS</code></td>
@@ -7265,8 +7907,8 @@ greedy or sampled; a model with recurrent layers speculates as
 <code>ORANGU_SPEC_ADAPTIVE</code> verifies a draft only while that is
 faster than decoding, so a reply that echoes its context (code being
 edited, quoted text) decodes faster and prose about as fast as without
-it. Every non-empty draft is verified at the drafter’s longest width, so
-a device keeps resources for one verify width only; a model with
+it. Every non-empty draft is verified at its chosen length’s full width,
+so a device keeps resources for a few verify widths only; a model with
 recurrent layers verifies at the draft’s own width, since a padding row
 would step its state.</td>
 </tr>
@@ -7293,17 +7935,38 @@ waits. The step’s projections, feed-forward and head run once over every
 row; the verifying request’s attention is its own causal pass over its
 tokens, as its solo verify’s is, so its logits at every position are its
 solo verify’s to the narrow-pass kernels’ rounding, and the rejected
-tail is rolled back as after a solo verify. The architectures that
+tail is rolled back as after a solo verify. Where its sampler could
+sample a verify on its own on the device (see <em>A verify can be
+sampled where its logits are</em>), each of its rows is sampled in the
+step’s head too, each in a sampler scratch of its own, and reads back a
+token or its candidates instead of its logits. The architectures that
 verify on the device take it — the Llama family, <code>gemma4</code>
 over its sliding-window layers and the layers that read another layer’s
 K/V alike, <code>mistral3</code>, <code>phi3</code>,
 <code>muse-glimmer</code> and <code>qwen35</code> — and
-<code>deepseek4</code> and <code>minimax-m3</code> take a verify’s
-tokens into their host step as a run of rows on the verifying request’s
-cache. The other host-orchestrated architectures hold recurrent state
-and, where <code>ORANGU_SPEC_RECURRENT</code> lets them speculate,
-verify alone. <code>0</code> runs every verify alone, the control
-arm.</td>
+<code>deepseek4</code>, <code>minimax-m3</code> and <code>flint</code>
+take a verify’s tokens into their host step as a run of rows on the
+verifying request’s cache. The other host-orchestrated architectures
+hold recurrent state and, where <code>ORANGU_SPEC_RECURRENT</code> lets
+them speculate, verify alone. <code>0</code> runs every verify alone,
+the control arm.</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>ORANGU_GEMMA_VERIFY_SAMPLED</code></td>
+<td style="text-align: left;">on (<code>0</code> turns it off)</td>
+<td style="text-align: left;"><code>gemma4</code> on the device: a
+verify run on its own (no other request in the batched decode step)
+takes the batched step’s device pass with its tokens as one row, and a
+verify in the batched step is rows of it; either samples each position
+on the device with the request’s sampler — greedy as one token, top-k as
+its candidates — each position in a sampler scratch of its own, so a row
+reads back a token or a few candidates instead of its logits. A request
+whose sampler needs the logits on the host (a repeat penalty, or no
+top-k) reads the logits back; one held to a constraint reads back the
+candidates the constraint is checked against (see <em>Constrained
+decoding</em>). <code>0</code> reads every verify’s logits back, the
+control arm.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ORANGU_SPEC_RECURRENT</code></td>
@@ -7315,13 +7978,22 @@ arm.</td>
 <code>nemotron_h_moe</code>, …). Its state is copied before each verify
 — on the device where the state lives there — and when part of a draft
 is rejected the state returns to the one the verify kept behind the last
-accepted token (<code>KvCache::keep_verified</code>), or to that copy
-with the accepted tokens run again where no such state was kept, so the
-output is what decoding without it emits. Unset, a model speculates
-where it verifies on its device
+accepted token (<code>KvCache::keep_verified</code>: the device keeps
+one behind each row of its own verify, and a layer the host steps keeps
+one behind each row while a verify runs,
+<code>KvCache::keep_verify_rows</code>), or to that copy with the
+accepted tokens run again where no such state was kept, so the output is
+what decoding without it emits. Unset, a model speculates where it
+verifies on its device
 (<code>ModelForward::verifies_recurrent_on_device</code>: a dense
-<code>qwen35</code> trunk on Vulkan,
-<code>Trunk::rows_on_device</code>); everywhere else the verify is the
+<code>qwen35</code> trunk on Vulkan, <code>Trunk::rows_on_device</code>)
+or where it drafts with its own multi-token-prediction head, whose
+drafts are accepted often enough to pay for a verify
+(<code>ModelForward::head_verify_pays</code>; <code>qwen4exp</code>
+verifies its recurrent layers over the rows on the device) — except a
+model whose routed experts are streamed from the disk, where a verify
+reads every row’s own selection of experts and costs several steps; with
+prompt lookup or a <code>draft_model</code> elsewhere the verify is the
 host’s prompt loop, which costs more than the decode steps it
 saves.</td>
 </tr>
@@ -7329,28 +8001,51 @@ saves.</td>
 <td style="text-align: left;"><code>ORANGU_SPEC_ADAPTIVE</code></td>
 <td style="text-align: left;">on (<code>0</code> turns it off)</td>
 <td style="text-align: left;">With a drafter (prompt lookup or
-<code>draft_model</code>), verify a draft only while it pays: the server
-times its plain decode steps and its verify passes as it goes, keeps
-each request’s tokens yielded per verify, and decodes plainly while
-<code>tokens per verify / verify time</code> is below
+<code>draft_model</code>), choose each draft’s length and verify only
+while it pays (<code>engine::draft_control</code>). Each request keeps,
+for every depth of a draft, how often the drafted token there was
+accepted given every one before it was, so a draft of <code>L</code>
+tokens is expected to yield <code>1 + p₁ + p₁p₂ + … + p₁…p_L</code> (a
+depth starts at 0.6, the first draft to reach it counts as much as that,
+and each later one as much as all before it until the newest weighs a
+tenth; a depth no draft has reached is taken as no likelier than the one
+before it, so a request whose drafts keep missing stops verifying within
+a few); the length is chosen from 1, 2, 4, 8 and 16 (up to the drafter’s
+own), a few widths a device keeps resources for. Verify times are kept
+per drafter, per width (the rows the verify ran, padding included) and
+per how many requests share the step, plain step times per that sharing,
+and both per depth of context (one bin per doubling past 512 tokens),
+since a row deep in a context attends to all of it; each is the median
+of its last three measurements, the first at a price is dropped (it pays
+the switch to a width), and one older than two minutes is measured
+again. A batched plain step is timed by its own compute, not its wait
+for the other rows. Each drafter also reports how sure it is of each
+proposal — prompt lookup by how far back its match runs (under 4, 4–7,
+8–15, 16 or more tokens), a draft model by the probability it gave the
+token — and acceptance is kept per depth and per those four bins, so
+once the draft is made it is cut at the width where its proposals stop
+paying for their rows (<code>DraftControl::cut</code>): past a confident
+run, a proposal the drafter was unsure of is not verified, and the
+verify runs at the narrowest width that holds what is kept; a draft that
+is not cut keeps the step’s width. A step verifies at the length with
+the highest <code>expected tokens / verify time</code> while that beats
 <code>rows / step time</code>, where <code>rows</code> is how many
 requests share a batched decode step (<code>ORANGU_DECODE_BATCH</code>;
-one for a request decoding alone or with its own draft model). Where the
-model takes a verify into the batched step
-(<code>ORANGU_BATCH_VERIFY</code>), the verify yields its tokens plus
-one for every other row in the widened step’s time, so it is taken while
-<code>(tokens per verify + rows − 1) / verify time</code> beats
-<code>rows / step time</code>. Elsewhere a verify runs outside the batch
-and the batch waits for it, so with several streams only a draft that is
-accepted deep is verified; that suits prose, where drafts rarely land,
-and a reply that copies its context verifies less often while other
-requests decode than it would alone. While verifying loses, one chance
-in sixteen is verified anyway, so a stretch of echoed text turns it back
-on; and a prompt-lookup draft whose context matches 16 tokens or more
-back (an echo in progress) is verified regardless, at the length
-<code>ORANGU_SPEC_ECHO_DRAFT</code> describes. The output is the same
-either way. Off, every draft is verified. An MTP head is always
-verified: it needs the verify pass’s hidden states.</td>
+one for a request decoding alone). Where the model takes a verify into
+the batched step (<code>ORANGU_BATCH_VERIFY</code>), the verify yields
+its tokens plus one for every other row, so it counts
+<code>expected tokens + rows − 1</code>. While verifying loses, one
+chance in sixteen is verified anyway, so a stretch of echoed text turns
+it back on, and every 64 verifies one plain step is taken so its price
+follows the context; a prompt-lookup draft whose context matches 16
+tokens or more back (an echo in progress) is verified regardless, at the
+length <code>ORANGU_SPEC_ECHO_DRAFT</code> describes. The choices follow
+measured times, and a verify’s rows round differently from a one-token
+step’s, so two runs of the same greedy request can take different tokens
+through each and diverge after a few dozen tokens. Off, every draft is
+verified at the drafter’s length, and a greedy request repeats exactly.
+An MTP head is always verified: it needs the verify pass’s hidden
+states.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ORANGU_SPEC_NGRAM</code></td>
@@ -7363,8 +8058,17 @@ copy of the previous item. Lower drafts more often (more speculative
 work, more misses); higher drafts only on a longer exact echo.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>ORANGU_MTP_OWN_OUTPUT</code></td>
+<td style="text-align: left;">off (<code>1</code> on)</td>
+<td style="text-align: left;">Has a self-contained
+multi-token-prediction head draft through its own output projection
+instead of the served model’s. Off, the head’s copy is never read, so it
+takes no device memory. The control arm for comparing the two.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>ORANGU_SPEC_DRAFT</code></td>
-<td style="text-align: left;"><code>4</code></td>
+<td style="text-align: left;"><code>4</code> (a model’s own head: the
+model’s length where it has one)</td>
 <td style="text-align: left;">How many tokens to draft (and verify in
 one forward) once a match is found. The ceiling on tokens a single
 accepted step can produce. Also overrides
@@ -7401,6 +8105,21 @@ the next block it drafts and is cached then in one catch-up, or every 64
 positions. The output is the same either way.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>ORANGU_QWEN35_MTP</code></td>
+<td style="text-align: left;">the model’s (<code>1</code> on,
+<code>0</code> off)</td>
+<td style="text-align: left;">Whether a <code>qwen35</code> or
+<code>qwen35moe</code> model (Qwen3.8-27B, Ornith) takes its
+multi-token-prediction head, in its own file or shipped beside it
+(<code>MTP/mtp-*.gguf</code>). The head reads each position’s hidden
+state after the final norm, which the host layer loop exports and the
+device’s whole-model passes do not. Unset, the head is attached where
+every pass already runs the host loop — a model split across devices, or
+the CPU — and not where the model runs on one device, whose one-token
+pass the head would move onto the host. <code>1</code> attaches it there
+too. Changes throughput and nothing else.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>ORANGU_MTP_ASSISTANT</code></td>
 <td style="text-align: left;">off (<code>1</code> on)</td>
 <td style="text-align: left;">Attaches a <strong>gemma-4
@@ -7413,15 +8132,34 @@ the accepted guesses save — and the head replaces prompt lookup. Changes
 throughput and nothing else.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>ORANGU_MTP_PROMPT_TAIL</code></td>
+<td style="text-align: left;"><code>256</code></td>
+<td style="text-align: left;">How many of a prompt’s last positions a
+multi-token-prediction head reads during the prefill. The head drafts
+from its own cache of the positions before the one it predicts, so it
+reads part of the prompt too; each position costs a head forward on the
+host. The head’s cache holds only those last positions, so its first
+drafts on a long prompt see less context than the trunk does.
+<code>0</code> reads none: the head starts from the first generated
+token. A large value reads the whole prompt. Changes throughput and
+nothing else.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>ORANGU_NO_MTP</code></td>
 <td style="text-align: left;">unset (head on)</td>
 <td style="text-align: left;">Turns off the
 <strong>multi-token-prediction head</strong> the server attaches when
-one ships beside the model it is serving (<code>MTP/mtp-*.gguf</code>;
-see <code>engine::arch::qwen4exp_mtp</code>). The control arm for
-measuring what a head is worth, and the way out if one ever costs more
-than it saves. The head only ever changes how fast an answer arrives, so
-this changes throughput and nothing else.</td>
+the model it is serving has one, in its own file or beside it
+(<code>MTP/mtp-*.gguf</code>; see
+<code>engine::arch::qwen4exp_mtp</code> and
+<code>engine::arch::qwen35_mtp</code>). One in the model’s own file is
+attached only where <code>engine::head_probe</code> times drafting with
+it as faster than decoding without it, or where
+<code>draft_tokens</code> or <code>ORANGU_SPEC_DRAFT</code> sets a
+length. The control arm for measuring what a head is worth, and the way
+out if one ever costs more than it saves. The head only ever changes how
+fast an answer arrives, so this changes throughput and nothing
+else.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ORANGU_CPU_TIMESTAMPS</code></td>
@@ -7439,9 +8177,16 @@ gathered), <code>ple</code> (the per-layer inputs recorded),
 K/V rows and their fill into the host cache — with the device pipelined
 this is most of the chunk’s wall time, which is the point),
 <code>land</code> (the last chunk’s residual read back) and
-<code>kv</code>. Read with <code>ORANGU_GPU_TIMESTAMPS=ops</code>’s
-<code>idle before</code> to see how much of the host’s turn the device
-waits for.</td>
+<code>kv</code>. On the llama family the decode line is
+<code>since-return</code>, <code>step</code> (the whole step) and, for
+each submission, <code>submit @offset+duration</code> in milliseconds
+from the step’s start, ending with <code>last-submit</code> and
+<code>wait</code> (the wait for the device’s result) — a late first
+submission shows as a large first offset, a slow driver call as a long
+duration, and a device held up by other work on the card as a long
+<code>wait</code> with the submissions unchanged. Read with
+<code>ORANGU_GPU_TIMESTAMPS=ops</code>’s <code>idle before</code> to see
+how much of the host’s turn the device waits for.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>ORANGU_GPU_TIMESTAMPS</code></td>
@@ -7655,7 +8400,7 @@ underlying bindings) is different: it directly links
 build script finds a ROCm install, which would break a plain build on a
 machine without ROCm — so <code>rocm</code> sits behind its own Cargo
 feature, off by default (see <a
-href="https://github.com/mnemosyne-systems/orangu/blob/2.0.0/BUILDING.md">BUILDING.md</a>).</p>
+href="https://github.com/mnemosyne-systems/orangu/blob/2.1.0/BUILDING.md">BUILDING.md</a>).</p>
 <p><code>cudarc</code> has one notable wrinkle: unlike every other
 fallible step here, it <code>panic!</code>s (rather than returning a
 <code>Result</code>) the first time a driver/NVRTC call is made and no
@@ -7669,17 +8414,17 @@ already has, not a crashed server.</p>
 <code>Mode</code> row</h3>
 <p><code>Mode</code> names which of
 <code>--all</code>/<code>--code</code>/<code>--review</code>/<code>--explorer</code>/<code>--embedding</code>/
-<code>--image</code>/<code>--video</code>/<code>--audio</code> this
-process came up as (<code>image</code> whenever the model is a
-<code>qwen_image</code> file, <code>video</code> whenever it is an
-<code>ltxv</code> file, <code>audio</code> whenever it is a
-<code>qwen3tts</code> file, flag or no flag) — the other half of “what
-will this server do with my request”, beside <code>Model</code>. It
-decides the sampling defaults, whether reasoning is suppressed, and
-whether the generation endpoints answer at all, and without it on the
-banner the only way to tell a <code>--review</code> server from an
-<code>--all</code> one was to send a request and read the answer.
-<code>/props</code> reports the same value as <code>role</code>.</p>
+<code>--image</code>/<code>--video</code> this process came up as
+(<code>image</code> whenever the model is a <code>qwen_image</code>
+file, <code>video</code> whenever it is an <code>ltxv</code> file,
+<code>audio</code> whenever it is a <code>qwen3tts</code> file, flag or
+no flag) — the other half of “what will this server do with my request”,
+beside <code>Model</code>. It decides the sampling defaults, whether
+reasoning is suppressed, and whether the generation endpoints answer at
+all, and without it on the banner the only way to tell a
+<code>--review</code> server from an <code>--all</code> one was to send
+a request and read the answer. <code>/props</code> reports the same
+value as <code>role</code>.</p>
 <p>A coordinator starts a <strong>real <code>--review</code>
 process</strong> for the review role rather than labelling a request on
 another one, so <code>Mode review</code> on the banner is what an
@@ -7726,6 +8471,13 @@ startup, next to the pool’s own:</p>
 <pre><code>orangu-server: [kv] paged cache — 256 pages of 64 tokens (16384 tokens total …)
 orangu-server: [kv] one request may hold up to 16384 tokens of context; a
 longer prompt is refused rather than risking the device</code></pre>
+<p>Below 16384 tokens a warning follows, unless the model’s own context
+is no longer than the limit. It suggests <code>kv_cache = q8_0</code>
+only where that raises the limit, and <code>ORANGU_KV_POOL_BYTES</code>
+where host memory sets it (<code>small_context_advice</code>). A reply
+that reaches the limit before its own cap has
+<code>GenerateStats::context_limit</code> set, and every endpoint
+reports <code>GenerateStats::context_full</code> from it.</p>
 <p><strong>A request is promised its prompt, not its answer
 cap.</strong> The pool promises a request the pages of its prompt and
 its first answer token’s row
@@ -7975,9 +8727,19 @@ directory’s ancestors)</td>
 <code>AppState</code> (model, scheduler handle, config, workspace root,
 start time); <code>http::openai</code> and <code>http::native</code>
 hold the OpenAI-compatible and native handlers respectively;
-<code>http::files</code> holds the file-lifecycle API (see the next
-section); <code>/v1/shutdown</code> lives in <code>http::mod</code>
-itself since it’s neither. Ctrl+C, <code>SIGINT</code>, and
+<code>http::responses</code> translates a Responses API request into a
+<code>/v1/messages</code> one, runs it with
+<code>http::anthropic::start</code> and <code>drive</code>, and writes
+the reply’s pieces back as output items and their stream events
+(<code>responses::items::Items</code>), keeping stored responses as JSON
+files under <code>api_data/responses</code>
+(<code>responses::store</code>). On a <code>[workers]</code> channel the
+node a client asked keeps the record of a response another node served
+(<code>responses::peers</code>, <code>FEATURE_RESPONSES</code>), and a
+lookup falls back to the channel’s other nodes; <code>http::files</code>
+holds the file-lifecycle API (see the next section);
+<code>/v1/shutdown</code> lives in <code>http::mod</code> itself since
+it’s neither. Ctrl+C, <code>SIGINT</code>, and
 <code>POST /v1/shutdown</code> all converge on the same shutdown path
 via <code>tokio::select!</code>, mirroring
 <code>orangu-coordinator</code>’s own pattern. What that path does first
@@ -8564,21 +9326,21 @@ answered at an interactive prompt). The flag is the <em>next</em>
 model’s role, not this one’s (<code>reexec::role_for_model</code>): a
 <code>qwen_image</code> file is always <code>--image</code> and an
 <code>ltxv</code> file always <code>--video</code> and a
-<code>qwen3tts</code> file always <code>--audio</code>
-(<code>Role::required_by</code>, <code>Role::fixed_by_model</code>),
-which no language model can take — so a handover onto one says
-<code>--image</code>, <code>--video</code> or <code>--audio</code>
-whatever this process is, and one off it back onto a language model says
-<code>--all</code>, nobody being at a prompt to choose.
-<code>--config</code> is passed only if it was passed to this process,
-so a server that found its config by the default search makes the new
-image repeat that search rather than pinning a path it never chose;
-<code>--host</code>/<code>--port</code>/<code>--web</code> follow the
-same rule (<code>reexec::Listen</code>). The address is normally moot on
-a handover — both listeners are inherited, so nothing is bound — but it
-matters in the one case the adoption check exists for, a descriptor that
-didn’t survive, where the new image binds instead and must bind where
-this server has been answering.</p>
+<code>qwen3tts</code> file always <code>audio</code>, which has no flag
+and is passed as none (<code>Role::required_by</code>,
+<code>Role::fixed_by_model</code>), which no language model can take —
+so a handover onto one says <code>--image</code> or
+<code>--video</code>, or no flag, whatever this process is, and one off
+it back onto a language model says <code>--all</code>, nobody being at a
+prompt to choose. <code>--config</code> is passed only if it was passed
+to this process, so a server that found its config by the default search
+makes the new image repeat that search rather than pinning a path it
+never chose; <code>--host</code>/<code>--port</code>/<code>--web</code>
+follow the same rule (<code>reexec::Listen</code>). The address is
+normally moot on a handover — both listeners are inherited, so nothing
+is bound — but it matters in the one case the adoption check exists for,
+a descriptor that didn’t survive, where the new image binds instead and
+must bind where this server has been answering.</p>
 <p><strong>A failed load falls back.</strong>
 <code>FALLBACK_MODEL_VAR</code> carries the previous model spec and
 <code>FALLBACK_ROLE_VAR</code> the role it was working in (the failed

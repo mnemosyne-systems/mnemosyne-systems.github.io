@@ -51,7 +51,9 @@
         <li><a href="usage-tools.html">Usage Tools</a></li>
         <li><a href="workspaces.html">Workspaces</a></li>
         <li><a href="skills.html">Skills</a></li>
+        <li><a href="knowledge.html">Knowledge</a></li>
         <li><a href="extra.html">External Tools</a></li>
+        <li><a href="ide.html">IDE Integration</a></li>
       </ul>
     </div>
     <hr class="sidebar-divider" />
@@ -65,6 +67,7 @@
         <li><a href="image.html">Image Generation</a></li>
         <li><a href="video.html">Video Generation</a></li>
         <li><a href="audio.html">Speech Generation</a></li>
+        <li><a href="speech.html">Speech Recognition</a></li>
         <li><a href="workers.html">Workers</a></li>
         <li><a href="container.html">Container Image</a></li>
         <li><a href="http.html">HTTP Endpoints</a></li>
@@ -162,7 +165,14 @@ pager. See <a href="extra.html#optional-external-tools">Optional external
 tools</a> for how each one is activated.</li>
 <li>Installs bundled skills into <code>~/.orangu/skills/</code> when
 they are not already present. At the moment this includes
-<code>debugging</code>.</li>
+<code>debugging</code>. Likewise installs the comment templates into
+<code>~/.orangu/comments/</code>, leaving any that already exist
+untouched: the ones the committer merge flow posts —
+<code>merged.md</code>, <code>squashed-merged.md</code>,
+<code>rebased-merged.md</code>, <code>squashed-rebased-merged.md</code>,
+<code>please-rebase.md</code>, <code>please-squash.md</code>,
+<code>please-squash-rebase.md</code>, and <code>welcome.md</code> — and
+<code>crossport.md</code>.</li>
 <li>Shows the resulting configuration and asks for confirmation before
 writing.</li>
 </ol>
@@ -320,9 +330,10 @@ Defaults to <code>left</code>. Options: <code>left</code>,
 <td style="text-align: left;">Global default UI theme. Defaults to
 <code>classic</code>. Built-ins are <code>classic</code>,
 <code>modern_dark</code>, <code>modern_light</code>,
-<code>oranguday</code>, <code>tokyonight</code>, and
-<code>rosepine-moon</code>; <code>random</code> draws one of the
-available themes at each launch. User themes are loaded from
+<code>oranguday</code>, <code>tokyonight</code>,
+<code>rosepine-moon</code>, <code>high_contrast</code> and
+<code>monochrome</code>; <code>random</code> draws one of the available
+themes at each launch. User themes are loaded from
 <code>~/.orangu/themes/*.theme</code></td>
 </tr>
 <tr>
@@ -386,6 +397,36 @@ Defaults to <code>on</code>. Options: <code>on</code>,
 <code>0</code></td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>speech_language</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Language you speak after
+<code>Ctrl+S</code>, as an ISO 639-1 code such as <code>en</code>.
+Defaults to <code>auto</code>, which detects it</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>reply_language</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Language the model answers in, as an ISO
+639-1 code. Defaults to <code>same</code>, which leaves it to the
+model</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>output</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;"><code>speech</code> also reads each final
+answer aloud, on a server with a <code>tts</code> model. Defaults to
+<code>text</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>auto_send</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Send a spoken message as soon as it is
+transcribed. Defaults to <code>on</code>; <code>off</code> leaves it in
+the input to edit. Options: <code>on</code>, <code>true</code>,
+<code>1</code>, <code>off</code>, <code>false</code>,
+<code>0</code></td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>auto_rebase</code></td>
 <td style="text-align: left;">No</td>
 <td style="text-align: left;">Automatically rebase the branch before
@@ -399,6 +440,19 @@ Defaults to <code>on</code>. Options: <code>on</code>,
 <td style="text-align: left;">No</td>
 <td style="text-align: left;">Automatically squash commits before
 <code>/pull_request</code> if more than one commit is ahead of the base.
+Defaults to <code>off</code>. Options: <code>on</code>,
+<code>true</code>, <code>1</code>, <code>off</code>, <code>false</code>,
+<code>0</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>merge_commit</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Allow merge commits. Off:
+<code>/merge</code> only fast-forwards (and merges through the forge
+with <code>--rebase</code>), and <code>/push</code> refuses to publish a
+merge commit, so the history stays a straight line. On:
+<code>/merge</code> makes a merge commit when the branch cannot
+fast-forward, and <code>/push</code> lets merge commits through.
 Defaults to <code>off</code>. Options: <code>on</code>,
 <code>true</code>, <code>1</code>, <code>off</code>, <code>false</code>,
 <code>0</code></td>
@@ -422,6 +476,66 @@ auto-detected</td>
 (uses the <code>glab</code> CLI)</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>web_search</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Where <code>research_web</code> (and
+custom agents with <code>WebSearch</code>) search: a comma-separated
+list of SearXNG base URLs and the engines <code>duckduckgo</code>,
+<code>bing</code> and <code>google</code>, tried in order with every
+SearXNG instance first, for example
+<code>http://localhost:8888, duckduckgo, bing</code>. Defaults to
+<code>duckduckgo, bing, google</code>; <code>off</code> disables web
+search. See <strong>Web research</strong> in the Tools chapter</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>compact_at</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Compact the conversation after a turn that
+leaves it at least this percent full of the model’s context, 0 to 100:
+first the same pass as <code>/compact</code>, then, if it is still that
+full, a summary of the earlier turns in their place. Defaults to
+<code>85</code>; <code>0</code> never compacts. See <strong>Context
+gauge</strong> in the Terminal chapter</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>subagent_depth</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">How many levels of subagents may run below
+the main conversation, 1 to 10. Defaults to <code>3</code>;
+<code>1</code> lets no subagent start another. See <strong>Agents that
+start agents</strong> in the Tools chapter</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>knowledge</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Knowledge bundles (Open Knowledge Format)
+to read besides the ones in <code>~/.orangu/knowledge/</code> and
+<code>&lt;workspace&gt;/.orangu/knowledge/</code>: a comma-separated
+list of directories, relative to the workspace unless absolute or
+starting with <code>~</code>. Empty by default. See the Knowledge
+chapter</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>ssh</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Who approves the hosts
+<code>use_ssh</code> logs in to: <code>prompt</code> asks you once per
+host per conversation and refuses where nobody can answer,
+<code>auto</code> does not ask, <code>deny</code> does not offer the
+tool. Defaults to <code>prompt</code>. See <strong>SSH</strong> in the
+Tools chapter</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>subagent_background</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;"><code>true</code> runs subagents in the
+background unless a call says <code>background: false</code>; their
+reports arrive later as messages of their own. Defaults to
+<code>false</code>: the model waits for each subagent unless it asks
+otherwise. Applies to interactive sessions. See <strong>Background
+subagents and tasks</strong> in the Tools chapter</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>system_prompt</code></td>
 <td style="text-align: left;">No</td>
 <td style="text-align: left;">Override the base system prompt sent to
@@ -437,6 +551,42 @@ style="text-align: left;"><code>review_confidence_threshold</code></td>
 <code>/auto_review</code> findings; findings below this threshold are
 silently dropped. Defaults to <code>80</code>. Set to <code>0</code> to
 disable filtering</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>security_confidence_threshold</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Minimum confidence score (0–100) for
+<code>/auto_review</code> Security findings. Those below
+<code>review_confidence_threshold</code> but at or above this are kept
+and marked <code>needs verification</code>. Defaults to <code>50</code>;
+<code>0</code> keeps every one. See <strong>Security checks</strong> in
+the Core Tools chapter</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>review_sanitize</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">When <code>/auto_review</code> builds the
+reviewed C/C++ project with sanitizers and runs its tests:
+<code>deep</code> when a changed C/C++ file is reviewed in Deep mode,
+<code>always</code> whenever a C/C++ file is reviewed, <code>off</code>
+never. Defaults to <code>deep</code>. See <strong>Memory checks for C
+and C++</strong> in the Core Tools chapter</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>review_sanitize_timeout</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Wall-clock limit for that sanitizer pass,
+in seconds. Defaults to <code>1800</code></td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>review_sanitize_alloc_failures</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">How many times the sanitizer pass reruns
+the tests with an allocation failing (rerun <code>n</code> fails the
+<code>n</code>th allocation of every test process). Defaults to
+<code>8</code>; <code>0</code> turns it off</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>compression</code></td>
@@ -481,8 +631,87 @@ until the next one would exceed it, so the cap bounds what semantic
 search costs in context rather than the number of results. Defaults to
 <code>16384</code>; the top hit is always kept</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>diagnostics</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">After a round of tool calls that edited
+files, run the workspace’s checker and show its errors to the model with
+that round’s results. Defaults to <code>on</code>. Options:
+<code>on</code>, <code>true</code>, <code>1</code>, <code>off</code>,
+<code>false</code>, <code>0</code>. See <a
+href="#diagnostics-after-edits">Diagnostics after edits</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>diagnostics_command</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Command to run instead of the detected
+checkers, through the shell, in the workspace. Its output is read as
+<code>file:line[:column]: message</code> lines. Unset by default</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>diagnostics_timeout</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Seconds a check may take before it is
+stopped and the round reported as unchecked. Defaults to
+<code>120</code></td>
+</tr>
 </tbody>
 </table>
+<h3 id="diagnostics-after-edits">Diagnostics after edits</h3>
+<p>When a round of tool calls changes files, orangu runs the workspace’s
+own checker once and adds its errors to the last tool result of that
+round, so the model sees what it broke before it moves on. Only checkers
+whose files were edited run:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Project</th>
+<th style="text-align: left;">Edited files</th>
+<th style="text-align: left;">Checker</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>Cargo.toml</code></td>
+<td style="text-align: left;"><code>.rs</code>,
+<code>Cargo.toml</code></td>
+<td
+style="text-align: left;"><code>cargo check --all-targets</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>go.mod</code></td>
+<td style="text-align: left;"><code>.go</code>, <code>go.mod</code></td>
+<td style="text-align: left;"><code>go vet ./...</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>tsconfig.json</code> with a local
+<code>node_modules/.bin/tsc</code></td>
+<td style="text-align: left;"><code>.ts</code>, <code>.tsx</code>,
+<code>.mts</code>, <code>.cts</code></td>
+<td style="text-align: left;"><code>tsc --noEmit</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">any</td>
+<td style="text-align: left;"><code>.py</code></td>
+<td style="text-align: left;">a syntax check of the edited files,
+without writing bytecode</td>
+</tr>
+</tbody>
+</table>
+<p>Only errors are reported, errors in the edited files first, at most
+ten per check. When the errors are the same as after the previous round,
+a one-line note says so instead of repeating them. A checker that is not
+installed is skipped. Set <code>diagnostics_command</code> to use your
+own checker (for example <code>make check</code>), or
+<code>diagnostics = off</code> to turn the feature off.</p>
+<p>The first <code>cargo check</code> of a large workspace can take
+longer than <code>diagnostics_timeout</code>; later rounds are
+incremental.</p>
 <h3 id="workspace-change-budget">Workspace change budget</h3>
 <p>Every interactive turn taken after the working tree changed carries a
 <code>world_state_changes</code> fragment describing the change. That
@@ -560,9 +789,12 @@ class="sourceCode ini"><code class="sourceCode ini"><span id="cb6-1"><a href="#c
 <span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="dt">theme </span><span class="ot">=</span><span class="st"> classic</span></span></code></pre></div>
 <p>Built-in themes are shipped inside the binary: <code>classic</code>,
 <code>modern_dark</code>, <code>modern_light</code>,
-<code>oranguday</code>, <code>tokyonight</code>, and
-<code>rosepine-moon</code>. <code>modern</code> is accepted as a short
-name for <code>modern_dark</code>.</p>
+<code>oranguday</code>, <code>tokyonight</code>,
+<code>rosepine-moon</code>, <code>high_contrast</code> and
+<code>monochrome</code>. <code>modern</code> is accepted as a short name
+for <code>modern_dark</code>. <code>monochrome</code> is what orangu
+uses when the <code>NO_COLOR</code> environment variable is set (see
+<strong>Accessibility</strong> in the Terminal chapter).</p>
 <p><code>random</code> is not a palette of its own: it draws one of the
 available themes — the shipped ones plus anything in
 <code>~/.orangu/themes</code> — when it is applied, and holds it for the
@@ -713,6 +945,14 @@ Defaults to <code>normal</code>. Options: <code>terse</code>,
 <code>normal</code>, <code>verbose</code>. It is a per-server key:
 writing it in <code>[orangu]</code> has no effect</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>speech</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">The speech-to-text model’s name, sent as
+<code>model</code> on <code>/v1/audio/transcriptions</code>. Set it when
+the server loads one; it turns on <code>Ctrl+S</code> (see <em>Speech
+recognition</em>)</td>
+</tr>
 </tbody>
 </table>
 <ul>
@@ -743,14 +983,21 @@ while/when a <code>/auto_review</code> runs and finishes</li>
 <p>It ships with <code>orangu-server</code> sections and a 30-minute
 timeout suitable for local tool-calling workloads.</p>
 <h2 id="mcp-servers">MCP servers</h2>
-<p>Use a <code>[mcp.&lt;name&gt;]</code> section, or set
-<code>mcp = true</code> in a section, for an already-running Streamable
-HTTP MCP service. The endpoint normally ends in <code>/mcp</code>.</p>
+<p>Use a <code>[mcp.&lt;name&gt;]</code> section for an already-running
+Streamable HTTP MCP service (<code>endpoint</code>, which normally ends
+in <code>/mcp</code>) or for a stdio server that orangu starts itself
+(<code>command</code>). Setting <code>mcp = true</code> in a section is
+a shortcut for an HTTP service.</p>
 <div class="sourceCode" id="cb13"><pre
 class="sourceCode ini"><code class="sourceCode ini"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[mcp.weather]</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="dt">endpoint </span><span class="ot">=</span><span class="st"> http://localhost:9000/mcp</span></span>
 <span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a><span class="dt">timeout </span><span class="ot">=</span><span class="st"> </span><span class="dv">30</span></span>
-<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="dt">approval_mode </span><span class="ot">=</span><span class="st"> writes</span></span></code></pre></div>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a><span class="dt">approval_mode </span><span class="ot">=</span><span class="st"> writes</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="kw">[mcp.files]</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a><span class="dt">command </span><span class="ot">=</span><span class="st"> npx</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="dt">args </span><span class="ot">=</span><span class="st"> -y @modelcontextprotocol/server-filesystem .</span></span>
+<span id="cb13-9"><a href="#cb13-9" aria-hidden="true" tabindex="-1"></a><span class="dt">approval_mode </span><span class="ot">=</span><span class="st"> writes</span></span></code></pre></div>
 <table>
 <colgroup>
 <col style="width: 33%" />
@@ -767,9 +1014,39 @@ class="sourceCode ini"><code class="sourceCode ini"><span id="cb13-1"><a href="#
 <tbody>
 <tr>
 <td style="text-align: left;"><code>endpoint</code></td>
-<td style="text-align: left;">Yes</td>
+<td style="text-align: left;">One of <code>endpoint</code> or
+<code>command</code></td>
 <td style="text-align: left;">Streamable HTTP URL of the running
 service, normally ending in <code>/mcp</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>command</code></td>
+<td style="text-align: left;">One of <code>endpoint</code> or
+<code>command</code></td>
+<td style="text-align: left;">Program to start as a stdio server, such
+as <code>npx</code>, <code>uvx</code> or <code>docker</code>. On
+Windows, <code>.cmd</code> shims such as <code>npx.cmd</code> are found
+on <code>PATH</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>args</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Arguments for <code>command</code>,
+separated by spaces. <code>"…"</code> or <code>'…'</code> keeps spaces
+in one argument; a backslash is literal, so Windows paths need no
+escaping</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>env</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Variables for <code>command</code>, as
+<code>KEY=value</code> words added to orangu’s own environment</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>cwd</code></td>
+<td style="text-align: left;">No</td>
+<td style="text-align: left;">Directory to start <code>command</code>
+in, relative to the workspace. Defaults to the workspace</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>mcp</code></td>
@@ -844,13 +1121,31 @@ accepts ASCII letters, digits, <code>_</code> and <code>-</code>.
 Configuring the same name twice — once as
 <code>[mcp.&lt;name&gt;]</code> and once through the
 <code>mcp = on</code> shortcut — is a startup error.</p>
+<p>A stdio server is started when the workspace opens and runs in its
+own process group (Unix) or job object (Windows). orangu ends the whole
+process tree when it reconnects, refreshes, restarts or exits, and
+writes the server’s stderr to its log. <code>args</code>,
+<code>env</code> and <code>cwd</code> are only valid with
+<code>command</code>, and the <code>mcp = on</code> shortcut is for HTTP
+servers only. <code>orangu-server</code> takes HTTP MCP servers only,
+and refuses stdio ones in its configuration, console and API.</p>
+<p>A custom agent can also define a stdio server of its own in its
+<code>mcpServers</code> (<code>command</code>, <code>args</code>,
+<code>env</code>, <code>cwd</code>), started only while it runs. orangu
+asks before starting one from an agent file in the workspace, and never
+starts it where nobody can be asked; see <strong>Custom agents</strong>
+in the Tools chapter.</p>
 <p><code>approval_mode</code> controls MCP execution: <code>auto</code>
 runs tools directly, <code>prompt</code> asks for each call,
 <code>writes</code> asks unless the MCP tool declares
 <code>readOnlyHint</code>, and <code>deny</code> disables the service.
-In the interactive terminal, answer an approval with <code>y</code> or
-<code>n</code>; noninteractive and review runs deny calls that require
-confirmation.</p>
+In the interactive terminal, an approval opens a panel with the call’s
+arguments and, for a call that writes a workspace file, its diff: allow
+it once, allow the tool or the whole server for the rest of the session,
+deny it, or deny it with a reason for the model (see <strong>Tool
+approvals</strong> in the Terminal chapter, and
+<code>/permissions</code>). Noninteractive and review runs deny calls
+that require confirmation.</p>
 <p>orangu connects to configured MCP services; it does not launch or
 manage MCP processes. A failed service is disabled with a warning while
 the rest of the session continues. MCP support is tools-only: resources,

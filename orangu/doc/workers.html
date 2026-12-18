@@ -51,7 +51,9 @@
         <li><a href="usage-tools.html">Usage Tools</a></li>
         <li><a href="workspaces.html">Workspaces</a></li>
         <li><a href="skills.html">Skills</a></li>
+        <li><a href="knowledge.html">Knowledge</a></li>
         <li><a href="extra.html">External Tools</a></li>
+        <li><a href="ide.html">IDE Integration</a></li>
       </ul>
     </div>
     <hr class="sidebar-divider" />
@@ -65,6 +67,7 @@
         <li><a href="image.html">Image Generation</a></li>
         <li><a href="video.html">Video Generation</a></li>
         <li><a href="audio.html">Speech Generation</a></li>
+        <li><a href="speech.html">Speech Recognition</a></li>
         <li><a href="workers.html" class="active">Workers</a></li>
         <li><a href="container.html">Container Image</a></li>
         <li><a href="http.html">HTTP Endpoints</a></li>
@@ -103,8 +106,14 @@ several machines</a>
 <ul>
 <li><a href="#when-it-helps" id="toc-when-it-helps">When it
 helps</a></li>
-<li><a href="#a-tree-of-three-machines"
-id="toc-a-tree-of-three-machines">A tree of three machines</a></li>
+<li><a href="#a-channel-of-three-machines"
+id="toc-a-channel-of-three-machines">A channel of three
+machines</a></li>
+<li><a href="#alone-or-divided" id="toc-alone-or-divided">Alone or
+divided</a></li>
+<li><a href="#several-models-on-one-channel"
+id="toc-several-models-on-one-channel">Several models on one
+channel</a></li>
 <li><a href="#checks-a-parent-makes"
 id="toc-checks-a-parent-makes">Checks a parent makes</a></li>
 <li><a href="#encryption" id="toc-encryption">Encryption</a></li>
@@ -112,8 +121,14 @@ id="toc-checks-a-parent-makes">Checks a parent makes</a></li>
 tree</a></li>
 <li><a href="#when-a-machine-goes-away"
 id="toc-when-a-machine-goes-away">When a machine goes away</a></li>
+<li><a href="#when-a-prompt-does-not-fit"
+id="toc-when-a-prompt-does-not-fit">When a prompt does not fit</a></li>
+<li><a href="#where-a-long-prompt-runs"
+id="toc-where-a-long-prompt-runs">Where a long prompt runs</a></li>
 <li><a href="#machines-that-clock-down"
 id="toc-machines-that-clock-down">Machines that clock down</a></li>
+<li><a href="#the-prefix-cache-on-a-tree"
+id="toc-the-prefix-cache-on-a-tree">The prefix cache on a tree</a></li>
 <li><a href="#limits" id="toc-limits">Limits</a></li>
 </ul></li>
 </ul>
@@ -132,16 +147,34 @@ id="toc-machines-that-clock-down">Machines that clock down</a></li>
   <main class="doc-content">
 <h1 id="workers-one-model-over-several-machines">Workers: one model over
 several machines</h1>
-<p>A model too large for one machine can still be served by several.
-With a <code>[workers]</code> section, <code>orangu-server</code> nodes
-form a tree: the node clients talk to runs some of the model’s layers
-and hands the rest to its workers, and a worker can hand part of its
-share to workers of its own. For every prompt chunk and every generated
-token, the hidden states travel down the tree and back, and the
-top-level node samples, checks stop conditions and streams the reply,
-exactly as a single server does.</p>
-<p>This chapter is the practical side: setting up a tree, securing it,
-and watching it. The <em>Inference server</em> chapter’s <strong>The
+<p>Several machines on one network can serve as one. Give each
+<code>orangu-server</code> the same <code>[workers].name</code> — a
+<strong>channel</strong> — and they find each other on their own, then
+share the work two ways:</p>
+<ul>
+<li>A request goes to the machine that serves it
+<strong>fastest</strong>. A node that holds the model alone serves it
+alone, or sends it to another node that holds it and decodes it faster
+for how busy it is. Each node reports how busy it is, from
+<code>0.0</code> (idle) to <code>1.0</code> (fully busy).</li>
+<li>The model is <strong>divided over the free machines</strong> when no
+machine holds it alone, or when the speeds the machines measured predict
+that divided it decodes faster than the fastest machine alone (see
+<strong>Alone or divided</strong>). The node a request reaches claims
+the free nodes of its channel as its workers: it runs some of the
+model’s layers and hands the rest to them, each node’s share sized by
+its speed and memory. For every prompt chunk and every generated token,
+the hidden states travel to each worker and back, and the node that
+claimed them — the top-level node — samples, checks stop conditions and
+streams the reply, exactly as a single server does. A request reaching a
+node that works for another is sent on to that node.</li>
+<li>A channel can serve <strong>several models</strong>. Nodes work
+together only on the same model; a request whose <code>model</code>
+field names another model that a node of the channel serves is sent to
+that node.</li>
+</ul>
+<p>This chapter is the practical side: setting up a channel, securing
+it, and watching it. The <em>Inference server</em> chapter’s <strong>The
 <code>[workers]</code> section</strong> has the reference for every
 key.</p>
 <h2 id="when-it-helps">When it helps</h2>
@@ -149,9 +182,11 @@ key.</p>
 layer still runs once per token, one machine after another, and each
 hand-over adds a network round trip, so a model that fits on one machine
 is fastest there. A tree is for a model that does not fit, or for
-machines that are each too small to work together. Keep them close: on a
-LAN a round trip is a fraction of a millisecond, and across the internet
-it is tens of milliseconds for every token.</p>
+machines that are each too small to work together. The nodes decide this
+themselves from what they measure (see <strong>Alone or
+divided</strong>). Keep them close: on a LAN a round trip is a fraction
+of a millisecond, and across the internet it is tens of milliseconds for
+every token.</p>
 <p>Each node holds in memory only the layers it runs. Measured with
 <code>Llama-3.2-3B-Instruct-Q8_0</code> (3.4 GB) over three nodes of one
 machine:</p>
@@ -194,8 +229,24 @@ worker, the parts it runs (below). Llama-family models
 <code>qwen3vl</code>, <code>granite</code>), Phi-3 (<code>phi3</code>),
 Qwen3.5 dense (<code>qwen35</code>, such as Ternary-Bonsai-2-27B), the
 Qwen3.5 mixture (<code>qwen35moe</code>, such as Qwen3.6-35B-A3B),
-Qwen3-Next (<code>qwen3next</code>, such as Qwen3-Coder-Next) and Gemma
-4 can be split so far.</p>
+Qwen3-Next (<code>qwen3next</code>, such as Qwen3-Coder-Next), Gemma 4,
+GLM-5.2 (<code>glm-dsa</code>), Mistral Large 4
+(<code>mistral-large4</code>), Muse-Spark (<code>muse-spark</code>),
+MiniMax-M3 (<code>minimax-m3</code>), DeepSeek-V4
+(<code>deepseek4</code>), DeepSeek-V4.1 (<code>deepseek41</code>),
+GLM-5.3-Flash (<code>glm5-next</code>), Qwen4-preview
+(<code>qwen4exp</code>) and Kimi-K3 (<code>kimi-k3</code>) can be split
+so far. On <code>glm-dsa</code> and <code>mistral-large4</code> a node
+starts only on a layer that runs its own lightning indexer, and only
+where no layer after the cut reads key/value rows a layer before it
+wrote; on <code>deepseek41</code>, only where no layer after the cut
+reads compressed keys or a top-k selection a layer before it made. The
+planner moves a cut to the nearest layer that allows one. DeepSeek-V4,
+DeepSeek-V4.1, GLM-5.3-Flash and Qwen4-preview carry several residual
+streams, so the hidden state between their nodes is that many times
+wider. Kimi-K3 also sends every residual checkpoint its earlier layers
+banked, so its hidden state grows by one stream’s width for each
+checkpoint before the cut.</p>
 <p>A worker does not need the whole model. On a machine without it,
 set</p>
 <div class="sourceCode" id="cb1"><pre
@@ -206,6 +257,37 @@ class="sourceCode ini"><code class="sourceCode ini"><span id="cb1-1"><a href="#c
 fetches only what building the model reads, and the layers a parent
 assigns when it does — a third of a model and a little more in a tree of
 three. It serves only as a worker: its own API stays off.</p>
+<p>It fetches from the other nodes of its channel before Hugging Face,
+so a channel with no internet needs the model on one node’s disk only.
+Every node that holds its whole model in a single file serves byte
+ranges of it on its <code>[workers]</code> port, to any node that proves
+the channel’s <code>secret</code> (over TLS when the channel uses it),
+and says so when probed. A fetching node asks, in order:</p>
+<ol type="1">
+<li>the node that claimed it, for the layers that node assigns;</li>
+<li>the other nodes whose probe names its model (<code>label</code> and
+quantization, with the whole file), least busy first;</li>
+<li>Hugging Face.</li>
+</ol>
+<p>At start, with a node of the channel serving its model, it fetches
+the header from that node and needs no Hugging Face at all. With none
+yet, and Hugging Face out of reach, it looks again every few seconds for
+ten minutes before it gives up.</p>
+<p>Nothing it is sent runs unchecked. The header must have the layout
+the serving node’s probe named; every layer’s vectors, and samples of
+every layer’s weights, must hash to the probe’s content hash before the
+model is built; and each range a parent assigns must match the parent’s
+own weights before it runs. Bytes that fail are fetched again from the
+next source, and the source that sent them is not asked again. Every
+source must also serve the header already in place, byte for byte,
+before any of its weights are taken.</p>
+<p>A node serves ranges at full speed while it runs no request. While it
+serves requests, or leads a tree with requests in flight, all of its
+fetching nodes together get 8 MiB a second, so a download does not take
+the link and the disk from the requests. While it waits for a worker to
+take the layers it assigned, it serves at full speed: its requests are
+waiting for that worker. A node that fetches in part serves nothing
+itself.</p>
 <p>The small Gemma 4 models limit where they can be cut. Their last
 layers reuse an earlier layer’s KV cache, so they stay on the node that
 has that layer. On <code>gemma-4-E2B</code> that keeps layers 13–34
@@ -215,65 +297,127 @@ together, so the other nodes share the first 13:</p>
 anywhere. Every E2B, E4B and 12B quantization, the 31B and the 26B-A4B
 were checked: split, each answers exactly what the unsplit model
 does.</p>
-<h2 id="a-tree-of-three-machines">A tree of three machines</h2>
-<p>Three machines, <code>alpha</code> (clients talk to it),
-<code>beta</code> and <code>gamma</code>, each with the same model in
-its models directory. <code>alpha</code> hands layers to
-<code>beta</code>, and <code>beta</code> to <code>gamma</code>:</p>
-<pre class="text"><code>   clients ──▶  alpha  ──▶  beta  ──▶  gamma
-               layers       layers     layers
-                0..9        9..18      18..28</code></pre>
-<p>On <code>gamma</code>, the leaf:</p>
-<div class="sourceCode" id="cb4"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[workers]</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="dt">host </span><span class="ot">=</span><span class="st"> all</span></span>
-<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">port </span><span class="ot">=</span><span class="st"> </span><span class="dv">8400</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="dt">secret </span><span class="ot">=</span><span class="st"> a-long-random-string</span></span></code></pre></div>
-<p>On <code>beta</code>, in the middle:</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[workers]</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">host </span><span class="ot">=</span><span class="st"> all</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dt">port </span><span class="ot">=</span><span class="st"> </span><span class="dv">8400</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="dt">workers </span><span class="ot">=</span><span class="st"> gamma:8400</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="dt">secret </span><span class="ot">=</span><span class="st"> a-long-random-string</span></span></code></pre></div>
-<p>On <code>alpha</code>, the top:</p>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[workers]</span></span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="dt">host </span><span class="ot">=</span><span class="st"> all</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="dt">port </span><span class="ot">=</span><span class="st"> </span><span class="dv">8400</span></span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="dt">workers </span><span class="ot">=</span><span class="st"> beta:8400</span></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="dt">secret </span><span class="ot">=</span><span class="st"> a-long-random-string</span></span></code></pre></div>
-<p>Start each one with the model, leaves first:
-<code>orangu-server unsloth/Qwen3-32B-GGUF:Q4_K_M</code>. The top-level
-node logs its plan:</p>
-<pre class="text"><code>workers plan: alpha:8400 0..9, beta:8400 9..18, gamma:8400 18..28</code></pre>
-<p>A tree need not be deep. The same three machines as one top-level
-node with two workers of its own:</p>
-<div class="sourceCode" id="cb8"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co"># on beta and on gamma</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="kw">[workers]</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="dt">host </span><span class="ot">=</span><span class="st"> all</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="dt">port </span><span class="ot">=</span><span class="st"> </span><span class="dv">8400</span></span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="dt">secret </span><span class="ot">=</span><span class="st"> a-long-random-string</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a><span class="co"># on alpha</span></span>
-<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="kw">[workers]</span></span>
-<span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="dt">host </span><span class="ot">=</span><span class="st"> all</span></span>
-<span id="cb8-10"><a href="#cb8-10" aria-hidden="true" tabindex="-1"></a><span class="dt">port </span><span class="ot">=</span><span class="st"> </span><span class="dv">8400</span></span>
-<span id="cb8-11"><a href="#cb8-11" aria-hidden="true" tabindex="-1"></a><span class="dt">workers </span><span class="ot">=</span><span class="st"> beta:8400, gamma:8400</span></span>
-<span id="cb8-12"><a href="#cb8-12" aria-hidden="true" tabindex="-1"></a><span class="dt">secret </span><span class="ot">=</span><span class="st"> a-long-random-string</span></span></code></pre></div>
+<h2 id="a-channel-of-three-machines">A channel of three machines</h2>
+<p>Three machines, <code>alpha</code>, <code>beta</code> and
+<code>gamma</code>, on one network, each with the same model in its
+models directory. On every one of them:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[workers]</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="dt">host </span><span class="ot">=</span><span class="st"> all</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="dt">port </span><span class="ot">=</span><span class="st"> </span><span class="dv">8400</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a><span class="dt">name </span><span class="ot">=</span><span class="st"> lab</span></span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a><span class="dt">secret </span><span class="ot">=</span><span class="st"> a-long-random-string</span></span></code></pre></div>
+<p>Every node of a channel listens on the same <code>port</code>. Start
+each one with the model:
+<code>orangu-server unsloth/Qwen3-32B-GGUF:Q4_K_M</code>. At start and
+every <code>scan</code> seconds (10 minutes by default) a node scans its
+IPv4 networks (on Linux, not those of an interface with no link) — every
+address of each, or the /22 around its own address on a wider network —
+on that port, and asks whoever answers whether it is on
+<code>lab</code>. The name itself never crosses the network, only a hash
+of it keyed by the <code>secret</code>, and a node on another channel,
+or with another secret, does not answer. Each node logs what it
+found:</p>
+<pre class="text"><code>workers: channel &#39;lab&#39; has beta:8400 (192.168.1.11:8400, idle), gamma:8400 (192.168.1.12:8400, idle)</code></pre>
+<p>Between scans it asks the nodes it found how busy they are every two
+seconds. A node that starts later is found sooner than the next scan:
+the nodes its own first scan probes probe it back within seconds.</p>
+<p>A machine on two networks — Wi-Fi and a cable, say — answers on both,
+and is still one node: it is reached at the address that answered
+faster, and the other is kept as its alternate (<code>alternates</code>
+in <code>/v1/workers</code>, with each probe’s time as
+<code>probe_ms</code>). It moves to another address only when that one
+answers at least twice as fast, or when its own stops answering; a
+worker whose link went down is then claimed again at the address that
+answers.</p>
+<p><strong>Nodes work together only on the same model.</strong> A
+probe’s answer names the model a node serves — its layout and
+quantization, and samples of every layer’s weights — and a node works
+only with nodes of its own model: a request is routed only to a node
+whose model matches in both, and only a node with the same layout is
+claimed as a worker, its weights compared layer by layer when it is. A
+node with another model is never claimed, and the log and
+<code>/v1/workers</code> (<code>same_model</code>) say so; it serves its
+own model, and the requests that name it (see <strong>Several models on
+one channel</strong>):</p>
+<pre class="text"><code>workers: channel &#39;lab&#39; has delta:8400 (192.168.1.13:8400, idle, another model: not used)</code></pre>
+<p><strong>When each machine holds the model</strong>, clients can talk
+to any of them. A node keeps a request unless another node that holds
+the model, and is free, serves it faster: each node’s time a token for
+its model alone, from the decode speed it measured, over what its load
+leaves free (<code>1 − load</code>, never under 5%). The other node must
+come out at most 0.9 of this one, and then the request is sent there and
+the answer streamed back. So a slow board that gets a request sends it
+to an idle laptop that decodes the model faster, and keeps it only when
+the laptop is so busy that it would be slower. A node that measured no
+speed, or finds another that holds the model and did not, goes by load
+alone: it keeps a request unless another such node is at least 0.1 less
+busy. A request is routed once at most. A node’s load is the larger of
+its slots in use and how busy its processors are — the CPU, and a GPU
+where the driver reports its busy time — so a machine busy with
+something else counts as busy too. The requests routed are the ones that
+run the model: <code>/v1/chat/completions</code>,
+<code>/v1/completions</code>, <code>/v1/messages</code>,
+<code>/v1/responses</code>, <code>/completion</code>,
+<code>/infill</code>, <code>/embedding</code> and
+<code>/v1/embeddings</code>. The API key, if any, is checked first and
+passed on, so every node of a channel needs the same. A
+<code>/v1/responses</code> request goes only to a node that keeps stored
+responses for the channel, and the response is kept on the node the
+client asked, where a later <code>previous_response_id</code> or
+<code>GET</code> finds it from any node. A follow-up to a response the
+asked node holds is served there. A chat turn in the web console is
+routed the same way: its prompt goes to the other node as tokens, and
+the answer streams back into the console of the node it was typed on. A
+turn with pictures attached is served where it was typed.</p>
+<p><strong>When no machine holds the model</strong>, or dividing it is
+predicted faster than any machine alone, the first node to get a request
+claims every free node it found whose load is at most 0.8, plans the
+model’s layers over itself and them, and serves the request:</p>
+<pre class="text"><code>   clients ──▶  alpha  ──▶  beta
+               layers  ──▶  gamma
+                0..9        9..18, 18..28</code></pre>
+<pre class="text"><code>workers: claiming beta:8400 (192.168.1.11:8400), gamma:8400 (192.168.1.12:8400) on channel &#39;lab&#39;
+workers plan: alpha:8400 0..9, beta:8400 9..18, gamma:8400 18..28</code></pre>
+<p>A node that holds the model claims workers only when dividing pays. A
+tree is one level deep: a node that leads workers of its own is not
+claimed by another, and a worker never claims any. When
+<code>release</code> seconds (<code>300</code> by default) pass with no
+request running on the top-level node, it lets its workers go, and they
+are free for the next node with a request.</p>
+<p>A channel forms one tree for its model:</p>
+<ul>
+<li><p><strong>A node that already leads one serves the others.</strong>
+A node that cannot hold the model, and finds no free node that can,
+sends its request to a node that leads a tree of the model and is not
+fully busy, instead of claiming what is left. A node that holds the
+model sends it there only when that tree is predicted at most 0.9 of its
+own time alone.</p></li>
+<li><p><strong>Two claims at once have one winner.</strong> Before it
+claims, a node asks each free node to promise itself to it for 10
+seconds. A free node is promised to the lowest node id that asks in that
+time, the asking nodes included, so two nodes that get a request at the
+same moment agree on the winner; the other sends its request there:</p>
+<pre class="text"><code>workers: another node claims channel &#39;lab&#39; at the same time; this request goes to it (3f0c9a17d2b46e81)</code></pre>
+<p>A node that already leads one of them wins, whatever its id.</p></li>
+<li><p><strong>The smaller of two trees gives way.</strong> If two trees
+of the model form anyway, the leader with fewer workers (or as many and
+the higher id) lets its workers go as soon as it has no request running,
+rather than after <code>release</code>; its next request goes to the
+larger tree.</p></li>
+</ul>
 <p><code>alpha</code> runs its share and hands the rest to
-<code>beta</code> and then <code>gamma</code>, in the order listed; a
-prompt’s parts are pipelined through both, so the two workers work at
-the same time. On one board this shape read a 2041-token prompt as fast
-as the chain above.</p>
+<code>beta</code> and then <code>gamma</code>, in the order of their
+names; a prompt’s parts are pipelined through both, so the two workers
+work at the same time.</p>
 <p>To check a tree once it is up:</p>
 <ul>
-<li><code>curl alpha:8100/v1/workers</code> shows the plan, what its
-shares followed, each worker’s connection and its link’s round trip and
-bandwidth (<code>link</code>), and every node’s processors, measured
-speed and what a forward costs it whatever its layers
-(<code>setup</code>, and <code>setups</code> under each worker);
+<li><code>curl alpha:8100/v1/workers</code> shows the channel and the
+nodes it found, each with its load, the plan, what its shares followed,
+each worker’s connection and its link’s round trip and bandwidth
+(<code>link</code>), and every node’s processors, measured speed and
+what a forward costs it whatever its layers (<code>setup</code>, and
+<code>setups</code> under each worker);
 <code>curl beta:8100/ready</code> answers
 <code>503 serving a parent orangu-server</code>.</li>
 <li>A request’s log line on <code>alpha</code> says where its time went:
@@ -297,21 +441,30 @@ prompts go through <code>bf16</code> or <code>int8</code> copies of the
 weights (<code>prompt_weights</code>) and hands that choice to every
 worker with its layers, and each node copies only the layers it runs. A
 worker whose cores lack the instruction keeps the file’s weights and
-rounds as those do. To compare a tree with one server exactly, set
-<code>activations = f32</code> on the top-level node.</p>
-<p>Shares follow speed, as far as memory holds. At start each node times
-the model’s first layers on the processor its layers run on — a decode
-step and a 128-token prompt chunk — and reports that, with its CPU, GPUs
-and NPU, to its parent. A parent gives every node (a worker counting
-with its whole subtree) a share of the layers’ bytes in proportion to
-its speed, <code>shares = decode</code> by default or
-<code>shares = prompt</code> for a tree that mostly reads long prompts.
-A node whose share would pass its budget keeps what the budget holds and
-the rest goes to the others the same way. Each node’s budget for weights
-is 90% of its GPU memory, or 80% of its RAM without one; the top-level
-node’s is what its embedding and output head leave. On one board with
-the top-level node on its Mali GPU and two workers on its cores
-(Llama-3.2-3B Q4_K_M):</p>
+rounds as those do. To compare a tree with one server, set
+<code>activations = f32</code> on the top-level node and
+<code>ORANGU_SPECULATIVE=0</code> on both, since a verify pass computes
+its rows as a prompt does and runs only while it pays. On Llama-3.2-3B
+Q4_K_M that matched exactly for prompts up to 62 tokens, but not at 112
+or more.</p>
+<p>Shares follow speed, as far as memory holds, and load: each node’s
+speed counts at <code>1 − load</code>, never under 5% of it, so a busy
+machine gets fewer layers. Once another node of its channel is there —
+found by a scan, or asking this one — each node times the model’s first
+layers on the processor its layers run on — a decode step and a
+128-token prompt chunk — and reports that, with its CPU, GPUs and NPU,
+to its parent. Until then a node reports no speed, and a plan made
+meanwhile shares by memory. The speed is kept in the probe cache under
+the model, the devices and the build, so a later start takes it as it is
+and times nothing. A parent gives every node (a worker counting with its
+whole subtree) a share of the layers’ bytes in proportion to its speed,
+<code>shares = decode</code> by default or <code>shares = prompt</code>
+for a tree that mostly reads long prompts. A node whose share would pass
+its budget keeps what the budget holds and the rest goes to the others
+the same way. Each node’s budget for weights is 90% of its GPU memory,
+or 80% of its RAM without one; the top-level node’s is what its
+embedding and output head leave. On one board with the top-level node on
+its Mali GPU and two workers on its cores (Llama-3.2-3B Q4_K_M):</p>
 <table>
 <thead>
 <tr>
@@ -351,55 +504,26 @@ as a warning naming the node:</p>
 for 12.4 GiB; the layers over budget will be paged in from disk as they run</code></pre>
 <p><code>local_layers = 0</code> makes a node a pure coordinator that
 runs no layer itself.</p>
-<p>A top-level node that holds the whole model and decodes faster than
-its tree takes each sequence back once its prompt is through
-(<code>decode = auto</code>): at the first decode step every worker
-sends its layers’ rows back — and, for a hybrid model
-(<code>qwen35</code>, <code>qwen35moe</code>, <code>qwen3next</code>),
-each recurrent layer’s state, a fixed size whatever the prompt’s length
-— and the node decodes alone on the model’s own paths while the workers
-free theirs. The prompt keeps the tree’s speed and the answer the
-node’s. On the board above: decode 15.2 tok/s with the tree’s 58.5 tok/s
-prompts, where decoding through the tree gave 6.2.
-<code>decode = tree</code> keeps every step on the tree,
-<code>decode = top</code> hands over whenever the node holds the model,
-and <code>/v1/workers</code> says which applies. With <code>auto</code>
-the measured speeds decide at first; once requests have decoded through
-the tree, the step they took does, weighed again between requests, and
-the node runs the whole model once before its first sequence decodes
-alone.</p>
-<p>A node with workers does not have to use them. When it holds the
-whole model and its measured speeds say the tree would not take at most
-90% of its time for a request — a 128-token prompt chunk at the tree’s
-slowest stage and an answer as long, its steps through every stage — it
-serves alone and gives its workers nothing (<code>offload = auto</code>,
-the default; <code>always</code> uses them regardless). The whole model
-alone is timed at start for this, on the paths it would run alone; and
-once requests have run through the tree, what they took goes before the
-prediction: between requests, a tree that turns out not to pay gives way
-to the node alone. <code>/v1/workers</code> then says why under
-<code>not_worth_offloading</code>, and every later plan weighs it again.
-On a LAN of this board and two RK3588s with gemma-4-E2B, the node chose
-to serve alone: 261 tok/s on a long prompt, where its tree gave 28. With
-Qwen3.6-35B-A3B the prediction chose the tree; its first requests
-decoded at 2.8 tok/s, where the node alone gives 4.5, and the node then
-served alone.</p>
-<p>When sequences decode through the tree, the output head — a matrix as
-wide as the vocabulary, read once a token — can run on the node with the
-final layer instead (<code>head = last</code>, or <code>auto</code> when
-that node measured the faster decode): it sends logits back rather than
-its layers’ output. That spares a weak top-level node the model’s
-largest read.</p>
+<p>The output head — a matrix as wide as the vocabulary, read once a
+token — can run on the node with the final layer instead
+(<code>head = last</code>, or <code>auto</code> when that node measured
+the faster decode): it sends logits back rather than its layers’ output.
+That spares a weak top-level node the model’s largest read.</p>
 <p>Once requests have run, a lead plans by the speed each node really
 showed — its layers over its time a token — and plans again between
 requests when a node runs more than 20% off what it was planned at;
 <code>/v1/workers</code> shows both (<code>observed_gb_per_s</code>,
-<code>planned_gb_per_s</code>).</p>
+<code>planned_gb_per_s</code>). A new plan has to save more than 5% of a
+decode step or of the slowest stage. Otherwise the plan stays, with its
+conversations, because a worker given other layers has to build and warm
+them, which takes a request behind it about a minute on a board with a
+large model. Workers of about the same speed stay in the order they are
+in, and start in the order of their names, so restarting a node does not
+move layers.</p>
 <p>The decisions weigh the links too. A parent times each worker’s link
 when it connects — its round trip and bandwidth — so a fast machine on a
-slow network is not mistaken for a fast part of the tree: handing a
-sequence back to decode alone moves every prompt position’s keys and
-values over it, and moving the head moves a row of logits a token.</p>
+slow network is not mistaken for a fast part of the tree: moving the
+head moves a row of logits a token over it.</p>
 <p>A node with a <code>[workers]</code> section reads and uploads a
 layer’s weights the first time the layer runs, not at startup. It
 skips:</p>
@@ -408,7 +532,14 @@ skips:</p>
 <li>the host preload;</li>
 <li>the NPU’s precompile of every block;</li>
 <li>the automatic split of a model too big for its GPU;</li>
-<li>the prefix warm-up.</li>
+<li>the prefix warm-up: a top-level node’s prefix cache fills from the
+requests it serves;</li>
+<li>timing its layers and reading samples of its weights while no other
+node of its channel is there (the speed as shares above use it; the
+samples’ hash is kept in the probe cache the same way);</li>
+<li>running its layers once before the first request, while it serves
+alone. A plan that gives layers to workers runs them once on every
+node.</li>
 </ul>
 <p>It still chooses its GPU kernels as any server does. A choice an
 earlier start kept in the probe cache is taken as it is; one that was
@@ -416,11 +547,158 @@ not kept is timed, which reads the whole model once. A node that fetches
 its model in ranges (<code>download = range</code>) skips the timing,
 since reading the model is a download there. When a new plan moves
 layers away from a node, it lets go of their pages.</p>
-<p>While <code>beta</code> and <code>gamma</code> work for their parent,
-their own APIs are off: everything but <code>/health</code>,
-<code>/ready</code>, <code>/metrics</code> and <code>/v1/workers</code>
-answers <code>503</code>. When the parent goes away, they serve their
-own clients again.</p>
+<p>While <code>beta</code> and <code>gamma</code> work for
+<code>alpha</code>, a request that runs the model and reaches one of
+them is sent on to <code>alpha</code>; everything else but
+<code>/health</code>, <code>/ready</code>, <code>/metrics</code> and
+<code>/v1/workers</code> answers <code>503</code>. When
+<code>alpha</code> lets them go, or goes away, they serve their own
+clients again.</p>
+<h2 id="alone-or-divided">Alone or divided</h2>
+<p>A tree runs every layer once a token, one node after another, and
+each hand-over adds a round trip, so it decodes faster than a node alone
+only when its fast nodes cannot hold the model by themselves — a GPU
+with room for half of it beside a board that holds all of it. The node a
+request reaches weighs the two before it claims anyone, from what each
+node measured (<code>setup</code> in <code>/v1/workers</code>):</p>
+<ul>
+<li><strong>Alone</strong>: every layer and the output head at the
+node’s decode speed (<code>decode_gb_per_s</code>), and what a step
+costs it whatever its layers (<code>decode_fixed_ms</code>). Every node
+says its own in its answer to a probe, as <code>step_ms</code>; a node
+that leads a tree says the tree’s.</li>
+<li><strong>Divided</strong>: a tree over this node and the free nodes,
+cut as a plan cuts it — by decode speed, up to each node’s memory, in
+the order that runs soonest — then each node’s layers at its speed and
+its fixed cost, the head on this node, and for every worker a round trip
+and the hidden state each way. A free node’s round trip is its probe’s
+time, halved, since the probe dials too; a worker this node already
+holds counts with its timed <code>link</code>. Once requests have run
+through a tree, the speed each node showed there counts instead, and for
+a tree of the same nodes, the time its decode steps took.</li>
+</ul>
+<p>Each side is weighed by load, as shares are: a node’s time over
+<code>1 − load</code>, never under 5%. The request is divided only when
+the tree comes out at most 0.9 of the fastest node alone; otherwise it
+goes to that node. A tree another node leads takes the request on the
+same terms, by its <code>step_ms</code>.</p>
+<p>What cannot be priced is not divided over:</p>
+<ul>
+<li>a node that holds the model with no measured speed, or beside
+another that holds it and has none — with <code>shares = memory</code>
+no node times itself: the request is served alone, by load as
+above;</li>
+<li>a tree with a free node that measured nothing, or does not send its
+speed: served alone.</li>
+</ul>
+<p>A model no node holds alone is always divided: the request goes to a
+node that leads a tree of it, else over the free nodes.</p>
+<p>A node that leads a tree of a model it holds alone keeps checking:
+when the decode steps of 32 tokens through the tree took longer than it
+predicts for itself alone, it lets its workers go between requests and
+serves alone, and the measured tree then keeps it from dividing again.
+While it leads, it takes a free node found later only when that is
+predicted to make the step at least 10% faster, or when its workers lack
+the room for the model.</p>
+<p>The log says how requests are served whenever that changes:</p>
+<pre class="text"><code>workers: requests are served here alone: predicted 13.2 ms a token on this node alone, 94.1 ms divided
+workers: requests are sent to laptop:8400: predicted 13.2 ms a token on laptop:8400 alone, 94.1 ms divided</code></pre>
+<p>and <code>/v1/workers</code> has <code>divide</code>:
+<code>alone_ms</code>, this node’s time a token alone;
+<code>step_ms</code>, what its probe answer says;
+<code>observed_tree</code>, the nodes of the last tree, its step in
+milliseconds and the tokens it was seen over; and <code>last</code>, the
+last decision — <code>verdict</code> (<code>here</code>,
+<code>routed</code> or <code>divided</code>), <code>to</code>,
+<code>reason</code>, <code>alone_ms</code> (the best node alone, by its
+load) and <code>tree_ms</code>. Each node under <code>found</code> shows
+the <code>decode_gb_per_s</code> and <code>step_ms</code> its probe
+said.</p>
+<h2 id="several-models-on-one-channel">Several models on one
+channel</h2>
+<p>One channel can hold nodes with different models. Each node’s answer
+to a probe carries its model’s name as its <code>/v1/models</code> lists
+it, and its quantization; <code>/v1/workers</code> shows them under each
+found node as <code>model_name</code> and <code>model_quant</code>. A
+node learns what another serves only from that answer: a node that does
+not send a name is never chosen by one.</p>
+<p>Each model forms its own tree. A node divides its model over the free
+nodes with the same model only, and a node with another model is never
+claimed.</p>
+<p>A request’s <code>model</code> field picks the model. When a request
+that runs the model names one that this node does not serve and another
+node of the channel does, it is sent there and its answer streamed back,
+with <code>x-orangu-routed-to</code> naming that node. A name matches a
+node’s label in any case, with or without its <code>:QUANT</code> tag:
+<code>unsloth/gemma-4-E2B-it-GGUF</code>,
+<code>unsloth/gemma-4-e2b-it-gguf</code> and
+<code>unsloth/gemma-4-E2B-it-GGUF:Q4_K_M</code> all name a node serving
+that label at <code>Q4_K_M</code>. Of the nodes that serve it, the
+request goes to the least busy one leading a tree of it that is not
+fully busy, else the least busy free one, else the least busy of them. A
+node working for another, or one with only part of a model, is never
+chosen. The node it reaches serves it as it serves any request: it may
+route it on to a node of its model that holds it, or divide its model
+over the free nodes of its model.</p>
+<p>A request that names this node’s own model, names none, or names a
+model no node of the channel serves is served as it would be without the
+field, so a client that sends any name, such as one of another
+provider’s models, keeps working. A request is routed once at most.</p>
+<p><code>GET /v1/models</code> lists this node’s model first, then each
+other model the channel serves, once per name and quantization. Each of
+those has <code>owned_by: "orangu-server channel"</code>, its
+<code>quant</code>, and <code>served_by</code>, the
+<code>[workers]</code> names of the nodes serving it; its
+<code>id</code> is the name a request uses, with the quantization’s tag.
+Only a node that holds a whole model and serves its own clients is
+listed, as the last scan found it.</p>
+<pre class="text"><code>$ curl -s alpha:8100/v1/models | jq -r &#39;.data[] | &quot;\(.id)  \(.owned_by)&quot;&#39;
+unsloth/gemma-4-E2B-it-GGUF            orangu-server
+unsloth/Qwen3-8B-GGUF:Q4_K_M           orangu-server channel</code></pre>
+<p>A chat turn in the web console names no model: it is served by the
+console’s own model, routed as described above.</p>
+<h3 id="gguf-nodes">gguf nodes</h3>
+<p>A channel can also hold <code>orangu-gguf --worker</code> nodes,
+which take a share of building a model file (see <em>Building a
+model</em>, <em>Several machines</em>). Their probe answers say they are
+gguf nodes; a server never claims one as a worker, and
+<code>/v1/workers</code> does not list them.</p>
+<h3 id="demand-nobody-serves">Demand nobody serves</h3>
+<p>Each node counts the requests it gets for a model no free node of the
+channel serves: one no node serves at all, or one whose every node is
+busy — working for another node, or with a load of 0.8 or more. A
+request for the node’s own model counts too when the node itself is busy
+and no other free node holds it. Only the requests routed above count,
+each once, at the node it was sent to, and only those that name a model;
+a request naming a role (<code>all</code>, <code>code</code>,
+<code>review</code>, <code>explorer</code>, <code>embeddings</code>)
+names none. Counting changes nothing about how the request is served. A
+request is counted under the name the nodes serving its model give it,
+<code>label:QUANT</code>, or as it named the model when no node serves
+it.</p>
+<p>A node keeps the last five minutes of these counts and sends its
+eight most wanted models with every answer to a probe, so each node sees
+the whole channel’s demand within seconds. <code>/v1/workers</code>
+shows it as <code>demand</code>:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;demand&quot;</span><span class="er">:</span> <span class="fu">{</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;window_seconds&quot;</span><span class="fu">:</span> <span class="dv">300</span><span class="fu">,</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;own&quot;</span><span class="fu">:</span> <span class="fu">{</span><span class="dt">&quot;model&quot;</span><span class="fu">:</span> <span class="st">&quot;unsloth/gemma-4-E2B-it-GGUF:Q4_K_M&quot;</span><span class="fu">,</span> <span class="dt">&quot;wanted&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span> <span class="dt">&quot;here&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>          <span class="dt">&quot;nodes&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;alpha:8400&quot;</span><span class="ot">,</span> <span class="st">&quot;beta:8400&quot;</span><span class="ot">]</span><span class="fu">,</span> <span class="dt">&quot;free&quot;</span><span class="fu">:</span> <span class="dv">2</span><span class="fu">},</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;models&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span><span class="dt">&quot;model&quot;</span><span class="fu">:</span> <span class="st">&quot;unsloth/Qwen3-8B-GGUF:Q4_K_M&quot;</span><span class="fu">,</span> <span class="dt">&quot;wanted&quot;</span><span class="fu">:</span> <span class="dv">7</span><span class="fu">,</span> <span class="dt">&quot;here&quot;</span><span class="fu">:</span> <span class="dv">2</span><span class="fu">,</span></span>
+<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a>     <span class="dt">&quot;nodes&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="st">&quot;gamma:8400&quot;</span><span class="ot">]</span><span class="fu">,</span> <span class="dt">&quot;free&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">}</span></span>
+<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span></span>
+<span id="cb12-9"><a href="#cb12-9" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p><code>own</code> is this node’s model; <code>models</code> lists
+every model wanted anywhere on the channel, most wanted first. For each:
+<code>wanted</code>, the requests in the window across the channel, this
+node’s and the found nodes’ together; <code>here</code>, how many of
+them this node got; <code>nodes</code>, the <code>[workers]</code> names
+of the nodes serving it whole, this one included; and <code>free</code>,
+how many of those are free now. An <code>orangu-coordinator</code> with
+a <code>[workers]</code> section reads this to move its machine to a
+model the channel wants (see the Coordinator chapter).</p>
 <h2 id="checks-a-parent-makes">Checks a parent makes</h2>
 <p>A worker is left out, with a warning naming it and the reason, when
 it:</p>
@@ -432,10 +710,18 @@ each side proves it with an HMAC over fresh random values;</li>
 parent compares, by content, the tensor types and shapes and samples of
 the weights of the layers it would run, so another release of a spec is
 refused whatever the file is called;</li>
-<li>already works for another parent, or would close a loop in the
-configs.</li>
+<li>already works for another node, or leads workers of its own.</li>
 </ul>
-<p>The tree then forms without it.</p>
+<p>The tree then forms without it. A node found on the channel only
+becomes a candidate: being found grants nothing, and the handshake still
+asks for the <code>secret</code>.</p>
+<p>Without a <code>secret</code>, anyone who reaches a worker’s port can
+take part, and anyone who knows or guesses the channel name is answered
+with a node’s state, load, API address and model. With one, the secret
+keys the hash a probe carries, so a node answers only probes from nodes
+that share it; set one on any network you do not fully trust. During the
+handshake a peer can only send frames of up to 1 MiB, and is closed if
+it sends a larger one.</p>
 <p>A worker assigned <strong>another model</strong> than the one it
 serves switches to the lead’s: it answers that it is switching, restarts
 itself on that model — found under its <code>models</code>, or
@@ -454,39 +740,124 @@ encoder is not split.</p>
 <p><code>secret</code> decides who may take part. To keep what travels
 between nodes — prompts, as hidden states, and every generated token —
 private as well, give the worker listeners a certificate:</p>
-<div class="sourceCode" id="cb11"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[workers]</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="dt">tls_cert </span><span class="ot">=</span><span class="st"> /etc/orangu/workers.pem</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="dt">tls_key </span><span class="ot">=</span><span class="st"> /etc/orangu/workers.key</span></span></code></pre></div>
-<p>A node dials its workers with TLS when it trusts a certificate for
-them: <code>tls_ca</code>, or its own <code>tls_cert</code> when that is
-not set. So the simplest setup is <strong>one certificate shared by
-every node</strong>, naming every node’s address:</p>
-<div class="sourceCode" id="cb12"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="ex">openssl</span> req <span class="at">-x509</span> <span class="at">-newkey</span> ec <span class="at">-pkeyopt</span> ec_paramgen_curve:prime256v1 <span class="at">-nodes</span> <span class="dt">\</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-days</span> 365 <span class="at">-subj</span> /CN=orangu-workers <span class="dt">\</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-addext</span> <span class="st">&quot;subjectAltName=DNS:alpha,DNS:beta,DNS:gamma,IP:192.168.1.10&quot;</span> <span class="dt">\</span></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-addext</span> <span class="st">&quot;basicConstraints=critical,CA:FALSE&quot;</span> <span class="dt">\</span></span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">-keyout</span> workers.key <span class="at">-out</span> workers.pem</span></code></pre></div>
-<p>The certificate has to name the address its parent dials, as a DNS
-name or an IP address. It also has to be a server certificate
-(<code>CA:FALSE</code>): a certificate that is its own authority is
-refused as a server’s.</p>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[workers]</span></span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="dt">tls_cert </span><span class="ot">=</span><span class="st"> /etc/orangu/workers.pem</span></span>
+<span id="cb14-3"><a href="#cb14-3" aria-hidden="true" tabindex="-1"></a><span class="dt">tls_key </span><span class="ot">=</span><span class="st"> /etc/orangu/workers.key</span></span></code></pre></div>
+<p>A node dials its workers, and probes its channel, with TLS when it
+trusts a certificate for them: <code>tls_ca</code>, or its own
+<code>tls_cert</code> when that is not set. So the simplest setup is
+<strong>one certificate shared by every node</strong>. A channel dials
+nodes by IP address, so the certificate names every node’s address:</p>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="ex">openssl</span> req <span class="at">-x509</span> <span class="at">-newkey</span> ec <span class="at">-pkeyopt</span> ec_paramgen_curve:prime256v1 <span class="at">-nodes</span> <span class="dt">\</span></span>
+<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-days</span> 365 <span class="at">-subj</span> /CN=orangu-workers <span class="dt">\</span></span>
+<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-addext</span> <span class="st">&quot;subjectAltName=IP:192.168.1.10,IP:192.168.1.11,IP:192.168.1.12&quot;</span> <span class="dt">\</span></span>
+<span id="cb15-4"><a href="#cb15-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-addext</span> <span class="st">&quot;basicConstraints=critical,CA:FALSE&quot;</span> <span class="dt">\</span></span>
+<span id="cb15-5"><a href="#cb15-5" aria-hidden="true" tabindex="-1"></a>  <span class="at">-keyout</span> workers.key <span class="at">-out</span> workers.pem</span></code></pre></div>
+<p>The certificate has to name the address its parent dials, as an IP
+address. It also has to be a server certificate (<code>CA:FALSE</code>):
+a certificate that is its own authority is refused as a server’s.</p>
 <h2 id="watching-a-tree">Watching a tree</h2>
 <ul>
-<li><p><code>GET /v1/workers</code> on any node: its role, the layers it
-runs, the plan below it, each configured worker’s connection, and any
-worker the plan lost.</p></li>
+<li><p><code>GET /v1/workers</code> on any node: its channel, the nodes
+it found with their state and load, its own load, its role, on a worker
+its <code>parent</code> (id, name, whether it is suspect, probes it
+missed in a row and seconds since its connection last carried anything),
+the layers it runs, the plan below it, each worker’s connection and
+failures in a row, how long those leave it out, the extensions it
+advertised under <code>features</code> (<code>fork</code>,
+<code>head</code>, <code>echo</code>, <code>switch</code>,
+<code>room</code>, <code>metrics</code>, <code>retain</code>,
+<code>prefixes</code>, <code>rows</code>), and any worker the plan lost.
+Each worker’s <code>sessions</code> shows what its handshake reported —
+its <code>slots</code>, <code>n_ctx</code> and <code>pool_reserve</code>
+— with the <code>session_limit</code> it holds for this node and the
+<code>retained_sessions</code> this node’s prefix cache keeps there.
+<code>demand</code> shows the requests for models no free node served,
+channel-wide (see <strong>Demand nobody serves</strong>). A top-level
+node adds <code>prefix_cache</code>: the entries its prefix cache holds,
+its <code>hits</code> and <code>misses</code>, and
+<code>tokens_held</code>. A worker adds <code>retained_sessions</code>:
+how many sessions it keeps for its parent’s prefix cache, and their
+bytes. Each entry of <code>workers</code> also carries the worker’s
+<code>name</code> as plans print it, its <code>link</code> as timed
+after the handshake (<code>rtt_ms</code>, the round trip, and
+<code>mb_per_s</code>, the bandwidth each way) and <code>tls</code>,
+whether the link is encrypted.</p></li>
 <li><p><strong>Settings › Workers</strong> in the web console: the same,
-as tables.</p></li>
+as a graph above the tables. The graph draws this node, the parent it
+works for, each worker it claimed with the nodes below that worker, its
+standbys, and under <em>Elsewhere on the channel</em> every other node
+the scan found:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>On the graph</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Node colour</td>
+<td>its state: idle, leading workers, working for another node, worker
+only, or another model (never claimed)</td>
+</tr>
+<tr>
+<td>Node size</td>
+<td>its load: a busier node is drawn larger</td>
+</tr>
+<tr>
+<td>Under a node</td>
+<td>its name, the layers the plan gives it, and its load</td>
+</tr>
+<tr>
+<td>Outlined node</td>
+<td>this node</td>
+</tr>
+<tr>
+<td>Line to a worker</td>
+<td>a claimed link, labelled with its round trip, bandwidth and
+<code>TLS</code> or <code>plain TCP</code>; dashed when the worker is
+unreachable, dotted for a standby</td>
+</tr>
+<tr>
+<td>Ring around a node</td>
+<td>the node the last console turn ran on: this one, or the node of the
+channel it was routed to (the address an API answer names in
+<code>x-orangu-routed-to</code>)</td>
+</tr>
+<tr>
+<td>Time above a node</td>
+<td>the last console turn’s <code>timings.workers</code> time there; the
+lines it crossed are highlighted</td>
+</tr>
+</tbody>
+</table>
+<p>Hovering a node lists the same facts. The caption under the graph
+names where the last console turn ran and every stage time, including
+any for a node the graph does not draw. The overlay follows each console
+turn; <em>Refresh</em> reads the channel again. Below the graph, the
+tables list the channel with this node’s load, every node found with its
+address and alternates, state, load and whether it serves the same
+model, then the plan, the workers and their hardware.</p></li>
 <li><p><code>GET /ready</code>:
-<code>serving a parent orangu-server</code> on a worker;
-<code>a worker was lost</code> on a node whose plan lost one and has not
-repaired it yet.</p></li>
+<code>serving a parent orangu-server</code> on a worker, or
+<code>serving a parent orangu-server that does not answer</code> while
+its parent is suspect; <code>a worker was lost</code> on a node whose
+plan lost one and has not repaired it yet.</p></li>
 <li><p><code>GET /metrics</code> adds, per worker, the round trip of a
 forward (<code>orangu_server_worker_forward_seconds</code>), bytes each
 way, failures and whether it is up; per node, how often it planned and
-how often a lost worker made it plan again mid-request.</p></li>
+how often a lost worker made it plan again mid-request. A top-level node
+adds its prefix cache’s
+<code>orangu_server_workers_prefix_cache_hits_total</code>,
+<code>orangu_server_workers_prefix_cache_misses_total</code> and
+<code>orangu_server_workers_prefix_cache_entries</code>.</p></li>
 <li><p>When a request finishes, the top-level node logs where its time
 went:</p>
 <pre class="text"><code>workers: prefill 11 tokens in 1 forward (alpha:8400 12 ms, beta:8400 31 ms);
@@ -499,32 +870,177 @@ subtree. The client gets the same, prefill and decode together, as
   node0;desc=&quot;alpha:8400&quot;;dur=200.5, node1;desc=&quot;beta:8400&quot;;dur=168.5</code></pre></li>
 </ul>
 <h2 id="when-a-machine-goes-away">When a machine goes away</h2>
-<p>A request in flight is not lost with a worker. The top-level node
-plans again over the workers that still answer, rebuilds the
-conversation on the new plan by running its tokens through again, and
-carries on. Tokens already sent stay sent. The rebuilt cache comes from
-one prefill rather than token by token, so a greedy continuation can
-pick a different near-tie from the one an uninterrupted run would
-have.</p>
-<p>A spare machine makes that cheaper. List it as a standby on the node
-above the worker it should cover:</p>
-<div class="sourceCode" id="cb15"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[workers]</span></span>
-<span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a><span class="dt">workers </span><span class="ot">=</span><span class="st"> alpha:8400, beta:8400</span></span>
-<span id="cb15-3"><a href="#cb15-3" aria-hidden="true" tabindex="-1"></a><span class="dt">standby </span><span class="ot">=</span><span class="st"> spare:8400</span></span></code></pre></div>
-<p>The standby connects like a worker and waits. When <code>alpha</code>
-or <code>beta</code> is lost mid-request, the standby takes its layers,
-and each conversation is rebuilt there from the inputs the node sent
-into those layers, which it keeps while a standby is configured. The
-other workers keep what they have, the request goes on, and
-<code>/v1/workers</code> shows the standby standing in. A worker that
-does not answer when the node plans is filled in for the same way. When
-the lost worker is back, the node takes it back once it is quiet, and
-the standby goes back to serving its own API.</p>
+<p>A machine that loses power or its network closes nothing, so while a
+request is out a node pings the worker below it. A worker that says
+nothing for 15 seconds counts as lost. A worker that is only slow goes
+on answering, and has until <code>timeout</code> for a decode step, and
+longer for a prompt’s forward.</p>
+<p><strong>A free node takes a lost worker’s place.</strong> Every free
+node takes a share when the tree forms, so none waits in reserve. When a
+worker is lost, the plan made after the loss gives its layers to a free
+node of the channel when there is one — a node that joined since, or was
+too busy to claim — rather than spreading them over the nodes left. The
+log says so (<code>claiming … to stand in for a lost worker</code>), and
+<code>/v1/workers</code> lists it under <code>standby</code>, with the
+worker it stands in for.</p>
+<p>With no free node, a request in flight is still not lost with a
+worker. The top-level node plans again over the workers that still
+answer, rebuilds the conversation on the new plan by running its tokens
+through again, and carries on. Tokens already sent stay sent. The
+rebuilt cache comes from one prefill rather than token by token, so a
+greedy continuation can pick a different near-tie from the one an
+uninterrupted run would have. This is not the tree’s doing: a prompt’s
+kernels and a decode step’s quantize activations differently, so one
+server does the same when it reuses a retained prompt. On Llama-3.2-3B
+Q4_K_M the two differ by up to 0.9 in log-probability among a token’s 20
+likeliest alternatives. A rebuilt conversation holds what one prefill of
+its tokens holds on a single server.</p>
 <p>A worker that comes back is taken back by the node above it within
 about 30 seconds, once no request has run for two seconds, never in the
 middle of one. A conversation that continues after that is replayed
 through the new plan once, and reuses its rows from then on.</p>
+<p>A worker does the same for its parent. A parent whose process ends
+closes its connections, and the worker lets go at once. One whose
+machine loses power or its network closes nothing; the worker then takes
+it for gone on the first of two signs:</p>
+<ul>
+<li><strong>The channel stops finding it.</strong> A worker on a channel
+asks the nodes there how busy they are every 2 seconds, its parent
+included. A parent that leaves 3 of those in a row unanswered, while
+nothing has come over its connection for 15 seconds, is gone: about 15
+seconds after it went.</li>
+<li><strong>Its connection stays silent.</strong> A parent pings every 5
+seconds while idle and more often with a request out, so a worker that
+hears nothing for 60 seconds takes it for gone. This is the only sign
+for a parent the channel never found, such as one that names the worker
+in <code>[workers].workers</code>.</li>
+</ul>
+<p>Either way the worker lets go of its layers and sessions, serves its
+own API again and can be claimed by another node. A parent that was only
+stalled that long finds the worker lost, plans again, and takes it back
+as usual.</p>
+<p>A parent that misses one of those probes, or whose API a request sent
+on to it could not reach, is <em>suspect</em>: the worker asks the
+channel about it again at once, <code>/v1/workers</code> shows it under
+<code>parent</code> with <code>"suspect": true</code>, and
+<code>/ready</code> says
+<code>serving a parent orangu-server that does not answer</code>. The
+next answer from the parent clears it.</p>
+<p>A worker that keeps failing is left out for a while, so it does not
+cost every request a new plan and a replay. Two failures in a row leave
+it out for 2 minutes, and each further failure doubles that, up to 30
+minutes. A request served start to finish without a replay forgives the
+workers it used, and so does an hour without a failure. A node below the
+top sees no request finish, so only the hour forgives there.</p>
+<p>A failure is a connection lost with a request out, or a worker that
+takes the connection and fails the handshake. A worker that cannot be
+reached, or one that refuses (it serves another parent, or its secret
+differs), is no failure, and a machine that restarts comes back as
+usual. While a worker is left out, the node plans without it: the others
+take its layers, and any over their budgets are paged in from disk. A
+worker you have repaired stays out until its wait ends, or until you
+restart the node above it. <code>/v1/workers</code> shows each worker’s
+<code>failures_in_a_row</code> and <code>left_out_seconds</code>.</p>
+<h2 id="when-a-prompt-does-not-fit">When a prompt does not fit</h2>
+<p>A node’s KV cache grows as a prompt runs, so a prompt too long for a
+worker’s memory would run until the kernel killed that worker. Before a
+prompt starts, the top-level node asks every node for room for all of
+it, plus one answer token. Each node compares what its own layers need
+with its free memory, less 5% and less what it has promised prompts
+still running.</p>
+<p>If a node has too little free, it first lets go of conversations
+nobody has used for 30 seconds, oldest first; one taken up later is
+replayed. If that is not enough, the client gets a <code>503</code>
+naming the node and how much it is short:</p>
+<pre class="text"><code>OutOfMemory: the prompt&#39;s KV cache needs 272.70 MiB here, with 137.40 MiB free
+and 0 B promised to other sequences: send a shorter prompt, or give this node
+more memory (at beta:8400)</code></pre>
+<p>Nothing has run by then, no worker counts as failed, and the plan
+stands. <code>/v1/workers</code> shows <code>kv_refusals</code> for the
+tree and <code>kv_promised_bytes</code> for this node’s own layers (a
+worker’s promises do not show on its parent), and <code>/metrics</code>
+shows <code>orangu_server_workers_kv_refusals_total</code>.</p>
+<p>Free memory takes in page cache, as the kernel can take it back, and
+a cgroup v2 limit where there is one, so this holds in a container. Some
+limits:</p>
+<ul>
+<li><code>max_tokens</code> is a cap and not a promise, so a long answer
+can still run a node out of memory.</li>
+<li>Only a worker that lists <code>room</code> under
+<code>features</code> in <code>/v1/workers</code> is asked. An older one
+is sent the prompt unasked, as before.</li>
+<li>A node with a GPU counts its device copy against host memory. A card
+with its own memory is held to host memory too, so it can refuse early,
+and the card’s own room is not checked on a worker.</li>
+</ul>
+<h2 id="where-a-long-prompt-runs">Where a long prompt runs</h2>
+<p>A request served by one node alone runs its prompt there, like any
+server. In a tree, a prompt goes through the tree part by part, every
+node running its own layers. When a node of the plan holds the whole
+model — memory for every layer, <code>holds_model</code> in
+<code>/v1/workers</code> — and reads prompts much faster than the tree,
+a long prompt runs there instead: that node runs every layer of the
+prompt alone, each node of the tree is then given the rows of its own
+layers, and the answer is decoded through the tree as usual. The node is
+the top-level node itself or one of the workers directly below it.</p>
+<p>The top-level node decides for every prompt, from what was
+measured:</p>
+<ul>
+<li><strong>Through the tree</strong>: each node’s prompt speed and
+fixed cost (<code>setup</code>: <code>prompt_gb_per_s</code> and
+<code>prompt_fixed_ms</code>), the hidden state over each link, and the
+parts overlapping once the pipeline is full. Once a prompt of at least
+256 tokens has run through the current plan, the speed it ran at counts
+instead.</li>
+<li><strong>On one node</strong>: every layer at that node’s prompt
+speed, then the rows of every layer it does not run sent to the node
+that does, at each link’s bandwidth (<code>link</code>), and taken in
+there. Once a prompt has run there, the speed the whole hand-over ran at
+counts instead.</li>
+</ul>
+<p>The prompt goes to the node only when that comes out at three
+quarters of the tree’s time or less; otherwise, and whenever a side
+cannot be priced, it stays on the tree:</p>
+<ul>
+<li>prompts under 256 tokens;</li>
+<li>a node of the plan that has no measured prompt speed (with
+<code>shares = memory</code> no node times itself), or a link that was
+not timed;</li>
+<li>a worker that does not list <code>rows</code> under
+<code>features</code>;</li>
+<li>a model that keeps a recurrent state — Qwen3.5 and Qwen3-Next: a
+state is of every position it saw, and stays where it was computed.</li>
+</ul>
+<p>A prompt that starts like a cached conversation reuses its rows on
+the tree and runs only what is new. The node that runs a prompt alone
+holds no rows of that conversation, so it runs all of it from the start,
+and every node’s rows of it are replaced; whether it goes there is
+decided by the length of the new part.</p>
+<p>The log line says where a prompt ran:</p>
+<pre class="text"><code>workers: a prompt of 2765 tokens ran on gamma:8400 alone, every node given its
+rows, in 4330 ms, 910 ms of it the rows (predicted 4.1 s there, 52.8 s through
+the tree)</code></pre>
+<p>and <code>/v1/workers</code> on the top-level node has
+<code>prefill</code>: how many prompts ran on one node
+(<code>on_node</code>), through the tree (<code>on_tree</code>) and on
+the tree after a hand-over failed (<code>fell_back</code>), the speeds
+observed (<code>observed_tokens_per_s</code>, under <code>tree</code>
+and each node’s name), and the last prompt (<code>last</code>): where it
+ran, its tokens, how long it took and how much of that the rows took
+(<code>rows_ms</code>), the two predictions and the reason.</p>
+<p>A hand-over that fails — the node goes away, a node has no room for
+the rows, or refuses them — releases what it opened on every node, and
+the prompt goes through the tree; the answer is the tree’s. Every node
+checks the rows it is given as it checks a saved prefix: the model, the
+layers, the shape of its cache, the context and the positions.</p>
+<p>The rows are computed in the parts the tree cuts a prompt into and
+travel in <code>f32</code>, so on machines of one kind they are the rows
+the tree computes but for the hidden state between nodes, which the tree
+sends in <code>activations</code>. A node of another kind — a GPU beside
+boards that compute on their cores — rounds as it does. A node runs the
+layers outside its share from the file’s weights, not from
+<code>prompt_weights</code> copies. While it hands the rows over, the
+node holds every layer’s rows of the prompt.</p>
 <h2 id="machines-that-clock-down">Machines that clock down</h2>
 <p>A node works in bursts: its layers of a token, then nothing while the
 nodes after it run theirs. A CPU frequency governor that sees cores busy
@@ -542,20 +1058,106 @@ cores.</strong> Each node’s spinners then take the cores another node
 computes on: three nodes on one board, each using every core, decoded at
 237 ms a token with it and 118 ms without. Nodes like that keep each
 other’s cores busy anyway.</p>
+<h2 id="the-prefix-cache-on-a-tree">The prefix cache on a tree</h2>
+<p>A top-level node with workers keeps its last four finished
+conversations in a prefix cache, as a single server does with
+<code>ORANGU_PREFIX_CACHE=1</code>. It is on by default there;
+<code>ORANGU_PREFIX_CACHE=0</code> turns it off. A new prompt that
+starts like one of them takes that conversation’s rows over and computes
+only what is new, whichever slot it runs in.</p>
+<p>Each entry keeps a session of its own on every worker: a copy of the
+conversation’s rows, made as the request ends, while the slot keeps the
+original for its next turn. A worker keeps one such session per slot of
+its own <code>slots</code>, up to four, beside the two sessions each of
+the top-level node’s slots takes, and says so in its handshake, together
+with its own <code>slots</code> and context; a node in the middle of a
+tree reports the fewest of itself and the workers below it. The
+top-level node holds no more entries than the fewest any worker
+reported, and sends a worker no copy it did not say it keeps. A worker
+that does not list <code>retain</code> under <code>features</code>, or
+does not report its configuration, keeps none, and the cache stays
+empty.</p>
+<p>A worker that lists <code>retain</code> keeps an entry’s session
+until the top-level node drops the entry, past its own idle and memory
+eviction.</p>
+<p>The top-level node decides what goes. When a worker has no room for a
+prompt, the node drops its oldest entry, which frees the entry’s session
+on every worker, and asks again, until the cache is empty; only then is
+the prompt refused. When the workers cannot make a copy, the
+conversation is not added to the cache, and its slot still keeps it.</p>
+<p>A worker that decodes on its GPU keeps the reply’s rows of some
+layers — a sliding window’s — on the device alone, and copies only what
+it holds on the host. The copy then takes the conversation’s positions
+every node wrote with its prompts, and the entry keeps those tokens: a
+shared system prompt and the turns before the last reply, which is what
+a new conversation shares. The slot’s own next turn reuses the reply as
+well. Each copy the workers refuse outright is logged
+(<code>no prefix pool copy of …</code>).</p>
+<h3 id="saved-across-a-release">Saved across a release</h3>
+<p>When a top-level node lets its workers go (<code>release</code>) and
+when it stops, it saves its prefix cache on every node of the tree: each
+worker writes the rows its own layers hold of each entry to its own
+disk, and the top-level node writes its own layers’ rows and the entry’s
+tokens beside a <code>manifest.json</code> that records each entry and
+the split of the tree — every node’s name and layers — the entries were
+made on. A worker never saves on its own. The files are under</p>
+<pre><code>~/.orangu/server/&lt;model header hash&gt;/tree-prefixes/&lt;node name&gt;/</code></pre>
+<p>on each node, one <code>&lt;key&gt;.bin</code> per entry, under a
+random 128-bit key the top-level node chooses; the top-level node’s own
+files and its manifest are in <code>lead/</code> there. Each file
+records the model, the node’s layers, the shape of its cache, the
+context it was saved for and the positions it holds.</p>
+<p>The nodes of a tree differ in memory, processors and load, so a new
+plan can cut the same nodes differently every time. When the top-level
+node claims the nodes named in its manifest again, it keeps the saved
+split as long as the context is the same and every node still holds its
+saved share: within the budget it reports now, or with a budget no
+smaller than when the entries were saved. The manifest records each
+node’s budget for this. A node the saved split names is claimed whatever
+its load, so a busy moment does not cost the saved entries. Each entry
+is then opened as a session on every worker from its file and put back
+in the cache, and a prompt that starts like it computes only what is
+new. When a node of the saved split is missing, another one takes part,
+or a node cannot hold its share, the tree is cut afresh and the saved
+entries are deleted on every node.</p>
+<p>The top-level node knows what every node holds before it sends
+anything: a worker lists <code>prefixes</code> under
+<code>features</code> and, in its handshake, the keys it holds with the
+layers each covers. An entry is only saved when every worker of the plan
+lists <code>prefixes</code>, and only opened on a worker that listed its
+key for the layers it runs now. Each node checks a file field by field
+before it uses it; a file that is missing, damaged, or saved for another
+model, other layers, another cache shape or another context is refused,
+and the entry is dropped on every node.</p>
+<p>An entry taken out of the cache by a prompt, or dropped from it, is
+deleted on every node; the next save writes what the cache holds then. A
+node keeps at most four saved entries, as many as the cache holds, and
+deletes its oldest beyond that.</p>
+<p><code>GET /v1/workers</code> on the top-level node shows
+<code>saved</code> (entries on disk) and <code>loaded</code> (entries
+put back at the last claim) under <code>prefix_cache</code>, and on
+every node <code>saved_prefixes</code> with the entries and bytes it
+holds on its disk. The log has one line for each save and each load,
+with the entries and their tokens.</p>
 <h2 id="limits">Limits</h2>
 <ul>
 <li>A slot’s next turn reuses its conversation’s rows on the workers,
 and a new conversation copies a prompt prefix another slot’s
-conversation has in common, on every worker. The prefix cache, paged KV,
-MTP heads and slot save/restore are off on a top-level node with
-workers.</li>
+conversation has in common, on every worker. Paged KV, MTP heads and
+slot save/restore are off while a top-level node spreads the model over
+workers. While its plan uses no worker, the node serves alone and keeps
+paged KV and the MTP head.</li>
 <li>One request runs through the machines one after another, so a single
-request is not faster than on one machine. What a tree adds is
-concurrency: with several <code>slots</code>, each machine works on a
-different request at the same time. And a long prompt is pipelined:
-while one machine works on a chunk of it, the one before it already
-works on the next chunk. The top cuts the prompt into 128-token parts
-for this (<code>ORANGU_WORKERS_CHUNK</code>).
+request is not faster than on one machine — but for a long prompt, which
+can run on one fast node of the tree (see <strong>Where a long prompt
+runs</strong>). What a tree adds is concurrency: with several
+<code>slots</code>, each machine works on a different request at the
+same time. And a long prompt is pipelined: while one machine works on a
+chunk of it, the one before it already works on the next chunk. The top
+cuts the prompt into 128-token parts for this
+(<code>ORANGU_WORKERS_CHUNK</code>). A node keeps two parts per stage
+below it and holds the next one back until there is room
+(<code>ORANGU_WORKERS_WINDOW</code>; <code>0</code> is no bound).
 <code>ORANGU_WORKERS_PIPELINE=0</code> turns the pipelining off. On one
 board, a pipelined tree of three 4-thread nodes prefilled a 2041-token
 prompt 2.2× faster than without pipelining. One decode step of every
@@ -565,13 +1167,21 @@ slot goes as a single message per worker
 submission, as a whole model does: a Llama-3.2-3B step split in three
 took 67.8 ms against 65.5 ms whole. A prompt chunk still runs layer by
 layer, and so does a Gemma 4 mixture’s decode.</li>
-<li>Each node keeps the whole model file on disk. Fetching only a node’s
-own layers is still to come.</li>
+<li>A node with <code>download = range</code> fetches just its layers,
+and so only ever works for another node: it never routes, leads or
+serves alone. At least one node of the channel, or Hugging Face, has to
+have the whole model file. A model split in shards is refused, and only
+a single-file model is served to other nodes. The tensors outside the
+layer blocks — the embedding, the output head and the final norm — are
+covered by no fingerprint: they are taken as the first source that
+serves the right header sends them.</li>
+<li>A channel is found over IPv4 only, on networks this machine has an
+address on. Nodes behind a router are not found.</li>
 <li>A GPU keeps the layers it has uploaded until the process ends. A new
 plan frees their host memory, but not their device memory.</li>
-<li>Before a parent claims it, a node serves its own clients with the
-whole model, which reads every layer in. The next plan lets go of those
-pages.</li>
+<li>Before another node claims it, a node serves its own clients with
+the whole model, which reads every layer in. The next plan lets go of
+those pages.</li>
 </ul>
   </main>
 </div>

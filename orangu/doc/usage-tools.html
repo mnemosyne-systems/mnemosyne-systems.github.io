@@ -51,7 +51,9 @@
         <li><a href="usage-tools.html" class="active">Usage Tools</a></li>
         <li><a href="workspaces.html">Workspaces</a></li>
         <li><a href="skills.html">Skills</a></li>
+        <li><a href="knowledge.html">Knowledge</a></li>
         <li><a href="extra.html">External Tools</a></li>
+        <li><a href="ide.html">IDE Integration</a></li>
       </ul>
     </div>
     <hr class="sidebar-divider" />
@@ -65,6 +67,7 @@
         <li><a href="image.html">Image Generation</a></li>
         <li><a href="video.html">Video Generation</a></li>
         <li><a href="audio.html">Speech Generation</a></li>
+        <li><a href="speech.html">Speech Recognition</a></li>
         <li><a href="workers.html">Workers</a></li>
         <li><a href="container.html">Container Image</a></li>
         <li><a href="http.html">HTTP Endpoints</a></li>
@@ -102,6 +105,7 @@
 <li><a href="#manual" id="toc-manual">/manual</a></li>
 <li><a href="#usage" id="toc-usage">/usage</a></li>
 <li><a href="#clear" id="toc-clear">/clear</a></li>
+<li><a href="#compact" id="toc-compact">/compact</a></li>
 <li><a href="#copy" id="toc-copy">/copy</a></li>
 <li><a href="#quit" id="toc-quit">/quit</a></li>
 </ul></li>
@@ -181,16 +185,50 @@ and server, use <code>/reload</code>.)</p>
 <pre class="text"><code>clear
 clear conversation
 reset conversation</code></pre>
+<h2 id="compact">/compact</h2>
+<p>Drops old tool output from the conversation now.</p>
+<p>Tool output longer than 500 characters from more than three prompts
+back is replaced with a short stub, and working-tree snapshots from
+earlier prompts are removed: the same pass the Compression chapter
+describes, run now whatever it reclaims. The rest of the conversation
+stays. The context gauge on the status line shows the new size with a
+<code>~</code> until the next answer counts it.</p>
+<p>The server has to read the rewritten conversation again on the next
+prompt, so that prompt starts more slowly.</p>
+<p><strong>Examples</strong></p>
+<pre class="text"><code>/compact</code></pre>
+<p>Natural-language forms:</p>
+<pre class="text"><code>compact
+compact conversation</code></pre>
 <h2 id="copy">/copy</h2>
 <p>Copies the latest assistant response to the system clipboard as its
 original Markdown source. This is useful when you want to paste a
 response into a pull request, issue, or document while retaining
 headings, task lists, tables, and other Markdown formatting.</p>
+<p>When no display server is reachable — a headless machine, or a
+session over SSH — the text is sent to the terminal emulator as an OSC
+52 sequence instead, and the terminal puts it on the clipboard of the
+machine it runs on. The terminal must allow OSC 52 clipboard writes;
+inside tmux, <code>allow-passthrough</code> or
+<code>set-clipboard on</code> must be set.</p>
+<p><code>/copy all</code> copies the whole console output window
+instead, as plain text with the terminal styling removed.</p>
+<p><code>/copy to &lt;file&gt;</code> writes the whole console output
+window as plain text to a file. A relative name is resolved against the
+workspace root, <code>~/</code> against the home directory, and an
+absolute path is used as given; quote a name that contains spaces. An
+existing file is overwritten.</p>
+<p>On a remote machine, <code>/copy</code> and <code>/copy all</code>
+put the text on the clipboard of the machine your terminal runs on,
+through OSC 52; <code>/copy to &lt;file&gt;</code> writes the file on
+the remote machine.</p>
 <p><code>/copy</code> is available only in the interactive terminal UI.
 It reports an error when the current conversation has no assistant
 response yet.</p>
 <p><strong>Examples</strong></p>
-<pre class="text"><code>/copy</code></pre>
+<pre class="text"><code>/copy
+/copy all
+/copy to console.txt</code></pre>
 <h2 id="quit">/quit</h2>
 <p>Exits the client.</p>
 <p><code>/quit</code> exits immediately, whereas <code>Ctrl+C</code>

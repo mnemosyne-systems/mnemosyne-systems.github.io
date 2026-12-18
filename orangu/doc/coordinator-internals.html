@@ -51,7 +51,9 @@
         <li><a href="usage-tools.html">Usage Tools</a></li>
         <li><a href="workspaces.html">Workspaces</a></li>
         <li><a href="skills.html">Skills</a></li>
+        <li><a href="knowledge.html">Knowledge</a></li>
         <li><a href="extra.html">External Tools</a></li>
+        <li><a href="ide.html">IDE Integration</a></li>
       </ul>
     </div>
     <hr class="sidebar-divider" />
@@ -65,6 +67,7 @@
         <li><a href="image.html">Image Generation</a></li>
         <li><a href="video.html">Video Generation</a></li>
         <li><a href="audio.html">Speech Generation</a></li>
+        <li><a href="speech.html">Speech Recognition</a></li>
         <li><a href="workers.html">Workers</a></li>
         <li><a href="container.html">Container Image</a></li>
         <li><a href="http.html">HTTP Endpoints</a></li>
@@ -281,22 +284,28 @@ minutes), and then saves each of the outgoing server’s slots
 <code>POST /slots/{id}?action=save</code> per slot, each bounded by
 <code>SLOT_FILE_TIMEOUT</code>) to
 <code>coordinator-&lt;profile&gt;-&lt;slot&gt;.bin</code> in that
-model’s slot directory. Every server the coordinator starts gets
+model’s slot directory, then the paged pool’s published pages
+(<code>POST /slots/pool?action=save</code>) to
+<code>coordinator-&lt;profile&gt;-pool.bin</code>: every conversation
+the pool still holds, not only the slots’ last ones. Every server the
+coordinator starts gets
 <code>ORANGU_SLOT_RESTORE=coordinator-&lt;profile&gt;</code> and
-restores those files at start, before its prefix warm-up, so a
-conversation the swap stopped is still cached when its model comes back.
-A profile’s <code>host</code> travels into that generated config
-verbatim, so it takes exactly the spellings <code>orangu-server</code>’s
-own <code>host</code> does — including the default, <code>all</code>.
-<code>config.rs</code> resolves that wildcard in the two directions it
-has to: <code>resolve_bind_host</code> (<code>all</code>/<code>*</code>
-→ <code>0.0.0.0</code>) for the coordinator’s own listener, and
-<code>resolve_connect_host</code> (<code>all</code>/<code>*</code> →
-<code>127.0.0.1</code>) for <code>CoordinatorLlmEntry::origin</code>,
-since a wildcard says where a process listens, not an address anything
-can dial. Only <em>then</em> does <code>proxy</code> forward the
-original request — headers (minus hop-by-hop ones), method, and body
-unchanged — and stream the response back.</p>
+restores those files, the pool’s included
+(<code>SlotStore::restore_pool</code>), at start, before its prefix
+warm-up, so a conversation the swap stopped is still cached when its
+model comes back. A profile’s <code>host</code> travels into that
+generated config verbatim, so it takes exactly the spellings
+<code>orangu-server</code>’s own <code>host</code> does — including the
+default, <code>all</code>. <code>config.rs</code> resolves that wildcard
+in the two directions it has to: <code>resolve_bind_host</code>
+(<code>all</code>/<code>*</code> → <code>0.0.0.0</code>) for the
+coordinator’s own listener, and <code>resolve_connect_host</code>
+(<code>all</code>/<code>*</code> → <code>127.0.0.1</code>) for
+<code>CoordinatorLlmEntry::origin</code>, since a wildcard says where a
+process listens, not an address anything can dial. Only <em>then</em>
+does <code>proxy</code> forward the original request — headers (minus
+hop-by-hop ones), method, and body unchanged — and stream the response
+back.</p>
 <p>Unlike a shell-command-line design, <code>start</code> never parses a
 shell command line at all: every argument it passes is either a config
 value validated at load time or a path it generated itself, so there’s
@@ -362,6 +371,37 @@ failure of the first version of this code, not a hypothetical.
 <code>HEALTH_CHECK_TIMEOUT</code> — and restarts only when it goes
 unanswered, so a transient blip doesn’t cost a working process and its
 other in-flight requests.</p>
+<h3 id="pausing-a-profile-that-keeps-crashing">Pausing a profile that
+keeps crashing</h3>
+<p><code>crashes::Crashes</code> counts, per profile, the crashes the
+coordinator sees: a child <code>ensure_active</code> finds exited, one
+<code>ensure_reachable</code> finds not answering and restarts, and one
+<code>wait_until_healthy</code> sees exit before it is ready. An exit
+with <code>75</code> (<code>is_device_lost_exit</code>) is not counted,
+and a stop the coordinator makes is never observed as an exit. The third
+within <code>CRASH_WINDOW</code> pauses the profile for
+<code>PAUSE_FOR</code>: <code>activate</code> and
+<code>ensure_reachable</code> return a <code>crashes::Paused</code>
+error instead of starting it, and a start that fails with the crash that
+paused it is reported as the pause
+(<code>Coordinator::or_paused</code>). The proxy downcasts it to a
+<code>503</code> with <code>Retry-After</code> and does not fall back to
+the default profile. A pause that has run out is forgotten when next
+asked about, and <code>reload_config</code> clears them all.</p>
+<h3 id="moving-to-the-channels-demand">Moving to the channel’s
+demand</h3>
+<p><code>mover::run</code> ticks every <code>CHECK_EVERY</code> while
+the configuration has a <code>[workers]</code> section. It reads the
+most recently used child’s <code>/v1/workers</code>
+(<code>mover::child_view</code>) and passes it, with the requests in
+flight, whether a swap is under way, the time since the last move and
+every profile’s model and pause, to <code>mover::decide</code>, a pure
+function. A <code>Move</code> is weighed again after a random wait of up
+to <code>JITTER</code> and carried out with <code>ensure_active</code>,
+the swap a request makes. <code>Coordinator::current_server</code> and
+<code>swapping</code> use <code>try_lock</code> on the active set, so a
+long start never blocks the loop; a swap holding the lock reads as a
+reason to stay.</p>
 <h3 id="crash-diagnostics">Crash diagnostics</h3>
 <p>If a profile’s <code>orangu-server</code> exits before answering
 <code>GET /v1/models</code>, or dies later while actively serving

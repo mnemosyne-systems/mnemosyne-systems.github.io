@@ -51,7 +51,9 @@
         <li><a href="usage-tools.html">Usage Tools</a></li>
         <li><a href="workspaces.html">Workspaces</a></li>
         <li><a href="skills.html">Skills</a></li>
+        <li><a href="knowledge.html">Knowledge</a></li>
         <li><a href="extra.html">External Tools</a></li>
+        <li><a href="ide.html">IDE Integration</a></li>
       </ul>
     </div>
     <hr class="sidebar-divider" />
@@ -65,6 +67,7 @@
         <li><a href="image.html">Image Generation</a></li>
         <li><a href="video.html" class="active">Video Generation</a></li>
         <li><a href="audio.html">Speech Generation</a></li>
+        <li><a href="speech.html">Speech Recognition</a></li>
         <li><a href="workers.html">Workers</a></li>
         <li><a href="container.html">Container Image</a></li>
         <li><a href="http.html">HTTP Endpoints</a></li>
@@ -219,10 +222,10 @@ being a Gemma 4, but it is of no use on its own as a chat model.</p>
 <p>The video model is served in its own role, <code>video</code>, and
 <code>--video</code> is the flag that asks for it:</p>
 <div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-server</span> <span class="at">--video</span></span></code></pre></div>
-<p>That prints the model table with every model that is not a video
-model greyed out, and pre-selects the first video model, so Enter takes
-it. The server then reports the companions it found and what a clip at
-the defaults costs:</p>
+<p>That prints a table of the video models alone and pre-selects the one
+used most recently (or the first), so Enter takes it. The server then
+reports the companions it found and what a clip at the defaults
+costs:</p>
 <pre><code>ltxv text encoder …/orangu-converted/gemma4-12b-with-proj-ltx-2.5-Q6_K.gguf
 ltxv video VAE …/vae/ltx-2.5-video-vae-conv-bf16.safetensors (int8)
 ltxv audio VAE …/vae/ltx-2.5-audio-vae-bf16.safetensors

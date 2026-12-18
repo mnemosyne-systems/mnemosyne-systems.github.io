@@ -51,7 +51,9 @@
         <li><a href="usage-tools.html">Usage Tools</a></li>
         <li><a href="workspaces.html">Workspaces</a></li>
         <li><a href="skills.html">Skills</a></li>
+        <li><a href="knowledge.html">Knowledge</a></li>
         <li><a href="extra.html">External Tools</a></li>
+        <li><a href="ide.html">IDE Integration</a></li>
       </ul>
     </div>
     <hr class="sidebar-divider" />
@@ -65,6 +67,7 @@
         <li><a href="image.html">Image Generation</a></li>
         <li><a href="video.html">Video Generation</a></li>
         <li><a href="audio.html">Speech Generation</a></li>
+        <li><a href="speech.html">Speech Recognition</a></li>
         <li><a href="workers.html">Workers</a></li>
         <li><a href="container.html">Container Image</a></li>
         <li><a href="http.html">HTTP Endpoints</a></li>
@@ -146,16 +149,31 @@ inference library and no Python dependency</li>
 <li>OpenAI-compatible chat completions served by the built-in
 <code>orangu-server</code> — fully local, no Internet connection
 required after setup</li>
+<li>Image, video and speech generation, and speech recognition with a
+microphone in the web console and the terminal
+(<code>Ctrl+S</code>)</li>
+<li>One model served over several machines on a network
+(<em>Workers</em>)</li>
 <li>Interactive code review (<code>/review</code>) and LLM-driven auto
 review (<code>/auto_review</code>) of the changes on your branch, with a
 category-grouped report you can export, post to an issue, or turn
 directly into fixes with <code>/create_patch</code></li>
 <li>Workspace-scoped file tools — show, create, modify, move, and delete
-files and directories, staged through Git as the change is made</li>
+files and directories, staged through Git only when asked</li>
 <li>Workspace-aware Git and forge tools (commit, rebase, push, pull
 requests, issues, comments) for the whole change-and-review loop</li>
 <li>Several projects open at once as workspace tabs, each with its own
 session, scrollback, and history</li>
+<li>Plan mode (<code>/plan</code>): the agent only reads until you
+approve the plan it proposes</li>
+<li>Checkpoints of the files the agent changes, restored with
+<code>/undo</code> and <code>/rewind</code></li>
+<li>Subagents for exploring, writing tests, docs and documents, web
+research, and SSH file transfers; background tasks (<code>/fork</code>,
+<code>/tasks</code>); custom agents and hooks in Claude Code’s format
+(<code>/agents</code>)</li>
+<li>Code completion at a place in a file (<code>/infill</code>), on
+models with fill-in-the-middle tokens</li>
 <li>Knowledge graph of the codebase (<code>/graph</code>), semantic
 search by meaning (<code>/search</code>), and duplicate-code detection
 across more than 20 languages (<code>/duplicates</code>)</li>
@@ -163,8 +181,17 @@ across more than 20 languages (<code>/duplicates</code>)</li>
 redaction, and transcript compaction to protect the context window</li>
 <li>Agent Skills (<code>SKILL.md</code>) and workspace memory
 (<code>AGENTS.md</code>) merged into the model’s context</li>
+<li>Knowledge bundles in the Open Knowledge Format
+(<code>/knowledge</code>) for the model to look things up in</li>
+<li>MCP servers over Streamable HTTP or stdio, their tools offered to
+the model (<code>/mcp</code>)</li>
+<li>PDF, LibreOffice and Office documents read as Markdown, and
+LibreOffice, Markdown and HTML documents written</li>
 <li>Project builds with toolchain detection (<code>/build</code>) —
-Cargo, CMake, Autotools, Meson, make, Maven, Python, and Go</li>
+Cargo, CMake, Autotools, Meson, make, Maven, Python, and Go — and tests
+with a fix loop (<code>/test</code>)</li>
+<li>The workspace’s own checker run after each round of edits, its
+errors shown to the model</li>
 <li>URL fetching for external knowledge</li>
 <li>Shell command execution inside the workspace, streamed live
 (<code>/shell</code>)</li>
@@ -185,6 +212,8 @@ persistent history, shell-style editing, Tab completion, and a status
 banner</li>
 <li>Built-in offline manual (<code>/manual</code>) with full-text
 search</li>
+<li>Plugins for Visual Studio, VS Code, IntelliJ, and Emacs (see the
+<em>IDE</em> chapter)</li>
 </ul>
 <h2 id="a-complete-stack">A complete stack</h2>
 <p>Most local-AI setups are a patchwork: one tool for the editor, a
@@ -212,11 +241,14 @@ than one server at once. See the <em>Coordinator</em> chapter.</li>
 inference engine: GGUF loading, tokenization, the transformer forward
 pass, sampling, and request scheduling implemented directly in Rust with
 no dependency on any C or C++ inference library, running on CPU or GPU
-(Vulkan, Metal, CUDA, ROCm, OpenCL). Besides the OpenAI-compatible and
-native endpoints it offers a workspace-scoped file API and an optional
-browser chat console, and it serves as the machine’s GGUF inventory —
-listing, downloading, and deleting models, and reporting the hardware
-they have to run on. See the <em>Inference server</em> chapter.</li>
+(Vulkan, Metal, DX12, CUDA, OpenCL, ROCm), with the Rockchip NPU for
+prefill. Besides the OpenAI-compatible, Anthropic Messages and native
+endpoints it offers a workspace-scoped file API and an optional browser
+chat console, and it serves as the machine’s GGUF inventory — listing,
+downloading, and deleting models, and reporting the hardware they have
+to run on. Servers on one network can share a model, each running some
+of its layers (see the <em>Workers</em> chapter). See the <em>Inference
+server</em> chapter.</li>
 </ul>
 <p>A fourth binary, <code>orangu-bench</code>, is a developer tool
 rather than part of the stack: it measures decode and prefill throughput
@@ -224,8 +256,11 @@ of any OpenAI-compatible server over HTTP and charts it over time. See
 the <em>Benchmarking</em> chapter.</p>
 <p>A fifth, <code>orangu-gguf</code>, builds the model files the rest of
 the stack runs on: it pretrains one from scratch out of a manifest of
-permissively-licensed repositories, and rewrites an existing model at a
+permissively-licensed repositories, trains LoRA adapters on an existing
+model, converts a Hugging Face checkpoint, and rewrites a model at a
 smaller weight format. See the <em>Building a model</em> chapter.</p>
+<p>The coordinator, the server and your models also ship as one Podman
+or Docker image. See the <em>Container image</em> chapter.</p>
 <p>Because every layer talks to the next over the OpenAI-compatible API,
 the pieces stay cleanly separated, yet they ship and run as one. The
 result is a fully local, fully private, single-language AI coding stack

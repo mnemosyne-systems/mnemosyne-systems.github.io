@@ -51,7 +51,9 @@
         <li><a href="usage-tools.html">Usage Tools</a></li>
         <li><a href="workspaces.html">Workspaces</a></li>
         <li><a href="skills.html">Skills</a></li>
+        <li><a href="knowledge.html">Knowledge</a></li>
         <li><a href="extra.html">External Tools</a></li>
+        <li><a href="ide.html">IDE Integration</a></li>
       </ul>
     </div>
     <hr class="sidebar-divider" />
@@ -65,6 +67,7 @@
         <li><a href="image.html">Image Generation</a></li>
         <li><a href="video.html">Video Generation</a></li>
         <li><a href="audio.html">Speech Generation</a></li>
+        <li><a href="speech.html">Speech Recognition</a></li>
         <li><a href="workers.html">Workers</a></li>
         <li><a href="container.html">Container Image</a></li>
         <li><a href="http.html">HTTP Endpoints</a></li>
@@ -157,7 +160,7 @@ class="sourceCode powershell"><code class="sourceCode powershell"><span id="cb4-
 <p>The script installs to <code>~/.local/bin</code> (Linux/macOS) or
 <code>%USERPROFILE%\.local\bin</code> (Windows) and warns if the
 directory is not in your <code>PATH</code>. See <a
-href="https://github.com/mnemosyne-systems/orangu/blob/2.0.0/BUILDING.md">BUILDING.md</a>
+href="https://github.com/mnemosyne-systems/orangu/blob/2.1.0/BUILDING.md">BUILDING.md</a>
 for instructions on building from source.</p>
 <h2 id="configure-orangu-server">Configure orangu-server</h2>
 <p><code>orangu-server -i</code> (long form <code>--init</code>) writes
@@ -248,7 +251,8 @@ share one forward pass a step.</td>
 <td><code>context</code></td>
 <td><em>(none)</em></td>
 <td>Tokens one request must be able to hold on the card; blank takes
-whatever the card has left.</td>
+whatever the card has left, moving layers to the host if that is under
+2048.</td>
 </tr>
 <tr>
 <td><code>kv_cache</code></td>
@@ -343,11 +347,11 @@ Accepting asks for its <code>host</code> and <code>port</code>
 <td><code>Y</code></td>
 <td><code>n</code> writes no <code>[workers]</code> section. Accepting
 asks for its <code>host</code>, <code>port</code> (<code>8400</code>),
-<code>workers</code>, <code>standby</code>, <code>secret</code>
+the channel <code>name</code> (<code>orangu</code>), <code>secret</code>
 (<code>none</code>, the default, <code>generate</code> — shown, to give
 every node the same — or <code>type</code>) and
-<code>activations</code>; with no workers listed the server is a node
-another can use as a worker.</td>
+<code>activations</code>; every node with the same <code>name</code>
+finds the others.</td>
 </tr>
 </tbody>
 </table>
@@ -371,7 +375,8 @@ class="sourceCode ini"><code class="sourceCode ini"><span id="cb6-1"><a href="#c
 <span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a></span>
 <span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a><span class="kw">[workers]</span></span>
 <span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a><span class="dt">host </span><span class="ot">=</span><span class="st"> all</span></span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="dt">port </span><span class="ot">=</span><span class="st"> </span><span class="dv">8400</span></span></code></pre></div>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a><span class="dt">port </span><span class="ot">=</span><span class="st"> </span><span class="dv">8400</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a><span class="dt">name </span><span class="ot">=</span><span class="st"> orangu</span></span></code></pre></div>
 <p><code>-i</code> always targets
 <code>~/.orangu/orangu-server.conf</code> and ignores
 <code>-c</code>/<code>--config</code>. See the <em>Inference server</em>
@@ -416,12 +421,13 @@ is the general-purpose one, and the default. The alternatives are
 <code>--embedding</code> (embeddings only, with the chat and completion
 endpoints disabled). They are mutually exclusive. A sixth,
 <code>--image</code>, is not picked: a Qwen-Image
-(<code>qwen_image</code> or <code>qwen_image_2_1</code>) or FLUX.2
-[klein] (<code>flux2_klein</code>) picture generator always comes up in
-it, and no other model can. A seventh, <code>--video</code>, is the same
-for an LTX-2.5 (<code>ltxv</code>) video generator, and an eighth,
-<code>--audio</code>, for a Qwen3-TTS (<code>qwen3tts</code>) speech
-generator.</p>
+(<code>qwen_image</code> or <code>qwen_image_2_1</code>) , FLUX.2
+[klein] (<code>flux2_klein</code>), MOSS-Image (<code>moss_image</code>)
+or MiniMax-H3-Image (<code>minimax_h3_image</code>) picture generator
+always comes up in it, and no other model can. A seventh,
+<code>--video</code>, is the same for an LTX-2.5 (<code>ltxv</code>)
+video generator. A Qwen3-TTS (<code>qwen3tts</code>) speech generator
+has no flag: it takes the <code>audio</code> role on its own.</p>
 <p>The server binds the host and port from step 1 and serves an
 OpenAI-compatible endpoint, which is what <strong>orangu</strong>
 connects to and what step 4 asks for:</p>
@@ -463,8 +469,11 @@ default. It finishes by reporting which optional tools it detected
 asking <code>Write this configuration? (Yes/No) [Yes]</code>. On
 confirmation it writes <code>~/.orangu/orangu.conf</code> — ignoring
 <code>-c</code>/<code>--config</code>, like the server wizard — and
-installs any bundled skills into <code>~/.orangu/skills/</code> that are
-not already present:</p>
+installs any bundled skills into <code>~/.orangu/skills/</code> and the
+comment templates (<code>merged.md</code>,
+<code>please-rebase.md</code>, <code>welcome.md</code>, and the rest the
+merge flow and <code>/comment</code> use) into
+<code>~/.orangu/comments/</code> that are not already present:</p>
 <div class="sourceCode" id="cb13"><pre
 class="sourceCode ini"><code class="sourceCode ini"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[orangu]</span></span>
 <span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="dt">server </span><span class="ot">=</span><span class="st"> main-server</span></span>
@@ -540,6 +549,10 @@ class="sourceCode sh"><code class="sourceCode bash"><span id="cb16-1"><a href="#
 /status
 /usage
 /clear
+/compact
+/plan
+/undo
+/rewind
 /copy
 /quit</code></pre>
 <p>Most of these are thin wrappers around the matching

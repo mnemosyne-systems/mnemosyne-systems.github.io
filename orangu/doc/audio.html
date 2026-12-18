@@ -51,7 +51,9 @@
         <li><a href="usage-tools.html">Usage Tools</a></li>
         <li><a href="workspaces.html">Workspaces</a></li>
         <li><a href="skills.html">Skills</a></li>
+        <li><a href="knowledge.html">Knowledge</a></li>
         <li><a href="extra.html">External Tools</a></li>
+        <li><a href="ide.html">IDE Integration</a></li>
       </ul>
     </div>
     <hr class="sidebar-divider" />
@@ -65,6 +67,7 @@
         <li><a href="image.html">Image Generation</a></li>
         <li><a href="video.html">Video Generation</a></li>
         <li><a href="audio.html" class="active">Speech Generation</a></li>
+        <li><a href="speech.html">Speech Recognition</a></li>
         <li><a href="workers.html">Workers</a></li>
         <li><a href="container.html">Container Image</a></li>
         <li><a href="http.html">HTTP Endpoints</a></li>
@@ -180,14 +183,15 @@ configuration instead (<code>codec</code>, <code>voices</code>).</p>
 the codec and the voice packs as <code>Companion (qwen3tts)</code>: they
 are part of a speech model and are never served on their own.</p>
 <h2 id="starting-the-server">Starting the server</h2>
-<p>The speech model is served in its own role, <code>audio</code>, and
-<code>--audio</code> is the flag that asks for it:</p>
-<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-server</span> <span class="at">--audio</span></span></code></pre></div>
-<p>That prints the model table with every model that is not a speech
-model greyed out, so the pick is a speech model. A speech model given on
-the command line, or named in the configuration, comes up in the
-<code>audio</code> role without the flag. The server then reports the
-codec and the voice packs it found:</p>
+<p>A speech model is served in its own role, <code>audio</code>, which
+it takes on its own; there is no flag for it. Name it as the model:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[orangu-server]</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">model </span><span class="ot">=</span><span class="st"> cstr/qwen3-tts-1.7b-base-GGUF:Q8_0</span></span></code></pre></div>
+<p>or as <code>tts</code> beside a chat model (see <em>Speech
+recognition</em>). A speech model given on the command line, or picked
+from the table, comes up in the <code>audio</code> role too. The server
+then reports the codec and the voice packs it found:</p>
 <pre><code>qwen3tts codec …/qwen3-tts-tokenizer-12hz.gguf
 qwen3tts voice pack …/qwen3-tts-voice-1.7b-designed.gguf</code></pre>
 <p>and the voices they hold. A voice that a pack calls
@@ -216,9 +220,9 @@ a reply. The keys are in the <em>Inference server</em> chapter’s
 <code>audio_max_seconds</code>, plus <code>codec</code> and
 <code>voices</code>.</p>
 <p>The picker will not serve a speech model in any other role
-(<code>--code</code> is an error that says so), nor a language model
-under <code>--audio</code>. <code>bundle</code> refuses a speech model,
-which needs its codec and voice packs beside it.</p>
+(<code>--code</code> is an error that says so). <code>bundle</code>
+refuses a speech model, which needs its codec and voice packs beside
+it.</p>
 <h2 id="how-the-voice-is-made">How the voice is made</h2>
 <p>The voice is cloned in context. The server gives the talker the voice
 pack’s reference transcript followed by the text to speak, laid over the
@@ -244,10 +248,14 @@ progress for each file. When the downloads finish, the row’s
 <strong>Load</strong> button restarts the server on the model, and the
 console reconnects on its own.</p>
 <h3 id="speech-settings">Speech settings</h3>
-<p><strong>Settings › Audio</strong> holds what every reply gets. Each
-row has an <strong>(i)</strong> that explains it on hover. On a model
-that is not a speech model the tab is greyed, with <em>Not a speech
-model</em>.</p>
+<p><strong>Settings › Audio</strong> holds what every reply gets, on two
+tabs: <strong>General</strong> and <strong>Advanced</strong>. Each row
+has an <strong>(i)</strong> that explains it on hover. It works the same
+for a <code>tts</code> model beside a chat model, where it also holds
+this browser’s output mode and languages (see <em>Speech
+recognition</em>). Without any speech model the tab is greyed, with
+<em>No speech models</em>.</p>
+<p><strong>General</strong>:</p>
 <table>
 <colgroup>
 <col style="width: 33%" />
@@ -281,16 +289,46 @@ text</td>
 FLAC is smaller and sounds the same</td>
 </tr>
 <tr>
+<td style="text-align: left;"><strong>Longest reply</strong></td>
+<td style="text-align: left;">seconds, up to 600</td>
+<td style="text-align: left;">A reply also stops when the model ends it,
+which is normally long before this</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Advanced</strong>, the model’s own sampling:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">setting</th>
+<th style="text-align: left;">choices</th>
+<th style="text-align: left;"></th>
+</tr>
+</thead>
+<tbody>
+<tr>
 <td style="text-align: left;"><strong>Temperature</strong></td>
 <td style="text-align: left;">0 to 2</td>
 <td style="text-align: left;">How freely the model reads the text: lower
 is steadier, and <code>0</code> always takes the likeliest</td>
 </tr>
 <tr>
-<td style="text-align: left;"><strong>Longest reply</strong></td>
-<td style="text-align: left;">seconds, up to 600</td>
-<td style="text-align: left;">A reply also stops when the model ends it,
-which is normally long before this</td>
+<td style="text-align: left;"><strong>Top K</strong></td>
+<td style="text-align: left;">1 or more</td>
+<td style="text-align: left;">How many of the likeliest frames the model
+picks among. <code>50</code> is the model’s own</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Repetition penalty</strong></td>
+<td style="text-align: left;">1 to 2</td>
+<td style="text-align: left;">How much the model avoids repeating
+itself; <code>1</code> is none. <code>1.05</code> is the model’s
+own</td>
 </tr>
 </tbody>
 </table>
@@ -337,7 +375,7 @@ voices and the defaults, and <code>POST /props</code> sets the defaults.
 The Audio pane’s Save calls it.</li>
 </ul>
 <div class="sourceCode" id="cb6"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-server</span> download cstr/qwen3-tts-1.7b-base-GGUF:Q8_0</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-server</span> <span class="at">--audio</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-server</span> cstr/qwen3-tts-1.7b-base-GGUF:Q8_0</span>
 <span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> http://localhost:8100/v1/audio/speech <span class="at">-H</span> <span class="st">&#39;Content-Type: application/json&#39;</span> <span class="dt">\</span></span>
 <span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{&quot;input&quot;: &quot;Hello from orangu.&quot;, &quot;voice&quot;: &quot;1.7b-designed&quot;}&#39;</span> <span class="at">-o</span> hello.wav</span></code></pre></div>
 <p>The text endpoints that have no speech to give —

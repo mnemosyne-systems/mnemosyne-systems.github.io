@@ -51,7 +51,9 @@
         <li><a href="usage-tools.html">Usage Tools</a></li>
         <li><a href="workspaces.html">Workspaces</a></li>
         <li><a href="skills.html">Skills</a></li>
+        <li><a href="knowledge.html">Knowledge</a></li>
         <li><a href="extra.html">External Tools</a></li>
+        <li><a href="ide.html">IDE Integration</a></li>
       </ul>
     </div>
     <hr class="sidebar-divider" />
@@ -65,6 +67,7 @@
         <li><a href="image.html">Image Generation</a></li>
         <li><a href="video.html">Video Generation</a></li>
         <li><a href="audio.html">Speech Generation</a></li>
+        <li><a href="speech.html">Speech Recognition</a></li>
         <li><a href="workers.html">Workers</a></li>
         <li><a href="container.html">Container Image</a></li>
         <li><a href="http.html">HTTP Endpoints</a></li>
@@ -101,10 +104,18 @@
 <ul>
 <li><a href="#help" id="toc-help">/help</a></li>
 <li><a href="#skills" id="toc-skills">/skills</a></li>
+<li><a href="#knowledge" id="toc-knowledge">/knowledge</a></li>
+<li><a href="#agents" id="toc-agents">/agents</a></li>
+<li><a href="#tasks" id="toc-tasks">/tasks</a></li>
+<li><a href="#fork" id="toc-fork">/fork</a></li>
 <li><a href="#tools" id="toc-tools">/tools</a></li>
 <li><a href="#developer" id="toc-developer">/developer</a></li>
 <li><a href="#committer" id="toc-committer">/committer</a></li>
 <li><a href="#mcp" id="toc-mcp">/mcp</a></li>
+<li><a href="#permissions" id="toc-permissions">/permissions</a></li>
+<li><a href="#undo" id="toc-undo">/undo</a></li>
+<li><a href="#rewind" id="toc-rewind">/rewind</a></li>
+<li><a href="#plan" id="toc-plan">/plan</a></li>
 <li><a href="#model" id="toc-model">/model</a></li>
 <li><a href="#server" id="toc-server">/server</a></li>
 <li><a href="#theme" id="toc-theme">/theme</a></li>
@@ -119,8 +130,10 @@
 <li><a href="#session" id="toc-session">/session</a></li>
 <li><a href="#list_files" id="toc-list_files">/list_files</a></li>
 <li><a href="#open_file" id="toc-open_file">/open_file</a></li>
+<li><a href="#convert" id="toc-convert">/convert</a></li>
 <li><a href="#show_file" id="toc-show_file">/show_file</a></li>
 <li><a href="#build" id="toc-build">/build</a></li>
+<li><a href="#test" id="toc-test">/test</a></li>
 <li><a href="#shell" id="toc-shell">/shell</a></li>
 <li><a href="#review" id="toc-review">/review</a></li>
 <li><a href="#auto_review" id="toc-auto_review">/auto_review</a></li>
@@ -128,6 +141,7 @@
 <li><a href="#duplicates" id="toc-duplicates">/duplicates</a></li>
 <li><a href="#export" id="toc-export">/export</a></li>
 <li><a href="#graph" id="toc-graph">/graph</a></li>
+<li><a href="#infill" id="toc-infill">/infill</a></li>
 <li><a href="#search" id="toc-search">/search</a></li>
 </ul></li>
 </ul>
@@ -200,6 +214,74 @@ directory and any bundled resource files.</p>
 <pre class="text"><code>/skills</code></pre>
 <p>Invoke the bundled debugging skill:</p>
 <pre class="text"><code>/debugging reproduce the failing request path and identify the root cause</code></pre>
+<h2 id="knowledge">/knowledge</h2>
+<p>Lists the knowledge bundles (Open Knowledge Format) and how many of
+their concepts are stale, deprecated, unverified or drafts.
+<code>/knowledge stale</code>, <code>/knowledge deprecated</code> and
+<code>/knowledge unverified</code> list those concepts. See the
+Knowledge chapter.</p>
+<p><strong>Examples</strong></p>
+<pre class="text"><code>/knowledge
+/knowledge stale</code></pre>
+<h2 id="agents">/agents</h2>
+<p>Lists the custom subagents: Markdown agent files in the format Claude
+Code uses, read from <code>~/.claude/agents</code>,
+<code>~/.orangu/agents</code>,
+<code>&lt;workspace&gt;/.claude/agents</code> and
+<code>&lt;workspace&gt;/.orangu/agents</code>. See <strong>Custom
+agents</strong> in the Tools chapter.</p>
+<pre class="text"><code>/agents [search words]</code></pre>
+<p>Each line shows the agent’s name, the start of its description, and
+in brackets its scope (<code>user</code> or <code>project</code>),
+whether it may change the workspace (<code>writes</code> or
+<code>read-only</code>) and the role its model is chosen by. A second
+line names any tools in its file that orangu cannot give it. With search
+words, only the twenty best matches are shown. When no agent is
+installed, the directories searched are listed instead.</p>
+<p>The model starts these agents with the <code>run_agent</code> tool;
+ask for one by name (“use the api-designer agent to …”), or let the
+model search for a fitting one.</p>
+<p><strong>Examples</strong></p>
+<pre class="text"><code>/agents
+/agents kubernetes
+/agents security review</code></pre>
+<h2 id="tasks">/tasks</h2>
+<p>Lists this conversation’s subagent tasks: every subagent run,
+numbered <code>t1</code>, <code>t2</code>, … (see <strong>Background
+subagents and tasks</strong> in the Tools chapter).</p>
+<pre class="text"><code>/tasks
+/tasks &lt;id&gt;
+/tasks stop &lt;id&gt;</code></pre>
+<p>Each line shows the task’s id, its status (<code>running</code>,
+<code>completed</code>, <code>partial</code>, <code>failed</code> or
+<code>stopped</code>), the subagent, whether it runs in the foreground
+or the background, the model it was given, how many tools it has called,
+the tokens its model requests read and wrote (as the server reports
+them), how long it has run, the tool a running task called last, and the
+start of its task. <code>/tasks &lt;id&gt;</code> shows one task’s
+report or, while it runs, the end of what it has written and the tools
+it has called. While background tasks run, the status line shows
+<code>Tasks: N</code>. <code>/tasks stop &lt;id&gt;</code> stops a
+running background task; a foreground one stops with the turn that waits
+for it (Esc). The 50 most recent finished tasks are kept.</p>
+<p><strong>Examples</strong></p>
+<pre class="text"><code>/tasks
+/tasks t3
+/tasks stop t4</code></pre>
+<h2 id="fork">/fork</h2>
+<p>Forks the conversation: a subagent starts from everything said so
+far, on the same model and with the same tools (MCP tools and skills
+included, but no subagents), does the task in the background, and
+reports like a background subagent (see <strong>Background subagents and
+tasks</strong> in the Tools chapter). The conversation goes on at once,
+untouched; <code>/tasks</code> lists the fork as <code>fork</code>.</p>
+<pre class="text"><code>/fork &lt;task&gt;</code></pre>
+<p>A fork has up to 15 model requests. It needs a conversation to start
+from and runs only in an interactive session, not with <code>-p</code>.
+It shares the workspace, so a fork that changes files and the
+conversation can collide on the same file.</p>
+<p><strong>Examples</strong></p>
+<pre class="text"><code>/fork check whether the other parsers have the same bug</code></pre>
 <h2 id="tools">/tools</h2>
 <p>Lists the model-facing workspace tools — the file-lifecycle eight
 (<code>show_file</code>, <code>create_file</code>,
@@ -245,27 +327,98 @@ developer mode</code></pre>
 reviewed pull request. The prompt walks the merge flow, hinting one step
 at a time, starting from the empty line:</p>
 <pre class="text"><code>pull &lt;PR_NUMBER&gt;
+squash                          (only while the branch has more than one commit)
 rebase                          (only while the branch is behind the base branch)
 build | review | auto review    (optional, on the pulled branch)
 switch to main|master
 merge &lt;BRANCH_NAME&gt;
 push
 delete &lt;BRANCH_NAME&gt;
-comment on &lt;PR_NUMBER&gt; merged.md
-close pr &lt;PR_NUMBER&gt;            (only after a rebase on the pulled branch)
-close issue &lt;ISSUE_NUMBER&gt;      (only after a rebase, when a commit names an issue)</code></pre>
+comment on &lt;PR_NUMBER&gt; welcome.md   (only for a first-time contributor)
+comment on &lt;PR_NUMBER&gt; &lt;TEMPLATE&gt;   (merged.md, or the one naming what was done)
+close pr &lt;PR_NUMBER&gt;            (only after a squash or rebase on the pulled branch)
+close issue &lt;ISSUE_NUMBER&gt;      (only after a squash or rebase, when a commit names an issue)</code></pre>
+<p>The closing comment is read from <code>~/.orangu/comments/</code>
+(<code>orangu --init</code> installs all of these there) and names what
+happened to the request:</p>
+<table>
+<colgroup>
+<col style="width: 42%" />
+<col style="width: 57%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Template</th>
+<th style="text-align: left;">Posted when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>merged.md</code></td>
+<td style="text-align: left;">Merged as it was pulled</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>squashed-merged.md</code></td>
+<td style="text-align: left;">Squashed, then merged</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rebased-merged.md</code></td>
+<td style="text-align: left;">Rebased, then merged</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>squashed-rebased-merged.md</code></td>
+<td style="text-align: left;">Squashed and rebased, then merged</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>please-rebase.md</code></td>
+<td style="text-align: left;">Abandoned after a failed rebase; the
+branch still needs a rebase</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>please-squash.md</code></td>
+<td style="text-align: left;">Abandoned; the branch still needs a
+squash</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>please-squash-rebase.md</code></td>
+<td style="text-align: left;">Abandoned; the branch still needs
+both</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>welcome.md</code></td>
+<td style="text-align: left;">Before the closing comment, when none of
+the branch’s commit authors (matched by e-mail) has a commit on the base
+branch yet</td>
+</tr>
+</tbody>
+</table>
+<p>The comment tells the truth even when a hinted step was skipped: a
+branch that needed a squash but was merged without one gets
+<code>merged.md</code>. <code>crossport.md</code> is installed too, for
+posting by hand.</p>
 <p><code>pull</code> remembers the request number and the branch it
 checked out, so the following steps are hinted with the real names —
 <code>merge pr-231</code>, not a placeholder. Each step advances only
 when the command it hints actually succeeds, so a failed merge keeps the
 merge on offer.</p>
-<p>A request that needs a rebase (<code>pull</code> says so: the branch
-is behind the base branch) opens with <code>rebase</code> as its first
-step, ahead of <code>switch to main</code>. It also gets the closing
-steps once <code>rebase</code> has been run on its branch: rebasing
-rewrites the commits, so the forge no longer recognises the merge as the
-request’s and leaves it open, and it will not close the issue the
-request was for either. After the comment the flow therefore hints:</p>
+<p>When a rebase of the pulled branch stops on a conflict, the request
+is abandoned instead: the flow hints <code>rebase abort</code>, then
+<code>switch to main</code>, then
+<code>delete &lt;BRANCH_NAME&gt;</code>, and ends with
+<code>comment on &lt;PR_NUMBER&gt; please-rebase.md</code> asking the
+author for what the branch still needs —
+<code>please-squash-rebase.md</code> when it also carried several
+commits that were not squashed — and nothing is merged or pushed.</p>
+<p>A request that needs a squash (<code>pull</code> says so: the branch
+has more than one commit) opens with <code>squash</code>, and one that
+needs a rebase (the branch is behind the base branch) with
+<code>rebase</code> after it, ahead of <code>switch to main</code>. It
+also gets the closing steps once <code>squash</code> or
+<code>rebase</code> has been run on its branch: both rewrite the
+commits, so the forge no longer recognises the merge as the request’s
+and leaves it open, and it will not close the issue the request was for
+either. After the comment the flow therefore hints:</p>
 <ul>
 <li><code>close pr &lt;PR_NUMBER&gt;</code> — the request itself;</li>
 <li><code>close issue &lt;ISSUE_NUMBER&gt;</code> — after that, when the
@@ -308,12 +461,11 @@ the full behaviour.</p>
 <p>The flow belongs to the workspace it was started in, so other
 workspace tabs are unaffected. Checking out a branch that is neither the
 request’s nor the base ends it, as does its last step — the comment, or
-the closing steps after a rebase. Steps taken in developer mode are
-still tracked, so <code>/committer</code> picks up where the branch
-actually is.</p>
-<p>The comment body comes from
-<code>~/.orangu/comments/merged.md</code>, like any other
-<code>/comment</code> template.</p>
+the closing steps after a squash or rebase. Steps taken in developer
+mode are still tracked, so <code>/committer</code> picks up where the
+branch actually is.</p>
+<p>The comment bodies come from <code>~/.orangu/comments/</code>, like
+any other <code>/comment</code> template.</p>
 <p><code>orangu --committer</code> opens the prompt in this mode, so a
 session meant for merging starts on the flow rather than the greeting.
 It cannot be combined with <code>--developer</code>.</p>
@@ -330,15 +482,123 @@ how many tools it exposed. Use it to diagnose a missing
 <code>/tools</code>.</p>
 <p><code>/mcp refresh</code> reconnects configured servers and
 re-discovers their tools.
+<code>/mcp add &lt;name&gt; &lt;endpoint&gt;</code> or
 <code>/mcp add &lt;name&gt; &lt;command&gt; [args…]</code> writes a
 minimal <code>[mcp.&lt;name&gt;]</code> profile to the active config and
-refreshes it; <code>/mcp remove &lt;name&gt;</code> removes that
-profile.</p>
+refreshes it: a target starting with <code>http://</code> or
+<code>https://</code> is an HTTP server, anything else a stdio command.
+<code>/mcp modify</code> takes the same form and replaces the server’s
+endpoint or command. To remove a server, set <code>enabled = off</code>
+or delete its section.</p>
 <p>Natural-language forms:</p>
 <pre class="text"><code>tools
 show tools
 list tools
 show local tools</code></pre>
+<h2 id="permissions">/permissions</h2>
+<p>Lists the MCP tools and servers allowed for this session at an
+approval prompt (<code>t</code> and <code>s</code>; see <strong>Tool
+approvals</strong> in the Terminal chapter), whose calls run without
+asking.</p>
+<p><code>/permissions revoke &lt;name&gt;</code> takes back the grant
+for one tool or server, so its calls ask again;
+<code>/permissions clear</code> takes back all of them.</p>
+<p><strong>Examples</strong></p>
+<pre class="text"><code>/permissions
+/permissions revoke mcp__fs__write_file
+/permissions revoke fs
+/permissions clear</code></pre>
+<h2 id="undo">/undo</h2>
+<p>Puts back the files the agent changed in its last turn that changed
+any: files it edited get their earlier content, permissions and Git
+index entry back, and files and directories it created are removed. Your
+own commits, the rest of the index and files the agent did not touch are
+left alone.</p>
+<p>Before a file tool (<code>create_file</code>,
+<code>modify_file</code>, <code>move_file</code>,
+<code>delete_file</code>, the directory tools and
+<code>convert_document</code>) first changes a path in a turn, orangu
+saves a copy of it, so this works with or without Git and does not
+depend on what was committed. Writers among the subagents share the
+turn’s copies; agents in a worktree of their own do not, since their
+work never reaches the workspace until it is merged. Commands run
+through <code>run_shell_command</code> and MCP tools are not covered:
+what they change is not known in advance.</p>
+<p>If a file changed again after the agent wrote it (you edited it,
+say), <code>/undo</code> restores nothing and names the file;
+<code>/undo force</code> restores anyway and discards that change.</p>
+<p>The copies are kept in the session’s directory (see <strong>Session
+storage</strong> in the Terminal chapter), so they survive a restart and
+<code>/session</code> resume, and they are removed with the session by
+<code>/prune</code>. A session keeps the last 100 turns that changed
+files and up to 64 MiB of copies per turn; a file past that is reported
+as not saved and left as it is by <code>/undo</code>.</p>
+<p>After an undo, your next prompt tells the model which files went
+back, so it does not assume its changes are still there.</p>
+<p><strong>Examples</strong></p>
+<pre class="text"><code>/undo
+/undo force</code></pre>
+<h2 id="rewind">/rewind</h2>
+<p>Lists the agent’s turns that changed files, numbered, with their age,
+the first line of the prompt and the files each changed.
+<code>/rewind &lt;turn&gt;</code> puts the files back as they were
+before that turn, undoing it and every later one, the same way
+<code>/undo</code> does; <code>/rewind &lt;turn&gt; force</code>
+overwrites changes made since.</p>
+<p><strong>Examples</strong></p>
+<pre class="text"><code>/rewind
+/rewind 3
+/rewind 3 force</code></pre>
+<h2 id="plan">/plan</h2>
+<p>Turns plan mode on or off for the active workspace tab. The status
+line shows <code>PLAN</code> while it is on.</p>
+<p>In plan mode the model can look but not change anything. It is
+offered only the tools that read: <code>show_file</code>,
+<code>expand_context</code>, <code>list_directory</code>,
+<code>search_text</code>, <code>fetch_url</code>,
+<code>web_search</code>, <code>browse</code>, <code>use_skill</code>,
+<code>knowledge</code>, the knowledge graph tools,
+<code>semantic_search</code>, and the <code>explore_repository</code>,
+<code>research_web</code> and <code>run_agent</code> subagents. MCP
+tools are left out, because nothing says which of them only read. A
+subagent started in plan mode is in plan mode too.</p>
+<p>Once it has explored enough, the model proposes its plan: the steps,
+the files it will change and how to check the result. The plan is shown
+in full in a panel:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Key</th>
+<th style="text-align: left;">Action</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>y</code></td>
+<td style="text-align: left;">Approve the plan. Plan mode turns off and
+the model carries it out</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>n</code></td>
+<td style="text-align: left;">Keep planning. The model asks what to
+change or revises the plan</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>r</code></td>
+<td style="text-align: left;">Keep planning with feedback. Type it, then
+<code>Enter</code> sends it with the plan back to the model, or
+<code>Esc</code> returns to the panel</td>
+</tr>
+</tbody>
+</table>
+<p><code>/plan</code> again turns plan mode off without a plan, and the
+model can change files again.</p>
+<p><strong>Examples</strong></p>
+<pre class="text"><code>/plan</code></pre>
 <h2 id="model">/model</h2>
 <p>Selects the model used for requests on the active server.</p>
 <p>With no argument it lists the selected server’s models, with the
@@ -393,11 +653,13 @@ select server local-llama</code></pre>
 <p>Selects the UI theme for the current session.</p>
 <p>Built-in themes are shipped inside the binary: <code>classic</code>,
 <code>modern_dark</code>, <code>modern_light</code>,
-<code>oranguday</code>, <code>tokyonight</code>, and
-<code>rosepine-moon</code> (<code>modern</code> is a short name for
-<code>modern_dark</code>). The <code>random</code> selector draws one of
-the available themes when applied and holds it for the rest of the
-run.</p>
+<code>oranguday</code>, <code>tokyonight</code>,
+<code>rosepine-moon</code>, <code>high_contrast</code> (white on black,
+bright colours, bold marks, nothing dimmed) and <code>monochrome</code>
+(no colour: bold, underlined and reversed text instead)
+(<code>modern</code> is a short name for <code>modern_dark</code>). The
+<code>random</code> selector draws one of the available themes when
+applied and holds it for the rest of the run.</p>
 <p>Custom themes can be placed in:</p>
 <pre class="text"><code>~/.orangu/themes/&lt;name&gt;.theme</code></pre>
 <p>With a theme name, <code>/theme</code> applies it immediately and
@@ -898,6 +1160,74 @@ details.</p>
 open file README.md
 edit src/main.rs
 edit file src/main.rs</code></pre>
+<h2 id="convert">/convert</h2>
+<p>Converts a document to another format, chosen by the file extensions.
+No LibreOffice installation is needed: it is the same pure-Rust
+conversion as the model’s <code>convert_document</code> tool (see the
+Tools chapter).</p>
+<pre class="text"><code>/convert &lt;source&gt; &lt;target&gt;
+/convert &lt;source&gt; &lt;format&gt;</code></pre>
+<p>The second form writes next to the source, with the source’s name and
+the new extension. An existing target is replaced, no Git command is
+run, and nothing is printed on success, only an error. Both paths must
+be inside the workspace, and <code>Tab</code> completes either one.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">From</th>
+<th style="text-align: left;">To</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>.md</code>, <code>.html</code>,
+<code>.txt</code>, <code>.odt</code>, <code>.docx</code>,
+<code>.doc</code>, <code>.pdf</code></td>
+<td style="text-align: left;"><code>.odt</code>, <code>.docx</code>,
+<code>.pdf</code>, <code>.html</code>, <code>.md</code>,
+<code>.txt</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>.csv</code>, <code>.ods</code>,
+<code>.xlsx</code>, <code>.xls</code></td>
+<td style="text-align: left;"><code>.ods</code>, <code>.xlsx</code>,
+<code>.csv</code>, <code>.pdf</code>, <code>.html</code>,
+<code>.md</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>.odp</code>, <code>.pptx</code>,
+<code>.ppt</code></td>
+<td style="text-align: left;"><code>.odp</code>, <code>.pptx</code>,
+<code>.pdf</code>, <code>.html</code>, <code>.md</code>,
+<code>.svg</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>.svg</code>, <code>.odg</code></td>
+<td style="text-align: left;"><code>.odg</code>, <code>.pdf</code>,
+<code>.svg</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>.tex</code>, <code>.mml</code>,
+<code>.odf</code></td>
+<td style="text-align: left;"><code>.odf</code>, <code>.pdf</code>,
+<code>.svg</code>, <code>.mml</code></td>
+</tr>
+</tbody>
+</table>
+<p>Markdown to PDF supports Mermaid diagrams, math and images by
+relative path, and HTML comments, such as a licence header, are left
+out. Fidelity is not LibreOffice’s own; in particular, the text of
+bulleted lists in an <code>.odp</code> source is lost.</p>
+<p><strong>Examples</strong></p>
+<pre class="text"><code>/convert README.md README.pdf
+/convert notes.md pdf
+/convert report.odt report.docx
+/convert budget.xlsx ods
+/convert &quot;slides/Q3 review.pptx&quot; pdf</code></pre>
 <h2 id="show_file">/show_file</h2>
 <p>Shows the contents of a workspace file, optionally at a specific Git
 ref and optionally with per-line blame columns.</p>
@@ -909,6 +1239,14 @@ and <code>--author</code> are unavailable because extracted text lines
 do not correspond to binary Git blame lines. Scanned pages use local OCR
 when its models are installed. The tools chapter documents model setup
 and limits.</p>
+<p>A LibreOffice or Office document (<code>.odt</code>,
+<code>.docx</code>, <code>.ods</code>, <code>.xlsx</code>,
+<code>.odp</code>, <code>.pptx</code>, <code>.odg</code> and the older
+<code>.doc</code>, <code>.xls</code>, <code>.ppt</code>) is shown as the
+Markdown it reads as, in the workspace or at a Git ref, and is added to
+the conversation the same way. <code>--hash</code> and
+<code>--author</code> are unavailable for the same reason as for a PDF.
+The tools chapter lists what each kind reads as.</p>
 <p>For workspace PDFs, use <code>--start-page N</code> and
 <code>--end-page N</code> to select a range, or
 <code>--query "search words"</code> to select relevant pages. For
@@ -1101,6 +1439,68 @@ build debug
 debug build
 build release
 release build</code></pre>
+<h2 id="test">/test</h2>
+<p>Runs the workspace’s tests with the runner that matches the build
+system <code>/build</code> detects, checked in the same order. Takes one
+optional <strong>target</strong>, passed to that runner’s own test
+selector:</p>
+<ul>
+<li><strong>Rust</strong> (<code>Cargo.toml</code>) —
+<code>cargo test</code>; a target is a test-name filter
+(<code>cargo test &lt;target&gt;</code>).</li>
+<li><strong>C/C++, CMake</strong> — an incremental <code>make</code> in
+<code>build/</code>, then <code>ctest --output-on-failure</code> there;
+a target is a <code>ctest -R</code> regex.</li>
+<li><strong>C/C++, Autotools</strong> — <code>make check</code>; a
+target becomes <code>make check TESTS=&lt;target&gt;</code>.</li>
+<li><strong>C/C++, Meson</strong> —
+<code>meson test -C build --print-errorlogs</code>; a target is a test
+name.</li>
+<li><strong>Java</strong> (<code>pom.xml</code>) —
+<code>mvn test</code>; a target becomes
+<code>-Dtest=&lt;target&gt;</code>.</li>
+<li><strong>Python</strong> — <code>python -m pytest</code>
+(<code>python3</code> outside Windows); a target is a pytest node or
+path.</li>
+<li><strong>Go</strong> (<code>go.mod</code>) —
+<code>go test ./...</code>; a target is a package path, replacing
+<code>./...</code>.</li>
+<li><strong>Plain Makefile</strong> — the <code>check</code> rule, or
+<code>test</code> when there is no <code>check</code>; a target names
+the rule to run.</li>
+</ul>
+<p>CMake, Meson and Autotools need a configured build, so run
+<code>/build</code> once first; <code>/test</code> says so rather than
+configuring one itself. A non-zero <code>[orangu].compile_workers</code>
+is passed as the runner’s job count, as for <code>/build</code>.</p>
+<p><strong>The fix loop.</strong> When the run fails, orangu lists the
+failing tests it could read from the output (cargo, ctest, automake,
+Meson, surefire, pytest and <code>go test</code> formats) and keeps the
+failure under its per-workspace cache
+(<code>~/.orangu/workspace/&lt;hash&gt;/test/</code>).
+<code>/create_patch tests</code> then hands that failure to the model:
+the command, the failing tests, and the output around each failure plus
+its tail, within about 24 000 characters. The model is told to fix the
+code under test, and not to delete, skip or weaken a test or change an
+expected value unless the test itself is wrong, naming any test it does
+change. When its turn completes, orangu lists every test file the turn
+changed, so a “fix” that edits the test rather than the code is plain to
+see. Run <code>/test</code> again to check; a pass clears the record.
+Each round is one command at a time, never an automatic loop. After 3
+rounds that leave the tests failing, <code>/test</code> stops suggesting
+another one and asks you to look yourself. A bare
+<code>/create_patch</code> with no review report and no conflict also
+picks up the recorded failure.</p>
+<p><strong>Examples</strong></p>
+<pre class="text"><code>/test
+/test parser
+/test ./internal/codec
+/create_patch tests
+/test</code></pre>
+<p>Natural-language forms:</p>
+<pre class="text"><code>run tests
+run the tests
+fix failing tests</code></pre>
 <h2 id="shell">/shell</h2>
 <p>Runs a shell command in the workspace, streaming its output to the
 output window line by line as it is produced — long-running commands (a
@@ -1288,8 +1688,9 @@ lead the <strong>Overall</strong> category. The report closes with a
 <code>Not reviewed:</code> files (approved files are implied by the
 verdict).</p>
 <p>The whole report’s Markdown is copied to the system clipboard on
-exit. If the clipboard cannot be reached (for example on a headless
-machine), a short note is shown instead and the output-window report is
+exit. On a machine without a display server the report is sent to the
+terminal’s clipboard with OSC 52, as <code>/copy</code> does. If that
+fails, a short note is shown instead and the output-window report is
 unaffected.</p>
 <p>The same Markdown is also kept for the rest of the session, so
 <code>/comment &lt;number&gt; with review</code> can post it on a
@@ -1313,11 +1714,11 @@ section.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>Alt+j</code></td>
+<td><code>Alt+j</code> or <code>Ctrl+N</code></td>
 <td>Select the next file (shows its diff in the left pane)</td>
 </tr>
 <tr>
-<td><code>Alt+k</code></td>
+<td><code>Alt+k</code> or <code>Ctrl+P</code></td>
 <td>Select the previous file (shows its diff in the left pane)</td>
 </tr>
 <tr>
@@ -1597,8 +1998,9 @@ status area shows how many files will be reviewed. Press
 behaves exactly as described below.</p>
 <p>Before starting, you can prepare the run:</p>
 <ul>
-<li><strong><code>Alt+j</code>/<code>Alt+k</code></strong> move the
-highlight through the file list (like <code>/review</code>).</li>
+<li><strong><code>Alt+j</code>/<code>Alt+k</code></strong> (or
+<code>Ctrl+N</code>/<code>Ctrl+P</code>) move the highlight through the
+file list (like <code>/review</code>).</li>
 <li><strong><code>Alt+m</code></strong> (Mode) cycles the highlighted
 file through three modes, in order — <strong>Normal → Deep → Ignore →
 Normal</strong> — described in full below.</li>
@@ -1695,7 +2097,9 @@ act on: generated dependency <strong>lock files</strong> — by extension
 <code>.tif</code>), fonts (<code>.otf</code>, <code>.ttf</code>,
 <code>.woff</code>, <code>.woff2</code>, <code>.eot</code>), and
 <code>.pdf</code>, <code>.p12</code>, <code>.jks</code>,
-<code>.keystore</code>.</li>
+<code>.keystore</code>. The deterministic Security checks still run on
+these files (see <em>Security checks</em> below), so a key store is
+never approved unseen.</li>
 <li>A file detected as <strong>documentation</strong> (<code>.md</code>,
 <code>.markdown</code>, <code>.mkd</code>, <code>.mdown</code>,
 <code>.mdx</code>, <code>.rst</code>, <code>.adoc</code>,
@@ -1736,12 +2140,14 @@ matching section in the left pane, each prefixed with its location
 category. When all of a file’s categories have run, the file is
 automatically marked in the right pane — a <strong>green dot</strong>
 when every category passed, a <strong>red dot</strong> when any category
-rejected. Without an explicit verdict, a category passes only when its
-review found nothing. If a request fails — or its response carries
-neither a verdict nor findings (for example, truncated by the response
-cap) — the file keeps its white (unreviewed) box and the problem is
-noted under Overall; such a response never passes silently as a clean
-review.</p>
+rejected. Only the first <code>VERDICT:</code> line of an answer counts.
+Without an explicit verdict, a category passes only when its review
+found nothing, so an empty answer passes every category except
+<strong>Security</strong>: a Security answer must open with its
+<code>VERDICT:</code> line, and one that does not — including an empty
+one, truncated by the response cap — is not trusted. As when a request
+fails, the file then keeps its white (unreviewed) box and the problem is
+noted under Overall.</p>
 <p>After the last file, a final pass reviews the change as a whole: the
 per-file verdicts and findings are summarized by the model into a few
 bullet points — how the changes fit together, readiness, risk, and
@@ -1752,8 +2158,8 @@ the file statuses rather than from the model: the verdict —
 <code>orangu rejects this patch</code> when any file was rejected or not
 reviewed — stands alone in bold rather than as a list item; the affected
 files then follow as a bullet list in bold, grouped by their status
-(<code>Rejected: **file**</code>, <code>Not reviewed: **file**</code>).
-A closing
+(<code>Rejected: **file**</code>, <code>Not reviewed: **file**</code>,
+<code>Not fully reviewed: **file**</code>). A closing
 <strong><code>Generated by: orangu &lt;version&gt; (&lt;model&gt;)</code></strong>
 line credits the orangu version and the reviewing model,
 e.g. <code>Generated by: **orangu 0.7.0** (gemma)</code>.</p>
@@ -1786,8 +2192,169 @@ than that, which varies by machine — the file is retried once without
 its whole-file section and with its diff bounded, and reviewed from that
 rather than recorded as a failed request. The omitted part of a bounded
 diff is marked inline, so the model is not left to read a truncation as
-the end of the change. The reviews are independent of each other and
-nothing is added to your chat session.</p>
+the end of the change. A file reviewed from a bounded diff is never
+approved: unless a category rejected it, it keeps its white box and the
+Conclusion lists it as <code>Not fully reviewed</code>. Diff
+compression, by contrast, never costs a file part of its change: when
+compressing would drop changed lines (a file with more hunks than
+compression keeps), that file’s diff is sent uncompressed. The reviews
+are independent of each other and nothing is added to your chat
+session.</p>
+<h4 id="security-checks">Security checks</h4>
+<p>The <strong>Security</strong> category combines the model’s review
+with checks that need no model at all. They are local pattern matches on
+the diff, so they work the same with no network access, and they run on
+every file in the run that is not marked Ignore, the skip list
+included:</p>
+<ul>
+<li><strong>Credentials</strong> on added lines: cloud and service keys
+and tokens (AWS, GitHub, GitLab, Slack, Google, Anthropic, OpenAI,
+Stripe, Hugging Face), JSON Web Tokens, PEM private keys, passwords in
+connection strings, and long random-looking values assigned to a name
+such as <code>api_key</code>, <code>token</code>, or
+<code>password</code>.</li>
+<li><strong>Key stores and private-key files</strong> —
+<code>.p12</code>, <code>.pfx</code>, <code>.jks</code>,
+<code>.keystore</code>, <code>.jceks</code>, <code>.bks</code>,
+<code>.pem</code>, <code>.key</code>, <code>.ppk</code>, and
+<code>id_rsa</code>-style SSH keys — whenever one is added or changed,
+whatever it holds.</li>
+<li><strong>Hidden Unicode</strong> on added lines: bidirectional
+control characters (the Trojan Source attack, CVE-2021-42574) and
+Unicode tag characters, which can make code read differently from how it
+runs, and zero-width characters.</li>
+<li><strong>Text addressed to the reviewer</strong> on added lines, such
+as <code>ignore previous instructions</code> or a
+<code>VERDICT: APPROVE</code> line.</li>
+</ul>
+<p>Each hit is a Security finding with a severity label,
+e.g. <code>src/db.rs:12: (high) Hard-coded AWS access key ID ...</code>.
+The findings are added after Deep’s verify pass, so no model answer can
+withdraw them; you can still remove one by hand. A <strong>high</strong>
+finding (credentials, key stores, bidirectional and tag characters)
+rejects the file; a <strong>medium</strong> one (an assigned value that
+only looks random, zero-width characters, text addressed to the
+reviewer) is reported for you to confirm.</p>
+<p>Detected credentials are <strong>redacted</strong> before anything
+leaves the scan — <code>AKIA…[REDACTED]</code> keeps only the first four
+characters. The file and diff sent to the model are redacted line for
+line, so line numbers still match, and so is every finding before it is
+recorded, so a credential the model quotes back never reaches the
+report, the clipboard, <code>/export</code>, or a posted
+<code>/comment</code>.</p>
+<p>The model’s own answers are hardened as well:</p>
+<ul>
+<li><strong>Untrusted content is fenced off.</strong> The file and the
+diff are wrapped in delimiters derived from their own content, which the
+content therefore cannot contain, and the model is told that nothing
+between them is an instruction. Their code fences are longer than any
+run of backticks inside, so the content cannot close a fence early and
+continue as prompt text.</li>
+<li><strong>Severity.</strong> Each finding carries a severity —
+critical, high, medium, or low — shown as a label after its line. A
+<strong>confident critical or high Security finding rejects the
+file</strong> even when the model’s verdict says APPROVE.</li>
+<li><strong>Low-confidence Security findings are kept.</strong> A
+Security finding scoring below <code>review_confidence_threshold</code>
+but at or above <code>security_confidence_threshold</code> (default
+<code>50</code>) is kept and labelled <code>needs verification</code>
+instead of being dropped; it does not reject the file on its severity
+alone. Every other category drops findings below
+<code>review_confidence_threshold</code>.</li>
+<li><strong>No tools.</strong> Review requests never carry tool
+definitions, so text in a reviewed change can at most influence an
+answer, never run anything.</li>
+</ul>
+<h4 id="memory-checks-for-c-and-c">Memory checks for C and C++</h4>
+<p>Two deterministic checks add to the <strong>Memory</strong> category
+of C and C++ files (<code>.c</code>, <code>.h</code>, <code>.cc</code>,
+<code>.cpp</code>, <code>.cxx</code>, <code>.hh</code>,
+<code>.hpp</code>, <code>.hxx</code>). Both run without network
+access.</p>
+<p><strong>On the diff</strong>, for every C or C++ file and with no
+build:</p>
+<ul>
+<li><code>p = realloc(p, n)</code> — when the reallocation fails, the
+only pointer to the block is overwritten with NULL and the block leaks
+(CWE-401).</li>
+<li>An allocation (<code>malloc</code>, <code>calloc</code>,
+<code>realloc</code>, <code>reallocarray</code>, <code>strdup</code>,
+<code>strndup</code>, <code>aligned_alloc</code>) whose result is used
+before it is checked for NULL (CWE-690). Only an added line is judged,
+and only when its next use is in the diff; an assignment inside a
+condition (<code>if (!(p = malloc(n)))</code>) is its own check, and
+allocation wrappers such as <code>xmalloc</code> are not
+allocators.</li>
+</ul>
+<p>These are reported as <strong>medium</strong> findings.</p>
+<p><strong>The sanitizer pass</strong> builds the project and runs its
+tests under AddressSanitizer, LeakSanitizer, and
+UndefinedBehaviorSanitizer while the model reviews. It runs when a
+changed C or C++ file is reviewed in <strong>Deep</strong> mode
+(<code>review_sanitize = deep</code>, the default), whenever a C or C++
+file is reviewed (<code>always</code>), or never (<code>off</code>); see
+the Configuration chapter. The pass runs on Linux; on other systems the
+note under <strong>Overall</strong> says it did not run.</p>
+<ul>
+<li><strong>Where it builds.</strong> The repository’s tracked and
+untracked (not ignored) files are copied into
+<code>.git/orangu-sanitize/src</code>, and only changed files are copied
+on later runs, so the build there stays incremental. The working tree is
+never touched.</li>
+<li><strong>How it builds.</strong> CMake (<code>CMakeLists.txt</code>),
+Meson (<code>meson.build</code>), Autotools (<code>configure.ac</code>
+or <code>configure</code>), or a Makefile is detected at the workspace
+or the repository root, and the project is built in Debug with the
+sanitizers, then tested: <code>ctest</code>, <code>meson test</code>,
+<code>make check</code>, or the makefile’s <code>check</code> or
+<code>test</code> target. A project with no test step is built but
+nothing is run, and the report says so.</li>
+<li><strong>What it detects.</strong> Out-of-bounds reads and writes on
+the heap, the stack, and globals; use after free, after return, and
+after scope; double and invalid frees;
+<code>malloc</code>/<code>delete</code> mismatches; memory leaks;
+initialization-order bugs; comparisons and subtractions of pointers into
+different objects; overly large allocations; and undefined behaviour —
+signed overflow, invalid shifts, null and misaligned pointers, division
+by zero, floating-point to integer overflow, and object-size violations.
+C++ code is also built with the standard library’s own checks and
+<code>std::vector</code> container-overflow annotations. Undefined
+behaviour stops the process, so a test that hits it fails and its output
+is kept.</li>
+<li><strong>Allocation failures.</strong> The tests are run again with
+an allocation made to fail: in rerun <code>n</code>, the
+<code>n</code>th call to <code>malloc</code>, <code>calloc</code>,
+<code>realloc</code>, <code>strdup</code>, <code>strndup</code>,
+<code>aligned_alloc</code>, or <code>posix_memalign</code> in every test
+process returns NULL. An error that appears only then is code that does
+not handle a failed allocation, reported as
+<code>Allocation failure not handled</code> (CWE-690).
+<code>review_sanitize_alloc_failures</code> sets the number of reruns
+(default <code>8</code>; <code>0</code> turns them off).</li>
+<li><strong>Isolation.</strong> When bubblewrap (<code>bwrap</code>) is
+installed, every step runs in a sandbox with <strong>no
+network</strong>, a read-only view of the system, a private
+<code>/tmp</code>, and only <code>.git/orangu-sanitize</code> writable.
+Every step runs with an allow-listed environment (no credentials from
+your shell), and the whole pass is bounded by
+<code>review_sanitize_timeout</code> (default <code>1800</code>
+seconds). Nothing is downloaded, so the pass works the same in an
+air-gapped environment.</li>
+</ul>
+<p>Each sanitizer report becomes a <strong>Memory</strong> finding at
+the innermost stack frame in a reviewed file, with the error class, its
+CWE, and the path of its full report,
+e.g. <code>src/name.c:12: (high) AddressSanitizer heap-buffer-overflow (CWE-787): WRITE of size 4 in</code>copy_name<code>; full report in .git/orangu-sanitize/logs/…</code>.
+A report seen several times is listed once with its count. A
+<strong>high</strong> finding rejects the file. An error whose stack
+never passes through a reviewed file is recorded at its innermost
+project frame as <strong>medium</strong>, since the change may only have
+exposed it. Under <strong>Overall</strong>, a note says what ran,
+whether it was sandboxed, and where the logs are — or why the pass did
+not run (no build found, a failed build step, the time limit). The
+status area shows the pass’s progress after <code>Sanitizers:</code>;
+once the model has finished, the run waits for it, and
+<code>Esc Esc</code> stops it.</p>
 <p>While the model works, the status bar shows
 <code>Thinking (...)</code> until the first token arrives and then the
 live generation rate (<code>Working @ X.Y t/s (...)</code>), so a
@@ -1956,7 +2523,8 @@ section.</p>
 <td>Exit auto review mode, like <code>Alt+x</code></td>
 </tr>
 <tr>
-<td><code>Alt+j</code> / <code>Alt+k</code></td>
+<td><code>Alt+j</code> / <code>Alt+k</code> or <code>Ctrl+N</code> /
+<code>Ctrl+P</code></td>
 <td>Move the highlight through the file list (after the run)</td>
 </tr>
 <tr>
@@ -2110,9 +2678,12 @@ restoring a large report all at once.</p>
 <p>The command changes files and may stage them through the normal file
 tools, but it never commits or pushes. Existing unrelated working-tree
 changes are to be preserved. If no review has completed in this tab and
-Git has no unresolved paths, the command refuses and points at
-<code>/review</code> and <code>/auto_review</code> instead of sending an
-underspecified request to the model.</p>
+Git has no unresolved paths, it fixes the last failing
+<code>/test</code> run when one is recorded (see <code>/test</code>);
+otherwise it refuses and points at <code>/review</code>,
+<code>/auto_review</code> and <code>/test</code> instead of sending an
+underspecified request to the model. <code>/create_patch tests</code>
+goes straight to the test failure.</p>
 <p>The same command handles conflicts from an in-progress merge, rebase,
 cherry-pick, or revert. It asks Git for every unmerged path and gives
 the complete list directly to the model; conflict paths are never
@@ -2745,6 +3316,21 @@ orangu -p &quot;/graph path shortest_path resolve_node&quot;</code></pre>
 show graph
 generate graph
 visualize codebase</code></pre>
+<h2 id="infill">/infill</h2>
+<p>Shows what the model would write at a place in a file, through the
+server’s <code>POST /infill</code>. It changes nothing, and the
+completion does not enter the conversation.</p>
+<pre class="text"><code>/infill &lt;file&gt;:&lt;line&gt;[:&lt;column&gt;]</code></pre>
+<p>Lines and columns count from 1, and columns count characters; with no
+column, the cursor is at the end of the line. The file has to be inside
+the workspace. Once the knowledge graph is built, the request also
+carries the start of the three files it couples most strongly to this
+one.</p>
+<p>The active server’s model needs fill-in-the-middle tokens, and a
+model without them answers with a message saying so.</p>
+<p><strong>Examples</strong></p>
+<pre class="text"><code>/infill src/main.rs:42
+/infill src/main.rs:42:17</code></pre>
 <h2 id="search">/search</h2>
 <p>The model can also request semantic search through the
 <code>semantic_search</code> tool, with a <code>query</code> argument.

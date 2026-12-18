@@ -51,7 +51,9 @@
         <li><a href="usage-tools.html">Usage Tools</a></li>
         <li><a href="workspaces.html">Workspaces</a></li>
         <li><a href="skills.html">Skills</a></li>
+        <li><a href="knowledge.html">Knowledge</a></li>
         <li><a href="extra.html">External Tools</a></li>
+        <li><a href="ide.html">IDE Integration</a></li>
       </ul>
     </div>
     <hr class="sidebar-divider" />
@@ -65,6 +67,7 @@
         <li><a href="image.html">Image Generation</a></li>
         <li><a href="video.html">Video Generation</a></li>
         <li><a href="audio.html">Speech Generation</a></li>
+        <li><a href="speech.html">Speech Recognition</a></li>
         <li><a href="workers.html">Workers</a></li>
         <li><a href="container.html">Container Image</a></li>
         <li><a href="http.html">HTTP Endpoints</a></li>
@@ -103,9 +106,15 @@ interface</a>
 <li><a href="#startup" id="toc-startup">Startup</a></li>
 <li><a href="#header" id="toc-header">Header</a></li>
 <li><a href="#prompt-area" id="toc-prompt-area">Prompt area</a></li>
+<li><a href="#mentioning-files-with"
+id="toc-mentioning-files-with">Mentioning files with @</a></li>
 <li><a href="#waiting-state" id="toc-waiting-state">Waiting
 state</a></li>
 <li><a href="#sessions" id="toc-sessions">Sessions</a></li>
+<li><a href="#context-gauge" id="toc-context-gauge">Context
+gauge</a></li>
+<li><a href="#tool-approvals" id="toc-tool-approvals">Tool
+approvals</a></li>
 <li><a href="#history-and-navigation"
 id="toc-history-and-navigation">History and navigation</a></li>
 <li><a href="#natural-language-command-aliases"
@@ -225,6 +234,25 @@ session on disk. See One-shot mode below.</td>
 </tr>
 <tr>
 <td></td>
+<td><code>--plain</code></td>
+<td>Chat in plain lines, one prompt after another, without the
+full-screen interface. See Accessibility below.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>--agent NAME</code></td>
+<td>Run the conversation as the custom agent NAME: its prompt joins the
+system prompt and its <code>tools</code> limit the tools. See Custom
+agents in the Tools chapter.</td>
+</tr>
+<tr>
+<td></td>
+<td><code>--agents JSON</code></td>
+<td>Define custom agents for this run, as JSON. See Custom agents in the
+Tools chapter.</td>
+</tr>
+<tr>
+<td></td>
 <td><code>--workflow FILE</code></td>
 <td>Validate and execute every job in a YAML workflow.</td>
 </tr>
@@ -260,6 +288,38 @@ the modes that print and exit, including workflows.</td>
 </tr>
 </tbody>
 </table>
+<h3 id="accessibility">Accessibility</h3>
+<ul>
+<li><strong><code>NO_COLOR</code>.</strong> When the
+<code>NO_COLOR</code> environment variable is set to anything but an
+empty string, orangu writes no colour: it uses the
+<code>monochrome</code> theme, which marks with bold, underlined and
+reversed text what other themes mark with colour, over the configured
+and session themes. A theme named with <code>-t</code> overrides
+<code>NO_COLOR</code> and brings colour back</li>
+<li><strong>Status without colour.</strong> Every status mark has its
+own shape as well as its colour: in the header and the status line
+<code>●</code> is up, <code>✗</code> is down and <code>○</code> is still
+being checked; a workspace tab whose branch is gone shows
+<code>✗</code>; an auto-reviewed file that was rejected shows
+<code>✗</code> where an approved one shows <code>●</code></li>
+<li><strong>High contrast.</strong> The <code>high_contrast</code> theme
+is white on black, with bright colours, bold marks and nothing dimmed:
+<code>-t high_contrast</code>, <code>/theme high_contrast</code>, or
+<code>theme = high_contrast</code> in the configuration</li>
+<li><strong>Plain mode.</strong> <code>orangu --plain</code> is the
+conversation as plain lines, for a screen reader or a terminal that
+redraws poorly. It prints <code>&gt;</code>, reads a prompt, streams the
+answer to stdout and asks again; a line ending in <code>\</code> goes on
+to the next line, and <code>/quit</code>, <code>exit</code> or
+<code>Ctrl+D</code> leaves. Notes (the server, each tool call, the
+timings) go to stderr. The conversation is kept for the whole run, the
+tools are the same as in the full-screen interface, and an MCP call that
+needs approval asks on the terminal: <code>y</code> once, <code>t</code>
+for that tool from then on, <code>n</code> to refuse, with any words
+after it given to the model as the reason. Commands that need the
+full-screen interface are not available, as in one-shot mode</li>
+</ul>
 <h3 id="one-shot-mode">One-shot mode</h3>
 <p><code>-p</code> runs one line and exits, with no terminal interface
 and no session on disk. The line is offered to the same parser and
@@ -269,6 +329,14 @@ had typed it:</p>
 orangu -p &quot;/export pr&quot;            # a command, run locally
 orangu -p &quot;show git status&quot;       # the natural-language form of a command
 orangu -p &quot;/code-review auth&quot;     # a skill, whose expansion goes to the model</code></pre>
+<p><code>-r &lt;UUID&gt;</code> together with <code>-p</code> continues
+a stored session: the prompt is sent with that session’s conversation,
+and the conversation is saved back once it is answered, so the next
+<code>-r</code> run (or the terminal interface) picks up where it left
+off. Like <code>-r</code> on its own, it runs in the session’s workspace
+unless <code>--workspace</code> names another. <code>-r</code> without a
+UUID opens a picker, so with <code>-p</code> it is an error.</p>
+<pre class="text"><code>orangu -r 3f2a…c91 -p &quot;Now fix the failing test&quot;</code></pre>
 <p>A command is handled locally and never reaches the server, so it
 works while the model is unavailable. Command output goes to stdout and
 a failed command exits non-zero, which makes <code>-p</code> usable from
@@ -290,14 +358,18 @@ saying which group they fall in:</p>
 model in <code>orangu.conf</code>, or point <code>--config</code> at a
 different file.</li>
 <li>Commands that need the terminal interface — <code>/review</code>,
-<code>/auto_review</code>, <code>/manual</code>, <code>/pending</code>,
-<code>/clear</code>, <code>/copy</code>, <code>/quit</code>,
-<code>/restart</code>, and the forms of <code>/workspace</code>,
-<code>/create_workspace</code>, and <code>/session</code> that switch
-tab or session. The reporting forms still work: a bare
-<code>/workspace</code> prints the active workspace, and a bare
-<code>/session</code> lists the stored sessions.</li>
+<code>/manual</code>, <code>/pending</code>, <code>/clear</code>,
+<code>/copy</code>, <code>/quit</code>, <code>/restart</code>, and the
+forms of <code>/workspace</code>, <code>/create_workspace</code>, and
+<code>/session</code> that switch tab or session. The reporting forms
+still work: a bare <code>/workspace</code> prints the active workspace,
+and a bare <code>/session</code> lists the stored sessions.</li>
 </ul>
+<p><code>/auto_review</code> runs unattended, the way a
+<code>/schedule</code> run does: it starts at once, draws nothing, and
+prints the report as Markdown on stdout. A rejected patch exits
+non-zero, so a CI job can gate on it:</p>
+<pre class="text"><code>orangu -p &quot;/auto_review&quot; &gt; review.md</code></pre>
 <p><code>/create_patch</code> is not in either group: a one-shot has no
 stored review report, but it still resolves the conflicts of an
 in-progress merge, rebase, cherry-pick, or revert, which is what makes
@@ -351,6 +423,9 @@ is not part of it</li>
 <li>Below it, the status line shows the current branch on the left,
 <code>Graph:</code> and <code>Pending:</code> centered, and the active
 model flush right</li>
+<li>In front of the model, the context gauge shows how much of the
+model’s context the conversation fills, for example
+<code>ctx 18k/32k</code> (see <strong>Context gauge</strong> below)</li>
 <li>Long input wraps upward</li>
 <li>Submitted input moves directly into the output area</li>
 <li>The banner and prompt stay fixed while the output window scrolls
@@ -366,6 +441,30 @@ bundled highlighter</li>
 model, so they continue to work even when the model is unavailable.
 Free-form prompts, by contrast, are blocked when the server or model
 status in the header is red.</p>
+<h2 id="mentioning-files-with">Mentioning files with @</h2>
+<p>A word in a prompt that starts with <code>@</code> attaches what it
+names, so the model has it without searching for it:</p>
+<ul>
+<li><code>@src/main.rs</code> attaches the file’s content (up to 256
+KiB; a longer file is cut and the model is told to read the rest
+itself)</li>
+<li><code>@src/</code> attaches a listing of the folder, three levels
+deep, without what Git ignores</li>
+<li><code>@ChatSession</code> attaches the definition of a symbol the
+Knowledge Graph knows by exactly that name, once the graph has been
+built</li>
+</ul>
+<p>Typing <code>@</code> at the start of a word opens a list of the
+workspace’s files and folders, each file with its approximate size in
+tokens; <code>Tab</code> or <code>Enter</code> takes the highlighted
+one, and a folder stays open so you can go on into it. After the prompt
+is sent, the output window names what was attached and its approximate
+size, for example
+<code>Attached src/main.rs (~1.2k tokens), src/ (listing, ~300 tokens)</code>,
+which you can weigh against the context gauge.</p>
+<p>A mention that names no file, folder or symbol stays plain text, as
+do e-mail addresses (<code>me@example.com</code>) and
+<code>@agent-&lt;name&gt;</code>, which asks for a subagent instead.</p>
 <h2 id="waiting-state">Waiting state</h2>
 <p>While the model is generating a response, the left side of the footer
 shows a rolling:</p>
@@ -453,25 +552,98 @@ auto-resume correctly.</p>
 <h3 id="session-storage">Session storage</h3>
 <p>Session data is stored under
 <code>~/.orangu/sessions/&lt;uuid&gt;/</code>:</p>
-<pre class="text"><code>history    per-session command history (readline)
-messages   full conversation turn history (JSON array of role/content objects)
-metadata   session metadata (JSON)</code></pre>
+<pre class="text"><code>history      per-session command history (readline)
+messages     full conversation turn history (JSON array of role/content objects)
+metadata     session metadata (JSON)
+checkpoints  copies of the files each agent turn changed, for /undo and /rewind</code></pre>
 <p>The <code>messages</code> file preserves the complete conversation so
 that resuming restores the exact context the model had when the session
 was last active.</p>
 <p>The <code>metadata</code> file records when the session was created,
 last used, which workspace it belongs to, and which Git branch was
 active:</p>
-<div class="sourceCode" id="cb11"><pre
-class="sourceCode json"><code class="sourceCode json"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;started_at&quot;</span><span class="fu">:</span> <span class="dv">1748000000</span><span class="fu">,</span></span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;last_updated_at&quot;</span><span class="fu">:</span> <span class="dv">1748003600</span><span class="fu">,</span></span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;workspace&quot;</span><span class="fu">:</span> <span class="st">&quot;/home/user/myproject&quot;</span><span class="fu">,</span></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;branch&quot;</span><span class="fu">:</span> <span class="st">&quot;feature/my-pr&quot;</span></span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;started_at&quot;</span><span class="fu">:</span> <span class="dv">1748000000</span><span class="fu">,</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;last_updated_at&quot;</span><span class="fu">:</span> <span class="dv">1748003600</span><span class="fu">,</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;workspace&quot;</span><span class="fu">:</span> <span class="st">&quot;/home/user/myproject&quot;</span><span class="fu">,</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;branch&quot;</span><span class="fu">:</span> <span class="st">&quot;feature/my-pr&quot;</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
 <p><code>branch</code> is an empty string for sessions started outside a
 Git repository or in a detached HEAD state. Timestamps are Unix seconds
 (UTC).</p>
+<h2 id="context-gauge">Context gauge</h2>
+<p>After the first answer of a conversation the status line shows how
+full the model’s context is, in front of the model name:</p>
+<pre class="text"><code>main                         Graph: ●                 ctx 18k/32k   gemma-4-E2B-it</code></pre>
+<ul>
+<li>The first number is what the conversation holds: the tokens the last
+answer’s request read and wrote, as the server counted them. During a
+turn that uses tools it follows each round</li>
+<li>The second is the context one request gets on the server, from its
+<code>/props</code>. A server without <code>/props</code> gives no
+limit, and the gauge shows the count alone, for example
+<code>ctx 18k</code></li>
+<li>From 80% the gauge turns the theme’s warning colour, and the output
+window says once that the context is filling up, suggesting
+<code>/compact</code> (drop old tool output) or <code>/clear</code>
+(start a new conversation). The notice comes back only after the
+conversation has dropped below 80% and filled up again</li>
+<li>After <code>/compact</code> the count is scaled to what was removed
+and shown with a <code>~</code>, for example <code>ctx ~9.0k/32k</code>,
+until the next answer counts it again</li>
+<li>After a turn that leaves the conversation <code>compact_at</code>
+percent full (85 unless the <code>[orangu]</code> section says
+otherwise), it compacts by itself: old tool output goes first, as with
+<code>/compact</code>, and when that is not enough the model writes a
+summary of the earlier turns that takes their place. The latest turns
+that fit a quarter of the context stay word for word, and the output
+window says how far the count fell. See the Configuration chapter</li>
+</ul>
+<p>Each workspace tab has its own conversation and its own gauge. A
+resumed session shows its gauge after its first answer.</p>
+<h2 id="tool-approvals">Tool approvals</h2>
+<p>An MCP tool call that asks for approval
+(<code>approval_mode = prompt</code>, or <code>writes</code> for a tool
+not marked read-only; see the Configuration chapter) stops the turn and
+opens a panel under the answer:</p>
+<pre class="text"><code>MCP tool call needs approval: mcp__fs__write_file on server fs
+{
+  &quot;path&quot;: &quot;notes.txt&quot;,
+  &quot;content&quot;: &quot;one\nthree\n&quot;
+}
+--- a/notes.txt
++++ b/notes.txt
+@@ -1,2 +1,2 @@
+ one
+-two
++three
+y allow once · t always this tool · s always this server · n deny · r deny with a reason</code></pre>
+<ul>
+<li>The arguments are shown as formatted JSON. Past 12 lines they are
+folded; <code>e</code> shows them in full and folds them again</li>
+<li>A call that writes a workspace file — a path with the whole new
+content, a path with old and new text, or a path with a list of such
+edits — also shows what it would change, as a diff against the file as
+it is now</li>
+<li><code>y</code> runs this call</li>
+<li><code>t</code> runs it, and every later call of this tool in this
+session without asking</li>
+<li><code>s</code> runs it, and every later call of any tool of this
+server in this session without asking</li>
+<li><code>n</code> refuses it; the model is told the user denied the
+call</li>
+<li><code>r</code> asks for a reason: type it and press
+<code>Enter</code> to refuse the call with it, so the model reads why;
+<code>Esc</code> goes back to the choices</li>
+<li>The choice is recorded in the output window, for example
+<code>[MCP mcp__fs__write_file: allowed for this session]</code></li>
+</ul>
+<p>What <code>t</code> and <code>s</code> allowed lasts until the client
+exits; <code>/permissions</code> lists it and takes it back. Subagents
+never run a tool that asks for approval, whatever was allowed. Other
+keys keep going to the input line, where commands can be queued as
+usual.</p>
 <h2 id="history-and-navigation">History and navigation</h2>
 <p>Command history is stored per session in:</p>
 <pre class="text"><code>~/.orangu/sessions/&lt;uuid&gt;/history</code></pre>
@@ -560,15 +732,117 @@ usual choice: the bindings work, and the right Option key still types
 accented characters. The bindings that need it are the ones on this page
 and in the interactive tools — the manual viewer’s
 <code>Alt+S</code>/<code>Alt+J</code>/<code>Alt+K</code>/<code>Alt+X</code>,
-the review screens’ <code>Alt+X</code>, the prompt’s
-<code>Alt+Backspace</code>/<code>Alt+D</code>, and the scrolling and
-panning keys. <code>Ctrl+…</code> bindings are unaffected.</p>
+the review screens’ <code>Alt+…</code> keys, the prompt’s
+<code>Alt+Backspace</code>/<code>Alt+D</code>/<code>Alt+Enter</code>,
+and the scrolling and panning keys. <code>Ctrl+…</code> bindings are
+unaffected.</p>
+<p>Until the setting is changed, orangu helps in two ways:</p>
+<ul>
+<li><p>The keys used most have a <code>Ctrl</code> twin that needs no
+setting:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Alt key</th>
+<th style="text-align: left;">Ctrl twin</th>
+<th style="text-align: left;">where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>Alt+Enter</code></td>
+<td style="text-align: left;"><code>Ctrl+J</code></td>
+<td style="text-align: left;">prompt: line break</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Alt+Backspace</code></td>
+<td style="text-align: left;"><code>Ctrl+W</code></td>
+<td style="text-align: left;">prompt: delete the word before the
+cursor</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Alt+D</code></td>
+<td style="text-align: left;"><code>Ctrl+Delete</code></td>
+<td style="text-align: left;">prompt: delete the word after the
+cursor</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Alt+,</code> /
+<code>Alt+.</code></td>
+<td style="text-align: left;"><code>Ctrl+PageUp</code> /
+<code>Ctrl+PageDown</code></td>
+<td style="text-align: left;">prompt: previous / next workspace tab</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Alt+Up</code> /
+<code>Alt+Down</code></td>
+<td style="text-align: left;"><code>Ctrl+Up</code> /
+<code>Ctrl+Down</code></td>
+<td style="text-align: left;">prompt and manual: scroll one line</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Alt+J</code> /
+<code>Alt+K</code></td>
+<td style="text-align: left;"><code>Ctrl+N</code> /
+<code>Ctrl+P</code></td>
+<td style="text-align: left;">manual: next / previous section; review
+screens: next / previous file</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Alt+S</code></td>
+<td style="text-align: left;"><code>Ctrl+F</code></td>
+<td style="text-align: left;">manual: search</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Alt+X</code></td>
+<td style="text-align: left;"><code>Esc</code> <code>Esc</code></td>
+<td style="text-align: left;">manual and review screens: leave</td>
+</tr>
+</tbody>
+</table></li>
+<li><p>Where a screen expects a key rather than text, the character
+Option types is read as the <code>Alt</code> key it came from:
+<code>ß</code> as <code>Alt+S</code>, <code>∆</code> as
+<code>Alt+J</code>, <code>≈</code> as <code>Alt+X</code>, and so on for
+the US layout’s letters, <code>≤</code> as <code>Alt+,</code> and
+<code>≥</code> as <code>Alt+.</code>. That is everywhere in the manual
+viewer outside its search window, in the review screens while nothing is
+typed in the input line and no window is open, and for
+<code>≤</code>/<code>≥</code> on an empty prompt. The first time it
+happens, the output window names the setting for the terminal in
+use.</p></li>
+</ul>
+<p><code>orangu --init</code> mentions the setting when it runs on a
+Mac.</p>
 <h3 id="prompt-editing">Prompt editing</h3>
+<p>The prompt can hold several lines. <code>Enter</code> submits all of
+them; the keys below break the line instead:</p>
+<ul>
+<li><code>Alt+Enter</code> or <code>Ctrl+J</code> inserts a line break
+at the cursor; <code>Ctrl+J</code> works in every terminal without
+configuration</li>
+<li><code>Shift+Enter</code> inserts a line break in terminals that
+report it as a key of its own (kitty, WezTerm, foot, Ghostty)</li>
+<li><code>Ctrl+X Ctrl+E</code> opens the prompt in <code>$VISUAL</code>,
+or <code>$EDITOR</code>, or <code>vi</code>, on this terminal, as in
+bash. Saving and quitting submits what was saved; quitting without
+saving, or saving an empty file, leaves the prompt as it was</li>
+<li>Pasted text is inserted at the cursor as it is, line breaks
+included, and never submits the prompt</li>
+</ul>
+<p>The input window grows with the prompt up to half the screen and then
+scrolls to keep the cursor in view. A multi-line prompt is one entry in
+the history.</p>
 <ul>
 <li><code>Ctrl+A</code> or <code>Home</code> moves the cursor to the
-start of the input line</li>
+start of the current line</li>
 <li><code>Ctrl+E</code> or <code>End</code> moves the cursor to the end
-of the input line</li>
+of the current line</li>
 <li><code>Left</code> moves the cursor one character left</li>
 <li><code>Right</code> moves the cursor one character right</li>
 <li><code>Ctrl+Left</code> moves one word left using bash-style word
@@ -588,18 +862,23 @@ cursor</li>
 whitespace</li>
 <li><code>Ctrl+R</code> searches backward through the command history
 (see below)</li>
-<li><code>Alt+Backspace</code> deletes backward using bash-style word
-boundaries</li>
-<li><code>Alt+D</code> deletes forward using bash-style word
-boundaries</li>
-<li>Pasted text is inserted at the current cursor position</li>
+<li><code>Ctrl+S</code> records a message from the microphone; a second
+<code>Ctrl+S</code> or 1.5 seconds of silence stops it and
+<code>Esc</code> cancels. <code>Esc</code> also stops an answer being
+read aloud. See <em>Speech recognition</em></li>
+<li><code>Alt+Backspace</code> or <code>Ctrl+W</code> deletes backward
+using bash-style word boundaries</li>
+<li><code>Alt+D</code> or <code>Ctrl+Delete</code> deletes forward using
+bash-style word boundaries</li>
 </ul>
 <h3 id="history-and-completion">History and completion</h3>
 <ul>
 <li><code>&lt;ARROW_UP&gt;</code> moves backward through command
-history</li>
+history; on a prompt of several lines it first moves the cursor up a
+line, and reaches the history from the first line</li>
 <li><code>&lt;ARROW_DOWN&gt;</code> moves forward through command
-history</li>
+history; on a prompt of several lines it first moves the cursor down a
+line, and reaches the history from the last line</li>
 <li>History navigation preserves the current unfinished line as a draft
 and restores it when you move back out of history</li>
 <li><code>Ctrl+R</code> searches the command history backward, like the
@@ -672,15 +951,76 @@ section is what <strong>committer mode</strong> adds.</p>
 so in committer mode the prompt hints them for you, in order, starting
 from the empty line:</p>
 <pre class="text"><code>pull &lt;PR_NUMBER&gt;
+squash                          (only while the branch has more than one commit)
 rebase                          (only while the branch is behind the base branch)
 build | review | auto review    (optional, on the pulled branch)
 switch to main|master
 merge &lt;BRANCH_NAME&gt;
 push
 delete &lt;BRANCH_NAME&gt;
-comment on &lt;PR_NUMBER&gt; merged.md
-close pr &lt;PR_NUMBER&gt;            (only after a rebase on the pulled branch)
-close issue &lt;ISSUE_NUMBER&gt;      (only after a rebase, when a commit names an issue)</code></pre>
+comment on &lt;PR_NUMBER&gt; welcome.md   (only for a first-time contributor)
+comment on &lt;PR_NUMBER&gt; &lt;TEMPLATE&gt;   (merged.md, or the one naming what was done)
+close pr &lt;PR_NUMBER&gt;            (only after a squash or rebase on the pulled branch)
+close issue &lt;ISSUE_NUMBER&gt;      (only after a squash or rebase, when a commit names an issue)</code></pre>
+<p>The closing comment is read from <code>~/.orangu/comments/</code>
+(<code>orangu --init</code> installs all of these there) and names what
+happened to the request:</p>
+<table>
+<colgroup>
+<col style="width: 42%" />
+<col style="width: 57%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Template</th>
+<th style="text-align: left;">Posted when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>merged.md</code></td>
+<td style="text-align: left;">Merged as it was pulled</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>squashed-merged.md</code></td>
+<td style="text-align: left;">Squashed, then merged</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>rebased-merged.md</code></td>
+<td style="text-align: left;">Rebased, then merged</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>squashed-rebased-merged.md</code></td>
+<td style="text-align: left;">Squashed and rebased, then merged</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>please-rebase.md</code></td>
+<td style="text-align: left;">Abandoned after a failed rebase; the
+branch still needs a rebase</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>please-squash.md</code></td>
+<td style="text-align: left;">Abandoned; the branch still needs a
+squash</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>please-squash-rebase.md</code></td>
+<td style="text-align: left;">Abandoned; the branch still needs
+both</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>welcome.md</code></td>
+<td style="text-align: left;">Before the closing comment, when none of
+the branch’s commit authors (matched by e-mail) has a commit on the base
+branch yet</td>
+</tr>
+</tbody>
+</table>
+<p>The comment tells the truth even when a hinted step was skipped: a
+branch that needed a squash but was merged without one gets
+<code>merged.md</code>. <code>crossport.md</code> is installed too, for
+posting by hand.</p>
 <ul>
 <li>Before a request is checked out, the empty prompt hints
 <code>pull &lt;PR_NUMBER&gt;</code> for the open pull/merge requests
@@ -690,25 +1030,36 @@ fetched at startup; <code>Shift+Tab</code> cycles through them.</li>
 things worth doing to a request before taking it to the base branch.
 They are never the first suggestion and they never advance anything: the
 flow is remembered across them, so after a build or a review the prompt
-still opens with <code>rebase</code> or <code>switch to main</code>,
-whichever the request is waiting on. They drop off the list once the
-flow has left the branch.</li>
+still opens with <code>squash</code>, <code>rebase</code>, or
+<code>switch to main</code>, whichever the request is waiting on. They
+drop off the list once the flow has left the branch.</li>
 <li><code>pull</code> remembers the request number and the branch it
-checked out. When it reports the branch as behind the base branch, the
-first step hinted is <code>rebase</code>; a rebase done, or skipped by
-switching to the base, moves the flow on. From then on the empty prompt
-hints the next step — <code>switch to main</code>, then
+checked out. When it reports more than one commit on the branch, the
+first step hinted is <code>squash</code>; when it reports the branch as
+behind the base branch, <code>rebase</code> follows (or comes first,
+with a single commit). Each is done once it succeeds, or skipped by
+switching to the base. From then on the empty prompt hints the next step
+— <code>switch to main</code>, then
 <code>merge &lt;BRANCH_NAME&gt;</code>, <code>push</code>,
-<code>delete &lt;BRANCH_NAME&gt;</code>, and finally
-<code>comment on &lt;PR_NUMBER&gt; merged.md</code> (the body is read
-from <code>~/.orangu/comments/merged.md</code>, like any other comment
-template).</li>
+<code>delete &lt;BRANCH_NAME&gt;</code>,
+<code>comment on &lt;PR_NUMBER&gt; welcome.md</code> for a first-time
+contributor, and finally the closing comment from the table above.</li>
 <li>Each step advances only when the command it hints actually succeeds,
 so a failed merge keeps the merge on offer.</li>
-<li>Running <code>rebase</code> on the pulled branch — whether hinted or
-not — adds the closing steps: the forge cannot tie a merge of rewritten
-commits to the request, so after the comment the flow hints
-<code>close pr &lt;PR_NUMBER&gt;</code>, and then
+<li>When a rebase of the pulled branch stops on a conflict, the request
+is abandoned instead: the flow hints <code>rebase abort</code>, then
+<code>switch to main</code>, then
+<code>delete &lt;BRANCH_NAME&gt;</code>, and ends with
+<code>comment on &lt;PR_NUMBER&gt; please-rebase.md</code> asking the
+author for what the branch still needs —
+<code>please-squash-rebase.md</code> when it also carried several
+commits that were not squashed — and nothing is merged or pushed. A
+rebase that fails without starting (a dirty worktree, say) leaves the
+flow as it was.</li>
+<li>Running <code>squash</code> or <code>rebase</code> on the pulled
+branch — whether hinted or not — adds the closing steps: the forge
+cannot tie a merge of rewritten commits to the request, so after the
+comment the flow hints <code>close pr &lt;PR_NUMBER&gt;</code>, and then
 <code>close issue &lt;ISSUE_NUMBER&gt;</code> when the request refers to
 an issue. The issue is read when the request is pulled, from the subject
 of each commit the branch adds on top of the base branch (newest first)
@@ -716,7 +1067,7 @@ and then from the request’s title: <code>#58</code> in any bracketing or
 punctuation (<code>[#58] …</code>, <code>… (#58)</code>), or
 <code>issue 58</code> / <code>Issue #58</code>. The first reference
 found wins; with none, <code>close pr</code> is the last step. Without a
-rebase the comment is the last step.</li>
+squash or rebase the comment is the last step.</li>
 <li>When the last step has run, the request is dropped from the
 <code>pull &lt;PR_NUMBER&gt;</code> suggestions at once and the open
 requests are fetched again in the background, so the empty prompt never
@@ -731,8 +1082,8 @@ follow.</li>
 completions — <code>merge</code>, <code>delete</code>, and
 <code>switch to</code> offer the remembered branch and the base branch
 first, and <code>comment on</code> and <code>close pr</code> offer the
-request number (and <code>merged.md</code>) first. Every other candidate
-is still listed, just after them.</li>
+request number (and the template the step needs) first. Every other
+candidate is still listed, just after them.</li>
 <li>The flow belongs to the workspace it was started in, so other
 workspace tabs are not hinted at its branches. Checking out a branch
 that is neither the request’s nor the base ends it, as does its last
@@ -842,7 +1193,9 @@ commands and any discovered Agent Skills. Examples include
 <code>/debugging</code>. When the <code>drop_down</code> option is
 enabled in <code>orangu.conf</code> (the default), this completion is
 also visualized as an interactive dropdown menu that intercepts the
-Up/Down arrow keys.</li>
+Up/Down arrow keys. <code>Enter</code> takes the highlighted entry into
+the line; when the line already holds it, typed out in full,
+<code>Enter</code> runs the command instead.</li>
 <li>Otherwise, complete filesystem entries from the current token
 relative to the workspace, using the token before the cursor. In
 committer mode, while the first word is being typed — the empty line
@@ -876,8 +1229,10 @@ quote</li>
 by a full page</li>
 <li><code>Shift+PageDown</code> scrolls forward through the output
 window by a full page</li>
-<li><code>Alt+Up</code> scrolls backward one line at a time</li>
-<li><code>Alt+Down</code> scrolls forward one line at a time</li>
+<li><code>Alt+Up</code> or <code>Ctrl+Up</code> scrolls backward one
+line at a time</li>
+<li><code>Alt+Down</code> or <code>Ctrl+Down</code> scrolls forward one
+line at a time</li>
 <li><code>Ctrl+Home</code> jumps to the start of the output;
 <code>Ctrl+End</code> jumps back to the end, where new output
 appears</li>
@@ -949,10 +1304,14 @@ horizontal panning.</p>
 <ul>
 <li><code>Esc</code> twice within 2 seconds cancels the active request
 without exiting and keeps queued commands</li>
+<li><code>Ctrl+B</code> while a subagent runs in the foreground moves it
+to the background: the request goes on without waiting for it, and its
+report arrives later (see <strong>Background subagents and
+tasks</strong> in the Tools chapter)</li>
 <li><code>Ctrl+C</code> once arms quit mode, shows a warning in the
 transcript, and clears the current input line</li>
 <li><code>Ctrl+C</code> again within 2 seconds exits the client</li>
-<li><code>Enter</code> submits the current input line</li>
+<li><code>Enter</code> submits the prompt, every line of it</li>
 </ul>
 <h2 id="built-in-manual">Built-in manual</h2>
 <p>Type <code>/manual</code> at the prompt (or the natural-language
@@ -1010,15 +1369,15 @@ line stays on the last match, so you can keep reading from there.</p>
 </thead>
 <tbody>
 <tr>
-<td><code>Alt+J</code></td>
+<td><code>Alt+J</code> or <code>Ctrl+N</code></td>
 <td>Select the next section (shows its text in the left pane)</td>
 </tr>
 <tr>
-<td><code>Alt+K</code></td>
+<td><code>Alt+K</code> or <code>Ctrl+P</code></td>
 <td>Select the previous section</td>
 </tr>
 <tr>
-<td><code>Alt+S</code></td>
+<td><code>Alt+S</code> or <code>Ctrl+F</code></td>
 <td>Open the search window (<code>Enter</code> next match,
 <code>Esc</code> close)</td>
 </tr>
@@ -1027,7 +1386,8 @@ line stays on the last match, so you can keep reading from there.</p>
 <td>Move the highlighted line through the text, view following</td>
 </tr>
 <tr>
-<td><code>Alt+Up</code> / <code>Alt+Down</code></td>
+<td><code>Alt+Up</code> / <code>Alt+Down</code> or <code>Ctrl+Up</code>
+/ <code>Ctrl+Down</code></td>
 <td>Scroll the text one line at a time</td>
 </tr>
 <tr>

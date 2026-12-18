@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Speech Recognition — orangu</title>
+  <link rel="stylesheet" href="doc.css" />
+  <style>
+    .doc-content img { max-width: min(100%, 640px); height: auto; display: block; border-radius: 6px; margin: 1.25rem 0; }
+    .doc-content figcaption { font-size: 0.8rem; color: var(--text-2); margin-top: -0.75rem; margin-bottom: 1rem; }
+  </style>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('ou-theme') || 'dark');</script>
+</head>
+<body>
+
+<nav class="doc-nav">
+  <a class="doc-nav-logo" href="../index.html">ORANGU</a>
+  <ul class="doc-nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../features.html">Features</a></li>
+    <li><a href="getting-started.html">Docs</a></li>
+    <li><a href="../demo.html">Demo</a></li>
+    <li><a href="../releases.html">Releases</a></li>
+    <li><a href="../community.html">Community</a></li>
+    <li><a href="https://mnemosyne-systems.ai/products/orangu/" target="_blank">Support</a></li>
+  </ul>
+  <div class="doc-nav-right">
+    <a href="https://github.com/mnemosyne-systems/orangu" target="_blank">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+      GitHub
+    </a>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+      <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</nav>
+
+<div class="doc-shell">
+  <aside class="doc-sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">User Manual</div>
+      <ul>
+        <li><a href="introduction.html">Introduction</a></li>
+        <li><a href="getting-started.html">Getting Started</a></li>
+        <li><a href="configuration.html">Configuration</a></li>
+        <li><a href="terminal.html">Terminal Interface</a></li>
+        <li><a href="tools.html">Tools</a></li>
+        <li><a href="core-tools.html">Core Tools</a></li>
+        <li><a href="git-tools.html">Git Tools</a></li>
+        <li><a href="usage-tools.html">Usage Tools</a></li>
+        <li><a href="workspaces.html">Workspaces</a></li>
+        <li><a href="skills.html">Skills</a></li>
+        <li><a href="knowledge.html">Knowledge</a></li>
+        <li><a href="extra.html">External Tools</a></li>
+        <li><a href="ide.html">IDE Integration</a></li>
+      </ul>
+    </div>
+    <hr class="sidebar-divider" />
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">The Stack</div>
+      <ul>
+        <li><a href="coordinator.html">Coordinator</a></li>
+        <li><a href="workflows.html">Workflow Files</a></li>
+        <li><a href="server.html">Inference Server</a></li>
+        <li><a href="gguf.html">Building a Model</a></li>
+        <li><a href="image.html">Image Generation</a></li>
+        <li><a href="video.html">Video Generation</a></li>
+        <li><a href="audio.html">Speech Generation</a></li>
+        <li><a href="speech.html" class="active">Speech Recognition</a></li>
+        <li><a href="workers.html">Workers</a></li>
+        <li><a href="container.html">Container Image</a></li>
+        <li><a href="http.html">HTTP Endpoints</a></li>
+        <li><a href="local-llm.html">Serving Models per Role</a></li>
+        <li><a href="compression.html">Compression</a></li>
+        <li><a href="completions.html">Shell Completions</a></li>
+      </ul>
+    </div>
+    <hr class="sidebar-divider" />
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Developer</div>
+      <ul>
+        <li><a href="building.html">Developer Information</a></li>
+        <li><a href="coordinator-internals.html">Coordinator Internals</a></li>
+        <li><a href="server-internals.html">Server Internals</a></li>
+        <li><a href="benchmarking.html">Benchmarking</a></li>
+        <li><a href="gguf-internals.html">Model Building Internals</a></li>
+        <li><a href="contributing.html">Contributing</a></li>
+      </ul>
+    </div>
+    <hr class="sidebar-divider" />
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Offline</div>
+      <ul>
+        <li><a href="https://github.com/mnemosyne-systems/orangu/releases/latest/download/orangu-en.pdf">Manual (PDF)</a></li>
+        <li><a href="https://github.com/mnemosyne-systems/orangu/releases/latest/download/orangu-cheatsheet-en.pdf">Cheat sheet (PDF)</a></li>
+      </ul>
+    </div>
+    <hr class="sidebar-divider" />
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">On this page</div>
+<ul>
+<li><a href="#speech-recognition" id="toc-speech-recognition">Speech
+recognition</a>
+<ul>
+<li><a href="#quick-start" id="toc-quick-start">Quick start</a></li>
+<li><a href="#model-families" id="toc-model-families">Model
+families</a></li>
+<li><a href="#whisper-models" id="toc-whisper-models">Whisper
+models</a></li>
+<li><a href="#converting-a-model" id="toc-converting-a-model">Converting
+a model</a></li>
+<li><a href="#transcribing-a-file"
+id="toc-transcribing-a-file">Transcribing a file</a></li>
+<li><a href="#serving-speech" id="toc-serving-speech">Serving
+speech</a></li>
+<li><a href="#languages" id="toc-languages">Languages</a></li>
+<li><a href="#what-to-expect-and-what-not"
+id="toc-what-to-expect-and-what-not">What to expect, and what
+not</a></li>
+</ul></li>
+</ul>
+    </div>
+    <hr class="sidebar-divider" />
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Community</div>
+      <ul>
+        <li><a href="https://github.com/mnemosyne-systems/orangu/issues" target="_blank">Issues</a></li>
+        <li><a href="https://github.com/mnemosyne-systems/orangu/discussions" target="_blank">Discussions</a></li>
+        <li><a href="https://github.com/mnemosyne-systems/orangu/blob/main/LICENSE" target="_blank">License (GPL v3)</a></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="doc-content">
+<h1 id="speech-recognition">Speech recognition</h1>
+<p>orangu turns speech into text with speech-to-text models run on its
+own engine: the spectrogram, the audio encoder and the decoder are all
+orangu’s code, and nothing beyond the models directory is needed. A
+model is one GGUF file, and orangu tells its family from
+<code>general.architecture</code>. This chapter covers the families,
+which models to use, how to convert one, how to transcribe with it, and
+how to serve it.</p>
+<p>A WAV file transcribes from the command line,
+<code>orangu-server</code> answers
+<code>/v1/audio/transcriptions</code>, and you can speak to the web
+console and the terminal client (see <strong>Speaking to
+orangu</strong>).</p>
+<h2 id="quick-start">Quick start</h2>
+<p>The recommended models, fetched into the models directory:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co"># Chat</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-server</span> download unsloth/gemma-4-E2B-it-GGUF:Q4_K_M</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Speech to text: Whisper is safetensors, so it is fetched and converted once</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> <span class="at">-m</span> openai/whisper-large-v3-turbo <span class="at">-q</span> q6_k <span class="at">-o</span> ~/models/whisper-large-v3-turbo-q6_k.gguf</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co"># Text to speech: the model, its codec and its voice pack</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-server</span> download cstr/qwen3-tts-1.7b-base-GGUF:Q8_0</span></code></pre></div>
+<p>and named in <code>orangu-server.conf</code>, where
+<code>speech</code> and <code>tts</code> are found under
+<code>models</code> the way <code>model</code> is:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[orangu-server]</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="dt">models </span><span class="ot">=</span><span class="st"> ~/models</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="dt">model </span><span class="ot">=</span><span class="st"> unsloth/gemma-4-E2B-it-GGUF:Q4_K_M</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="dt">speech </span><span class="ot">=</span><span class="st"> whisper-large-v3-turbo-q6_k.gguf</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="dt">tts </span><span class="ot">=</span><span class="st"> cstr/qwen3-tts-1.7b-base-GGUF:Q8_0</span></span></code></pre></div>
+<p><code>orangu-server</code> then starts with <code>Speech Yes</code>
+and <code>TTS Yes</code> in its startup lines.</p>
+<h2 id="model-families">Model families</h2>
+<p>Speech-to-text models come in a few families. Many of them share
+their first half, an audio encoder over a log-mel spectrogram, which
+orangu reads from the same <code>audio.*</code> tensors whichever family
+carries it; what turns the encoder’s output into text is each family’s
+own.</p>
+<table>
+<colgroup>
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+<col style="width: 25%" />
+</colgroup>
+<thead>
+<tr>
+<th>Family</th>
+<th><code>general.architecture</code></th>
+<th>How it writes text</th>
+<th>In orangu</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Whisper</td>
+<td><code>whisper</code></td>
+<td>Its own text decoder, attending to the audio encoder</td>
+<td><strong>Yes</strong></td>
+</tr>
+<tr>
+<td>Higgs Audio v3</td>
+<td><code>higgs-stt</code></td>
+<td>The shared audio encoder into a Qwen3 language model</td>
+<td>Not yet</td>
+</tr>
+<tr>
+<td>Voxtral Mini</td>
+<td><code>voxtral</code></td>
+<td>The shared audio encoder into a Mistral language model</td>
+<td>Not yet</td>
+</tr>
+<tr>
+<td>Qwen3-ASR</td>
+<td><code>qwen3asr</code></td>
+<td>Its own audio encoder into a Qwen3 language model</td>
+<td>Not yet</td>
+</tr>
+<tr>
+<td>Parakeet</td>
+<td><code>parakeet</code></td>
+<td>A Conformer encoder and a transducer</td>
+<td>Not yet</td>
+</tr>
+<tr>
+<td>wav2vec2</td>
+<td><code>wav2vec2</code></td>
+<td>An encoder over the raw sound, letters by CTC</td>
+<td>Not yet</td>
+</tr>
+<tr>
+<td>Kyutai STT, Voxtral Realtime</td>
+<td><code>kyutai-stt</code>, <code>voxtral4b</code></td>
+<td>Streaming: text while the sound comes in</td>
+<td>Not yet</td>
+</tr>
+</tbody>
+</table>
+<p>A file of a family orangu does not read yet is refused with its
+architecture named.</p>
+<h2 id="whisper-models">Whisper models</h2>
+<p>Any Hugging Face checkpoint of
+<code>WhisperForConditionalGeneration</code> converts. These are the
+ones to choose from:</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th>Model</th>
+<th>Parameters</th>
+<th>F16 file</th>
+<th>Mel bins</th>
+<th>Notes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>openai/whisper-tiny</code></td>
+<td>39M</td>
+<td>77 MB</td>
+<td>80</td>
+<td>Fast; English only in practice</td>
+</tr>
+<tr>
+<td><code>openai/whisper-base</code></td>
+<td>74M</td>
+<td>145 MB</td>
+<td>80</td>
+<td></td>
+</tr>
+<tr>
+<td><code>openai/whisper-small</code></td>
+<td>244M</td>
+<td>485 MB</td>
+<td>80</td>
+<td></td>
+</tr>
+<tr>
+<td><code>openai/whisper-medium</code></td>
+<td>769M</td>
+<td>1.5 GB</td>
+<td>80</td>
+<td></td>
+</tr>
+<tr>
+<td><code>openai/whisper-large-v3</code></td>
+<td>1.55B</td>
+<td>3.1 GB</td>
+<td>128</td>
+<td>The most accurate</td>
+</tr>
+<tr>
+<td><code>openai/whisper-large-v3-turbo</code></td>
+<td>809M</td>
+<td>1.6 GB</td>
+<td>128</td>
+<td><strong>Recommended</strong>: large-v3’s encoder, a four-layer
+decoder</td>
+</tr>
+</tbody>
+</table>
+<p><code>whisper-large-v3-turbo</code> is the model to take for anything
+but English: it is nearly as accurate as <code>large-v3</code> and
+decodes several times faster. The small models are useful for trying
+things out, but they lose most languages other than English.</p>
+<p>The English-only checkpoints (<code>whisper-tiny.en</code> and the
+rest) and distilled ones (<code>distil-whisper/*</code>) have the same
+architecture and convert, but have not been tested yet.</p>
+<h2 id="converting-a-model">Converting a model</h2>
+<p>Whisper is published as safetensors, not GGUF, so a model is
+converted once with <code>orangu-gguf</code>. Download the checkpoint’s
+<code>config.json</code>, <code>generation_config.json</code>,
+<code>tokenizer.json</code>, <code>tokenizer_config.json</code> and
+<code>model.safetensors</code> into one directory, or let
+<code>orangu-gguf</code> fetch them by naming the repository:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> <span class="at">-m</span> openai/whisper-large-v3-turbo <span class="at">-q</span> q6_k <span class="at">-o</span> whisper-large-v3-turbo-q6_k.gguf</span></code></pre></div>
+<p><code>q6_k</code> is the one to use on the CPU: it encodes about half
+again as fast as <code>f16</code> and transcribes the same.
+<code>f16</code> keeps the weights as they are published. Either way the
+convolutions and the position tables keep the checkpoint’s type; they
+are small, and quantizing them is not worth it.</p>
+<p>The audio encoder is written under <code>audio.*</code> and the text
+decoder as a language model is (<code>token_embd</code>,
+<code>blk.N.*</code>, <code>output_norm</code>), the same layout the
+other families’ GGUFs use.</p>
+<h2 id="transcribing-a-file">Transcribing a file</h2>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-server</span> transcribe whisper-large-v3-turbo-q6_k.gguf recording.wav</span></code></pre></div>
+<p>The text goes to standard output, and the model’s family, the
+detected language and the timings to standard error:</p>
+<pre><code>Write a hello world example in Python
+whisper, language en, 3.5s of audio; load 0.37s, mel 0.01s, encode 13.82s, decode 1.14s (7 tokens)
+encoder (1000 positions): conv 0.10s, norm+gelu 0.58s, matmul 11.04s, attention 1.33s, cross k/v 0.29s</code></pre>
+<p><code>--language</code> names the spoken language (<code>en</code>,
+<code>ar</code>, <code>de</code>, …) instead of detecting it. Detection
+listens to the first thirty seconds, so name the language when a
+recording starts with silence or music.</p>
+<p>A window shorter than thirty seconds is encoded only as far as its
+sound goes, plus a second, and never less than twenty seconds: below
+that, speech other than English loses words. <code>--full-window</code>
+encodes every window in full, as the encoder was trained, at about half
+again the time for a short recording.</p>
+<p>The file is a WAV: 8, 16, 24 or 32-bit integer or 32 and 64-bit float
+samples, any number of channels (mixed to mono) and any sample rate
+(resampled to 16 kHz).</p>
+<h2 id="serving-speech">Serving speech</h2>
+<p><code>orangu-server</code> loads a speech model beside its chat model
+with <code>speech</code>, and a <code>qwen3tts</code> text-to-speech
+model with <code>tts</code> (see <em>Speech generation</em>;
+<code>codec</code> and <code>voices</code> apply to it as they do to a
+<code>qwen3tts</code> server):</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[orangu-server]</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="dt">models </span><span class="ot">=</span><span class="st"> ~/models</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="dt">model </span><span class="ot">=</span><span class="st"> unsloth/gemma-4-E4B-it-GGUF:Q4_K_M</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="dt">speech </span><span class="ot">=</span><span class="st"> whisper-large-v3-turbo-q6_k.gguf</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="dt">tts </span><span class="ot">=</span><span class="st"> cstr/qwen3-tts-1.7b-base-GGUF:Q8_0</span></span></code></pre></div>
+<p>Both take a path or a model spec, as <code>model</code> does,
+resolved under <code>models</code>. The <code>tts</code> model and the
+speech model’s decoder run on the CPU; the speech model’s encoder runs
+on the chat model’s GPU when it fits there (below). There is no role
+flag for speech: a server whose <code>model</code> is a speech model
+serves it alone, with no chat, on the CPU.</p>
+<p><code>POST /v1/audio/transcriptions</code> is OpenAI’s: a multipart
+form with the WAV as <code>file</code>, and <code>model</code>,
+<code>language</code> and <code>response_format</code>
+(<code>json</code>, <code>text</code> or <code>verbose_json</code>). A
+server has one speech model, so any <code>model</code> is taken,
+<code>whisper-1</code> included:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-F</span> file=@recording.wav <span class="at">-F</span> model=whisper-1 http://localhost:8100/v1/audio/transcriptions</span></code></pre></div>
+<div class="sourceCode" id="cb8"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">&quot;text&quot;</span><span class="fu">:</span><span class="st">&quot;Write a hello world example in Python&quot;</span><span class="fu">,</span><span class="dt">&quot;language&quot;</span><span class="fu">:</span><span class="st">&quot;en&quot;</span><span class="fu">}</span></span></code></pre></div>
+<p><code>GET /v1/models</code> lists <code>speech</code> and
+<code>tts</code> under <code>capabilities</code>, and
+<code>/props</code> names the speech model and its languages under
+<code>speech</code>.</p>
+<p>In <code>orangu.conf</code>, a server section’s <code>speech</code>
+is the name the client sends as <code>model</code> on transcriptions.
+Behind <code>orangu-coordinator</code>, a profile’s <code>speech</code>
+and <code>tts</code> are passed to its server, and transcriptions go to
+the profile with a <code>speech</code>, and
+<code>/v1/audio/speech</code> and <code>/v1/audio/voices</code> to the
+profile with a <code>tts</code>.</p>
+<h3 id="where-the-encoder-runs">Where the encoder runs</h3>
+<p>The audio encoder is the slow half of a transcription. When the chat
+model runs on a Vulkan or Metal device, the encoder runs there too, with
+the cross-attention keys and values it hands the decoder. The decoder
+writes one token at a time, which the CPU does sooner than a round trip
+to a device, so it stays on the CPU.</p>
+<p>On the device the encoder holds its weights and the buffers it
+encodes a window with: about 600 MiB for
+<code>whisper-large-v3-turbo</code> at <code>q6_k</code> (523 MiB of
+weights, 73 MiB working), and 40 MiB for <code>whisper-tiny</code> at
+<code>f16</code>. It is placed after the chat model, and only where it
+moves no layer of the chat model, shortens no context set with
+<code>context</code> and takes no slot away. What it holds comes out of
+the KV cache’s spare room, so a server with no <code>context</code> set
+may take a shorter longest request than it would without
+<code>speech</code>.</p>
+<p>The server also times one of the encoder’s layers on the device and
+on the CPU as it starts, and an encoder that fits but runs slower there,
+as it can on an integrated GPU, stays on the CPU. The log says where it
+runs:</p>
+<pre><code>orangu-server: speech encoder on Vulkan/&lt;device&gt;: 523.07 MiB of weights, 73.24 MiB working
+orangu-server: speech encoder on the CPU: it needs 622.46 MiB of device memory and 310.00 MiB is left beside the chat model and its KV cache</code></pre>
+<p>The encoder also stays on the CPU on a CPU server, when the chat
+model is spread over several devices, and on the CUDA, ROCm and OpenCL
+backends, which have no memory plan to count it in.
+<code>orangu-server plan --json</code> counts it as
+<code>speech_device_bytes</code>. ## Speaking to orangu</p>
+<p><strong>In the web console</strong>, the microphone beside
+<strong>+</strong> records: click it, speak, and click it again.
+<code>Esc</code> cancels. Browsers give the microphone to pages on
+<code>https</code> or <code>localhost</code> only, so on a plain
+<code>http</code> address the button is off and its tooltip says why.
+<code>tls_cert</code> covers the API port, not the console: put an HTTPS
+reverse proxy in front of it, or tunnel it with
+<code>ssh -L 8200:localhost:8200 &lt;host&gt;</code>.</p>
+<p><strong>In the terminal client</strong>, <code>Ctrl+S</code> records.
+It stops at a second <code>Ctrl+S</code> or after 1.5 seconds of
+silence, and <code>Esc</code> cancels. It needs <code>speech</code> in
+the server’s section of <code>orangu.conf</code>:</p>
+<div class="sourceCode" id="cb10"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[orangu]</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="dt">server </span><span class="ot">=</span><span class="st"> main-server</span></span>
+<span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="dt">speech_language </span><span class="ot">=</span><span class="st"> auto</span></span>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a><span class="dt">reply_language </span><span class="ot">=</span><span class="st"> same</span></span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a><span class="dt">output </span><span class="ot">=</span><span class="st"> text</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a><span class="dt">auto_send </span><span class="ot">=</span><span class="st"> </span><span class="kw">on</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a><span class="kw">[main-server]</span></span>
+<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a><span class="dt">endpoint </span><span class="ot">=</span><span class="st"> http://localhost:8100/v1</span></span>
+<span id="cb10-10"><a href="#cb10-10" aria-hidden="true" tabindex="-1"></a><span class="dt">model </span><span class="ot">=</span><span class="st"> unsloth/gemma-4-E4B-it-GGUF:Q4_K_M</span></span>
+<span id="cb10-11"><a href="#cb10-11" aria-hidden="true" tabindex="-1"></a><span class="dt">speech </span><span class="ot">=</span><span class="st"> whisper-large-v3-turbo-q6_k.gguf</span></span></code></pre></div>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Key</th>
+<th>Default</th>
+<th></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>speech_language</code></td>
+<td><code>auto</code></td>
+<td>The language you speak, as a code such as <code>en</code>;
+<code>auto</code> detects it</td>
+</tr>
+<tr>
+<td><code>reply_language</code></td>
+<td><code>same</code></td>
+<td>The language of the answers; <code>same</code> leaves it to the
+model</td>
+</tr>
+<tr>
+<td><code>output</code></td>
+<td><code>text</code></td>
+<td><code>speech</code> also reads each final answer aloud</td>
+</tr>
+<tr>
+<td><code>auto_send</code></td>
+<td><code>on</code></td>
+<td><code>off</code> leaves the transcript in the input to edit</td>
+</tr>
+</tbody>
+</table>
+<p>The console has the same four under <strong>Settings &gt;
+Audio</strong>, saved in the browser.</p>
+<p>The terminal client uses the system’s own sound tools, the first one
+found:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>System</th>
+<th>Records</th>
+<th>Plays</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Linux</td>
+<td><code>pw-record</code>, <code>parecord</code>,
+<code>arecord</code></td>
+<td><code>pw-play</code>, <code>paplay</code>, <code>aplay</code></td>
+</tr>
+<tr>
+<td>WSL</td>
+<td><code>parecord</code></td>
+<td><code>paplay</code></td>
+</tr>
+<tr>
+<td>macOS</td>
+<td>Not yet</td>
+<td><code>afplay</code></td>
+</tr>
+</tbody>
+</table>
+<p>On Debian and Ubuntu, WSL included, <code>parecord</code> and
+<code>paplay</code> are in <code>pulseaudio-utils</code>.</p>
+<p>Answers are read aloud when the server has a <code>tts</code> model:
+the final answer only, without its code blocks. A new message or
+recording stops it. Qwen3-TTS speaks Chinese, English, French, German,
+Italian, Japanese, Korean, Portuguese, Russian and Spanish; an answer in
+any other language stays text, and orangu says why. A clip ends at the
+server’s <code>audio_max_seconds</code>, and orangu says so when an
+answer was longer.</p>
+<p>Speech is made on the CPU and plays once the whole clip is ready. On
+a laptop the 0.6B model took 20 to 30 times the length of the clip, over
+a minute for one sentence, so <code>output = text</code> with
+<strong>Play</strong> suits long answers better.</p>
+<h2 id="languages">Languages</h2>
+<p>Which languages a model hears is the model’s own: Whisper’s are the
+ones its tokenizer lists, from <code>en</code> to <code>yue</code>.
+These are the ones tested with orangu so far, each by saying “Write a
+Hello World example in Python”:</p>
+<table>
+<thead>
+<tr>
+<th>Language</th>
+<th>Code</th>
+<th>whisper-tiny</th>
+<th>whisper-large-v3-turbo</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>English</td>
+<td><code>en</code></td>
+<td>Correct</td>
+<td>Correct</td>
+</tr>
+<tr>
+<td>Arabic</td>
+<td><code>ar</code></td>
+<td>Not usable</td>
+<td>Correct; detected without <code>--language</code></td>
+</tr>
+</tbody>
+</table>
+<p>A language not in the table is very likely to work with
+<code>whisper-large-v3-turbo</code>, but has not been checked yet.</p>
+<h2 id="what-to-expect-and-what-not">What to expect, and what not</h2>
+<ul>
+<li><strong>Thirty-second windows.</strong> The audio encoder reads
+sound thirty seconds at a time. A longer recording is cut into
+back-to-back windows and the texts joined, with no overlap yet: speech
+that crosses a boundary can be cut in two, or a model can leave out the
+sentence it falls in.</li>
+<li><strong>The encoder is slow on the CPU.</strong> It takes about
+fifteen seconds for a short recording and twenty per thirty seconds with
+<code>whisper-large-v3-turbo</code> at <code>q6_k</code> on a laptop’s
+CPU; the decoder is quick. On a GPU its matmuls move to the device, and
+its attention and norms stay on the CPU. How fast that is has not been
+measured on a real GPU yet.</li>
+<li><strong>Silence gives no text, when the model says so.</strong> A
+window the model hears as silence (a no-speech probability above 0.6) is
+not decoded, so a silent clip transcribes to nothing rather than to a
+phrase like “Thank you.” <code>whisper-large-v3-turbo</code> gives
+silence a no-speech probability near 0, and can still write a word like
+“you” for it.</li>
+<li><strong>No timestamps yet</strong>, and no <code>srt</code> or
+<code>vtt</code> output; <code>verbose_json</code> has one segment per
+thirty-second window.</li>
+<li><strong>WAV only.</strong> FLAC, MP3 and the browser’s formats are
+not read yet.</li>
+</ul>
+  </main>
+</div>
+
+<footer class="doc-site-footer">
+  <span>© <a href="https://mnemosyne-systems.ai/" target="_blank">mnemosyne systems</a> · GPL v3</span>
+  <span><a href="https://github.com/mnemosyne-systems/orangu" target="_blank">GitHub</a> · <a href="../community.html">Community</a> · <a href="https://mnemosyne-systems.ai/products/orangu/" target="_blank">Commercial Support</a></span>
+</footer>
+
+<script>
+  (function() {
+    var btn = document.getElementById('theme-toggle');
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('ou-theme', t);
+      btn.querySelector('.icon-sun').style.display = t === 'dark' ? 'block' : 'none';
+      btn.querySelector('.icon-moon').style.display = t === 'light' ? 'block' : 'none';
+    }
+    applyTheme(localStorage.getItem('ou-theme') || 'dark');
+    btn.addEventListener('click', function() {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+  })();
+</script>
+
+<script src="../copy-code.js"></script>
+</body>
+</html>

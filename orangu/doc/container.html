@@ -51,7 +51,9 @@
         <li><a href="usage-tools.html">Usage Tools</a></li>
         <li><a href="workspaces.html">Workspaces</a></li>
         <li><a href="skills.html">Skills</a></li>
+        <li><a href="knowledge.html">Knowledge</a></li>
         <li><a href="extra.html">External Tools</a></li>
+        <li><a href="ide.html">IDE Integration</a></li>
       </ul>
     </div>
     <hr class="sidebar-divider" />
@@ -65,6 +67,7 @@
         <li><a href="image.html">Image Generation</a></li>
         <li><a href="video.html">Video Generation</a></li>
         <li><a href="audio.html">Speech Generation</a></li>
+        <li><a href="speech.html">Speech Recognition</a></li>
         <li><a href="workers.html">Workers</a></li>
         <li><a href="container.html" class="active">Container Image</a></li>
         <li><a href="http.html">HTTP Endpoints</a></li>
@@ -628,7 +631,9 @@ removes it.</p>
 <ul>
 <li><strong>CPU only.</strong> The images carry no GPU runtime.</li>
 <li><strong>Picture models</strong> (<code>qwen_image</code>,
-<code>qwen_image_2_1</code>, <code>flux2_klein</code>) are refused.</li>
+<code>qwen_image_2_1</code>, <code>flux2_klein</code>,
+<code>moss_image</code>, <code>minimax_h3_image</code>) are
+refused.</li>
 <li><strong>Disk space.</strong> Building needs room for the models
 about three times: the copy in <code>build/</code> (free when it is a
 hard link), the context the engine receives, and the image.</li>

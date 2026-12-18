@@ -51,7 +51,9 @@
         <li><a href="usage-tools.html">Usage Tools</a></li>
         <li><a href="workspaces.html">Workspaces</a></li>
         <li><a href="skills.html">Skills</a></li>
+        <li><a href="knowledge.html">Knowledge</a></li>
         <li><a href="extra.html">External Tools</a></li>
+        <li><a href="ide.html">IDE Integration</a></li>
       </ul>
     </div>
     <hr class="sidebar-divider" />
@@ -65,6 +67,7 @@
         <li><a href="image.html">Image Generation</a></li>
         <li><a href="video.html">Video Generation</a></li>
         <li><a href="audio.html">Speech Generation</a></li>
+        <li><a href="speech.html">Speech Recognition</a></li>
         <li><a href="workers.html">Workers</a></li>
         <li><a href="container.html">Container Image</a></li>
         <li><a href="http.html">HTTP Endpoints</a></li>
@@ -303,14 +306,27 @@ fourteen tool-using turns it produced <strong>3.5× more prefill
 work</strong> than never compacting at all, with nine consecutive turns
 reusing almost nothing.</p>
 <p>So a pass runs only when it can reclaim at least <strong>half the
-transcript</strong> (and at least 4 KiB). Paying one re-prefill to halve
-the transcript means the next pass cannot come due until it has roughly
+transcript</strong> (and at least 1024 tokens, counted from the server’s
+own count of the transcript). Paying one re-prefill to halve the
+transcript means the next pass cannot come due until it has roughly
 doubled again, so compaction gets rarer as a conversation grows rather
 than arriving every turn. On the same workload that is one expensive
 turn in fourteen instead of nine, for <strong>2.7× less
 re-prefill</strong> than the eager version — while still bounding the
 context, which never compacting does not.</p>
 <p>Nothing about <em>what</em> gets compacted changed; only when.</p>
+<p><code>/compact</code> runs the same pass at once, whatever it
+reclaims, and <code>compact_at</code> in the <code>[orangu]</code>
+section (85% unless set) runs it after any turn that leaves the
+conversation that full of the context. When dropping old output does not
+bring it below that, the model summarises the earlier turns. The request
+is the conversation itself, with its own system prompt and tools, plus
+one question, so the server’s prefix cache covers everything but the
+question and the answer. The summary then takes the place of every turn
+before the latest ones that fit a quarter of the context, folded into
+the first kept user message so the roles still alternate. An answer that
+is a tool call or empty, or a failed request, leaves the conversation as
+it was. See <strong>Context gauge</strong> in the Terminal chapter.</p>
 <h3 id="metrics-usage">Metrics &amp; <code>/usage</code></h3>
 <p>You can monitor the effectiveness of the compression layer by running
 the <code>/usage</code> command during your session. It displays

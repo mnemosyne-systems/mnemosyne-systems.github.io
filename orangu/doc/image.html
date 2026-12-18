@@ -51,7 +51,9 @@
         <li><a href="usage-tools.html">Usage Tools</a></li>
         <li><a href="workspaces.html">Workspaces</a></li>
         <li><a href="skills.html">Skills</a></li>
+        <li><a href="knowledge.html">Knowledge</a></li>
         <li><a href="extra.html">External Tools</a></li>
+        <li><a href="ide.html">IDE Integration</a></li>
       </ul>
     </div>
     <hr class="sidebar-divider" />
@@ -65,6 +67,7 @@
         <li><a href="image.html" class="active">Image Generation</a></li>
         <li><a href="video.html">Video Generation</a></li>
         <li><a href="audio.html">Speech Generation</a></li>
+        <li><a href="speech.html">Speech Recognition</a></li>
         <li><a href="workers.html">Workers</a></li>
         <li><a href="container.html">Container Image</a></li>
         <li><a href="http.html">HTTP Endpoints</a></li>
@@ -268,6 +271,34 @@ host memory by every kernel
 (<code>[image] transformer blocks … streamed</code>). The wait is never
 a surprise: the startup log says what a picture at the defaults costs on
 this machine, and the console counts it down.</p>
+<p>The server answers before the text encoder’s weights are on their
+device. They are placed on first use, and reading them from a cold disk
+can take a minute, so the server encodes one short prompt in the
+background as soon as it is listening
+(<code>[image] text encoder ready in …</code>). A picture asked for in
+the meantime waits for that to finish. The encoder only reads prompts
+into hidden states: it has no paged KV cache and no prompt lookup, and
+its output head is never used.</p>
+<p>When the encoder has to be split (<code>device_split = cpu</code>,
+which the server chooses itself when the transformer fills the selected
+card), each device is first timed on one of the encoder’s own linears at
+a prompt’s width, and so is the CPU. A device slower than the CPU gets
+no layers; the CPU runs them instead
+(<code>[image] text encoder linear x 64 tokens: … — no layers there, the CPU takes them</code>).
+An integrated GPU often loses this comparison: on the machine this was
+measured on, a prompt took 6.6 s with the encoder on the integrated GPU
+and 1.3 s on the CPU. An explicit <code>device_split</code> ratio is
+used as given, without timing.</p>
+<p>A VAE published as <code>bf16</code>, and a <code>BF16</code> vision
+projector, are converted at load to the formats the kernels read. The
+first start writes the results to <code>~/.orangu/cache/encoded/</code>,
+and later starts read them back
+(<code>[image] re-encoded weights: 396 read back (1.60 GiB), 0 encoded and kept</code>).
+An entry is named by a hash of the weights it was made from and of the
+server build, so a changed model or a new build makes new entries rather
+than reusing old ones. The directories of all but the two most recently
+started builds are deleted. <code>ORANGU_IMAGE_ENCODED_CACHE=0</code>
+turns the cache off.</p>
 <h3 id="transparent-pictures">Transparent pictures</h3>
 <p>Qwen-Image 2.1 draws with an alpha channel, and decides from the
 prompt whether to use it. Its publishers’ wording is the one to use:</p>
@@ -311,6 +342,22 @@ since upsampling it adds nothing to read.
 picture’s size, as diffusers does. <em>Strength</em> does not apply —
 the whole schedule is run, the attachment guiding it rather than being
 noised over.</p>
+<h4 id="several-pictures">Several pictures</h4>
+<p>Attach more than one picture and the edit reads <strong>all of
+them</strong>, in the order they were attached: the prompt can name them
+as <em>picture 1</em>, <em>picture 2</em> and so on — <em>put the person
+from picture 1 and the person from picture 2 side by side in one
+portrait</em>. Each is read on its own at the picture’s size (as above),
+so they may differ in size and proportions; the result takes the
+<strong>first</strong> attachment’s proportions and format unless the
+request names its own <code>size</code>. Every extra picture adds its
+own read before the first step and its tokens to every step, so two
+references cost roughly twice the encode of one.</p>
+<p>Only an edit reads several pictures. A model that starts from an
+attachment (Qwen-Image 2512, Qwen-Image 2.1 without its vision
+projector, FLUX.2 [klein], MOSS-Image) starts from one, and a request
+with more is refused with a message saying so rather than silently using
+one of them; MiniMax-H3-Image takes none.</p>
 <p>Without the vision projector (or with <code>vision = none</code> in
 the configuration) an attachment is a starting point instead, as for
 Qwen-Image 2512: see <strong>Drawing</strong> below.</p>
@@ -335,9 +382,9 @@ files and do not mix; each finds its own.</p>
 <h3 id="flux.2-klein-4b">FLUX.2 [klein] 4B</h3>
 <p><strong>FLUX.2 [klein] 4B</strong> (Black Forest Labs’ compact
 text-to-image model, 4 billion parameters, Apache 2.0) is served as
-<code>flux2_klein</code>. It is the smallest of the three — the quickest
-to draw and the lightest to hold — and needs two companions, which the
-download fetches beside it:</p>
+<code>flux2_klein</code>. It is the smallest of the picture models — the
+quickest to draw and the lightest to hold — and needs two companions,
+which the download fetches beside it:</p>
 <div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-server</span> download unsloth/FLUX.2-klein-base-4B-GGUF:Q4_K_M</span></code></pre></div>
 <ul>
 <li><strong>The transformer</strong> —
@@ -365,22 +412,121 @@ released to run <strong>fifty steps at guidance 4</strong> — two
 transformer passes a step — which is what <code>image_steps</code> and
 <code>image_cfg_scale</code> default to under it. A step-distilled
 [klein] (a file without <code>base</code> in its name) defaults to
-<strong>four steps without guidance</strong>. Sides are multiples of 16
-pixels, and a blank negative prompt is the empty one FLUX.2 is guided
-against. Every prompt is read as 512 tokens — padded or cut — so a long
-prompt costs no more than a short one, and words past the 512th are not
-read.</p>
+<strong>four steps without guidance</strong>. It draws in 16-pixel
+units, up to 2048 × 2048 (4 megapixels, Black Forest Labs’ limit), and a
+blank negative prompt is the empty one FLUX.2 is guided against. Every
+prompt is read as 512 tokens — padded or cut — so a long prompt costs no
+more than a short one, and words past the 512th are not read.</p>
+<p>With the transformer on a graphics card, a guided step’s two passes
+run side by side (<code>ORANGU_IMAGE_PASS_OVERLAP=0</code> runs them one
+after the other), and each block’s attention is split by heads: the card
+takes a share while the CPU computes the rest, the share measured each
+pass so both sides finish together.
+<code>ORANGU_FLUX2_DEVICE_HEADS</code> fixes the card’s count instead
+(<code>0</code> keeps attention on the CPU);
+<code>ORANGU_IMAGE_HEADS_TRACE=1</code> prints each pass’s split. The
+CPU’s share of the attention runs on a thread pool of its own, so the
+other pass’s lighter work is not held up behind it
+(<code>ORANGU_FLUX2_ATTENTION_POOL=0</code> turns that off).</p>
 <p>[klein] does not draw transparency, and an attached picture is a
 starting point rather than an edit (see <strong>Strength</strong>
 below). There is no adapter for it: <code>image_lora</code> stays
 <code>auto</code> (nothing) or <code>none</code>.</p>
+<h3 id="moss-image">MOSS-Image</h3>
+<p><strong>MOSS-Image Base</strong> (OpenMOSS’s text-to-image model: a
+5-billion-parameter transformer that renders text in pictures well and
+reads JSON layout prompts, Apache 2.0) is served as
+<code>moss_image</code>. It needs two companions, which the download
+fetches beside it:</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-server</span> download unsloth/MOSS-Image-Base-GGUF:Q8_0</span></code></pre></div>
+<ul>
+<li><strong>The transformer</strong> —
+<code>MOSS-Image-Base-Q8_0.gguf</code> from
+<code>unsloth/MOSS-Image-Base-GGUF</code>, 5.1 GiB (<code>Q4_K_M</code>
+is 3.0 GiB; the 8-bit file is the closest to the original).</li>
+<li><strong>The text encoder</strong> —
+<code>Qwen3.5-9B-Q8_0.gguf</code> from
+<code>unsloth/Qwen3.5-9B-GGUF</code>, 8.9 GiB. Any quantization of
+Qwen3.5-9B under <code>models</code> is used instead; a fine-tune of the
+same shape (such as Ornith 1.5 9B) is not picked unless
+<code>text_encoder</code> names it.</li>
+<li><strong>The VAE</strong> —
+<code>vae/diffusion_pytorch_model.safetensors</code> from
+<code>OpenMOSS-Team/MOSS-Image-Base</code>, 240 MiB: FLUX.2’s latent
+space with a smaller decoder. Without it, the FLUX.2 VAE decodes the
+same latents.</li>
+</ul>
+<p><code>list</code> shows the transformer as
+<code>Yes (moss_image)</code>. It is released to run <strong>fifty steps
+at guidance 3</strong>, which is what <code>image_steps</code> and
+<code>image_cfg_scale</code> default to under it; the negative pass of
+every step leaves out block 22, as the reference pipeline does. It draws
+in 16-pixel units, up to 2048 × 2048, and a blank negative prompt is the
+empty one. The prompt is read in full (up to 4,096 tokens), so a JSON
+layout fits.</p>
+<p>MOSS-Image does not draw transparency, and an attached picture is a
+starting point rather than an edit. There is no adapter for it:
+<code>image_lora</code> stays <code>auto</code> (nothing) or
+<code>none</code>. On a laptop with a 4 GB RX 5500M a 512 × 512 picture
+at twenty guided steps takes about seven minutes, the transformer on the
+card and the encoder on the integrated GPU.</p>
+<h3 id="minimax-h3-image">MiniMax-H3-Image</h3>
+<p><strong>MiniMax-H3-Image</strong> (MiniMax’s text-to-image model: a
+33-billion-parameter transformer distilled to six steps without
+guidance) is served as <code>minimax_h3_image</code>. It needs two
+companions, which the download fetches beside it:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-server</span> download unsloth/MiniMax-H3-Image-GGUF:UD-Q4_K_XL</span></code></pre></div>
+<ul>
+<li><strong>The transformer</strong> —
+<code>minimax_h3_image_pruned-UD-Q4_K_XL.gguf</code> from
+<code>unsloth/MiniMax-H3-Image-GGUF</code>, 12.7 GiB
+(<code>UD-Q2_K_XL</code> is 8.1 GiB, <code>Q8_0</code> 20.5 GiB).</li>
+<li><strong>The text encoder</strong> —
+<code>Qwen3-VL-32B-Instruct-Q4_K_M.gguf</code> from
+<code>unsloth/Qwen3-VL-32B-Instruct-GGUF</code>, 18.4 GiB. MiniMax-H3’s
+text encoder is Qwen3-VL-32B-Instruct unchanged; the picture is
+conditioned on its fiftieth layer. Any quantization of it under
+<code>models</code> is used instead (not the Thinking model). The
+<code>qwen3vl_32b_minimax_h3-*.gguf</code> files of
+<code>unsloth/MiniMax-H3-GGUF</code> carry no tokenizer and are not
+read.</li>
+<li><strong>The VAE</strong> —
+<code>vae/diffusion_pytorch_model.safetensors</code> from
+<code>MiniMaxAI/MiniMax-H3-Image</code>, 2.2 GiB: a vision-transformer
+decoder with 16 pixels to a latent cell, run in 256-pixel tiles.</li>
+</ul>
+<p><code>list</code> shows the transformer as
+<code>Yes (minimax_h3_image)</code>. Its file says <code>hyvid</code>,
+the name the MiniMax-H3 video GGUFs carry as well; the server recognises
+the picture model by its tensors, and a video file stays
+<code>No (hyvid)</code>.</p>
+<p>It is released to run <strong>six steps without guidance</strong>,
+which is what <code>image_steps</code> and <code>image_cfg_scale</code>
+default to under it; each step uses the output head the model was
+distilled with for it, so another step count is an approximation. It
+draws in <strong>32-pixel</strong> units, and the prompt is read as
+written — no chat template — up to 4,096 tokens.</p>
+<p>The model falls apart on small canvases: its makers give 4 megapixels
+and up as its working range. A request under 512 × 512 in area is drawn
+at the same aspect ratio on a canvas of at least that area and scaled
+down to the requested size, so a 256 × 256 picture costs as much as a
+512 × 512 one. Larger sizes give more detail and cost more time, up to
+the 16 megapixels (4096 × 4096) it draws directly: 3840 × 2160 is drawn
+whole.</p>
+<p>MiniMax-H3-Image does not draw transparency, and it draws from text
+alone: a request with an attached picture is refused, because the
+published VAE has no encoder. There is no adapter for it:
+<code>image_lora</code> stays <code>auto</code> (nothing) or
+<code>none</code>. Hold about 34 GiB of memory for the three files. On a
+laptop with a 4 GB RX 5500M a 512 × 512 picture takes about seven
+minutes, a minute a step.</p>
 <h2 id="starting-the-server">Starting the server</h2>
 <p>The image model is served in its own role, <code>image</code>, and
 <code>--image</code> is the flag that asks for it:</p>
-<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-server</span> <span class="at">--image</span></span></code></pre></div>
-<p>That prints the model table with every model that is not an image
-model greyed, and pre-selects the first image model — Enter takes it.
-The server then reports the companions it found and the wait:</p>
+<div class="sourceCode" id="cb7"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-server</span> <span class="at">--image</span></span></code></pre></div>
+<p>That prints a table of the image models alone and pre-selects the one
+used most recently (the first, when none has been) — Enter takes it. The
+server then reports the companions it found and the wait:</p>
 <pre><code>qwen_image_2_1 text encoder …/Qwen3-VL-8B-Instruct-UD-Q4_K_XL.gguf
 qwen_image_2_1 VAE …/vae/qwen_image_2.1_vae_bf16.safetensors (int8)
 [image] a picture at the defaults (1024x1024, 40 steps, guidance off) takes about 1 h 52 min here; image_size = 512x512, image_steps = 20, image_cfg_scale = 1 would be about 8 min</code></pre>
@@ -390,13 +536,13 @@ pessimistic side; after the first picture it is the measured rate.</p>
 the table, and <code>orangu-server -i</code> writes one — pick the image
 model at its <code>model</code> prompt and the wizard asks for the
 picture keys, each offering what the server does without it:</p>
-<div class="sourceCode" id="cb7"><pre
-class="sourceCode ini"><code class="sourceCode ini"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[orangu-server]</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="dt">models </span><span class="ot">=</span><span class="st"> ~/.cache/huggingface/hub</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="dt">model </span><span class="ot">=</span><span class="st"> unsloth/Qwen-Image-2.1-GGUF:Q4_K_M</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="kw">[web]</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="dt">port </span><span class="ot">=</span><span class="st"> </span><span class="dv">8200</span></span></code></pre></div>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[orangu-server]</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="dt">models </span><span class="ot">=</span><span class="st"> ~/.cache/huggingface/hub</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="dt">model </span><span class="ot">=</span><span class="st"> unsloth/Qwen-Image-2.1-GGUF:Q4_K_M</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="kw">[web]</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="dt">port </span><span class="ot">=</span><span class="st"> </span><span class="dv">8200</span></span></code></pre></div>
 <p>Nothing else is needed: the defaults are the model’s own — 1024 ×
 1024, forty steps, guidance off. A config for this board would add
 <code>image_size = 512x512</code> and <code>image_steps = 20</code> for
@@ -453,13 +599,17 @@ that explains it on hover.</p>
 <tbody>
 <tr>
 <td style="text-align: left;"><strong>Size</strong></td>
-<td style="text-align: left;">256 × 256 up to 2048 × 2048, or
-<em>Other…</em> for any <code>WIDTHxHEIGHT</code></td>
-<td style="text-align: left;">Both sides a multiple of 32 for Qwen-Image
-2.1 (16 for Qwen-Image 2512 and FLUX.2 [klein]); a preset the served
-model cannot draw, such as 1280 × 720 on 2.1, is greyed. 1024 × 1024 is
-the default; 2048 × 2048 is 2.1’s native size, and hours on a CPU. 512 ×
-512 is a preview in minutes</td>
+<td style="text-align: left;">256 × 256 up to 3840 × 2160 (HD, Full HD,
+QHD and 4K UHD, landscape and portrait), or <em>Other…</em> for any
+<code>WIDTHxHEIGHT</code></td>
+<td style="text-align: left;">Any size is drawn: one that is not a
+multiple of the model’s unit (32 pixels for Qwen-Image 2.1 and
+MiniMax-H3-Image, 16 for the others) is drawn a few pixels bigger and
+cropped back, so 1920 × 1080 is 1920 × 1080. A preset larger than the
+served model draws is greyed, and names the size it would come out at;
+see <strong>Sizes</strong> below. 1024 × 1024 is the default; 2048 ×
+2048 is 2.1’s native size, and hours on a CPU. 512 × 512 is a preview in
+minutes</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Steps</strong></td>
@@ -468,7 +618,16 @@ the default; 2048 × 2048 is 2.1’s native size, and hours on a CPU. 512 ×
 is made for 40, and 20 is a usable draft. For 2512, the 8-step adapter
 is made for 8, the 4-step file for 4, and the base model without an
 adapter needs 50. FLUX.2 [klein] base is made for 50, a distilled
-[klein] for 4</td>
+[klein] for 4, MOSS-Image for 50, MiniMax-H3-Image for 6</td>
+</tr>
+<tr>
+<td style="text-align: left;"><strong>Seed</strong></td>
+<td style="text-align: left;">a number, or empty</td>
+<td style="text-align: left;">The number a picture is drawn from. The
+same seed draws the same picture again — but only with the same build,
+model, steps, guidance and size; change any of those and the seed alone
+does not bring it back. Empty (the default) draws a new one per picture,
+and the caption under each picture shows the seed it used</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Guidance</strong></td>
@@ -478,7 +637,8 @@ picture towards the prompt and away from the negative one; it doubles
 the work of every step. Qwen-Image 2.1 is released to run with it off
 (stable-diffusion.cpp’s examples use 6). For 2512: off under a Lightning
 adapter, which was trained without it, and 4 for the base model. FLUX.2
-[klein] base: 4; a distilled [klein]: off</td>
+[klein] base: 4; a distilled [klein]: off; MOSS-Image: 3;
+MiniMax-H3-Image: off</td>
 </tr>
 <tr>
 <td style="text-align: left;"><strong>Negative prompt</strong></td>
@@ -508,9 +668,20 @@ the attachment’s own format</td>
 </tbody>
 </table>
 <p>Under the rows a line says what a picture at these settings costs on
-this server — from the server’s own measured rate, before anything is
-sent — and updates as you change them. <strong>Reset</strong> puts the
-form back to the configuration file’s values.</p>
+this server — from the server’s own measured rate, at the size the
+picture is drawn at, before anything is sent — and updates as you change
+them.</p>
+<h4 id="sizes">Sizes</h4>
+<p>Each model draws up to an area of its own: 1328 × 1328 for Qwen-Image
+2512, 2048 × 2048 for Qwen-Image 2.1, FLUX.2 [klein] and MOSS-Image, and
+4096 × 4096 for MiniMax-H3-Image. A larger size — typed under
+<em>Other…</em>, set as <code>image_size</code>, or sent to the API —
+comes back at that area instead, at the same proportions: 3840 × 2160 on
+Qwen-Image 2.1 is a 2720 × 1536 picture, and its caption says
+<em>2720x1536 (3840x2160 asked; the largest this model draws)</em>.
+orangu does not scale a picture up: open it in a picture editor such as
+GIMP for that. <strong>Reset</strong> puts the form back to the
+configuration file’s values.</p>
 <p>The dialog’s footer is shared by every pane: <strong>Save</strong>
 makes what the panes hold the server’s — these become the defaults every
 turn draws at, from any browser, until the server restarts — and closes;
@@ -520,9 +691,13 @@ and <strong>20 steps</strong>, Save, and send the prompt for a draft in
 a few minutes; when the composition is right, set <strong>1024 ×
 1024</strong> and <strong>40 steps</strong> and send it again for the
 picture. (With Qwen-Image 2512 and its adapter: 512 × 512 at 4 steps,
-then 1024 × 1024 at 8.) A seed is drawn per picture and shown in its
-caption; the API takes a <code>seed</code> to draw the same one again at
-another size.</p>
+then 1024 × 1024 at 8.) A seed is drawn per picture unless
+<strong>Seed</strong> holds one, and every caption shows the seed it
+used; type it back under <strong>Seed</strong> (or send
+<code>seed</code> to the API) to draw the same picture again — with the
+same build, model, steps, guidance and size. A PNG also carries the
+seed, steps and size as <code>tEXt</code> metadata, so a file saved out
+of the console still says how it was made.</p>
 <h3 id="drawing">Drawing</h3>
 <p>Type a prompt and send it. The robot blinks beside a countdown —
 <em>Starting · 8m 20s</em>, then <em>Step 2/20 · 7m 05s</em> — which is
@@ -534,12 +709,13 @@ kept beside the session and come back through
 <p><strong>Attach</strong> a picture (the <strong>+</strong> menu’s
 <em>Image</em> item; PNG, JPEG, GIF, WebP and SVG are read) and, with
 Qwen-Image 2.1 and its vision projector, the prompt edits it — see
-<strong>Editing a picture</strong> above. With Qwen-Image 2512, or 2.1
-without the projector, the model instead starts from the attachment
-rather than from noise, running <em>Strength</em> of the schedule — a
-rough sketch redrawn as a painting, or a photograph in another style.
-Either way the picture keeps the attachment’s proportions and comes back
-in its format.</p>
+<strong>Editing a picture</strong> above; attach several and the edit
+reads them all, in order. With Qwen-Image 2512, or 2.1 without the
+projector, the model instead starts from the one attachment rather than
+from noise, running <em>Strength</em> of the schedule — a rough sketch
+redrawn as a painting, or a photograph in another style. Either way the
+picture keeps the (first) attachment’s proportions and comes back in its
+format.</p>
 <p>A long picture can be stopped with the console’s Stop button, or by
 closing the tab: the work ends within seconds, at the next transformer
 block. Ctrl+C on the server ends it as quickly, whatever it was
@@ -557,14 +733,14 @@ with the configuration in the <em>Inference server</em> chapter.</p>
 <li><code>POST /v1/images/generations</code> is OpenAI’s Images API with
 the local model’s knobs added (<code>size</code>, <code>steps</code>,
 <code>cfg_scale</code>, <code>negative_prompt</code>, <code>seed</code>,
-<code>output_format</code>, and an <code>image</code> with
-<code>strength</code> to start from). <code>stream: true</code> sends a
-progress event per step, the first one — step 0 — carrying the estimate
-before any work.</li>
+<code>output_format</code>, and an <code>image</code> — one picture or
+an array of them — with <code>strength</code> to start from).
+<code>stream: true</code> sends a progress event per step, the first one
+— step 0 — carrying the estimate before any work.</li>
 <li><code>POST /v1/chat/completions</code> on the same server treats the
-last user message as the prompt, and its last <code>image_url</code>
-part as the picture to start from; the answer is the picture as a
-markdown image.</li>
+last user message as the prompt, and its <code>image_url</code> parts,
+in order, as the pictures to edit or start from; the answer is the
+picture as a markdown image.</li>
 <li><code>GET /props</code> reports the companions, the adapter, the
 defaults, the measured rate and what a picture costs at it;
 <code>POST /props</code> sets the defaults — it is what the Image pane’s

@@ -51,7 +51,9 @@
         <li><a href="usage-tools.html">Usage Tools</a></li>
         <li><a href="workspaces.html">Workspaces</a></li>
         <li><a href="skills.html">Skills</a></li>
+        <li><a href="knowledge.html">Knowledge</a></li>
         <li><a href="extra.html">External Tools</a></li>
+        <li><a href="ide.html">IDE Integration</a></li>
       </ul>
     </div>
     <hr class="sidebar-divider" />
@@ -65,6 +67,7 @@
         <li><a href="image.html">Image Generation</a></li>
         <li><a href="video.html">Video Generation</a></li>
         <li><a href="audio.html">Speech Generation</a></li>
+        <li><a href="speech.html">Speech Recognition</a></li>
         <li><a href="workers.html">Workers</a></li>
         <li><a href="container.html">Container Image</a></li>
         <li><a href="http.html">HTTP Endpoints</a></li>
@@ -101,12 +104,21 @@
 model</a>
 <ul>
 <li><a href="#quick-start" id="toc-quick-start">Quick start</a></li>
+<li><a href="#supported-formats" id="toc-supported-formats">Supported
+formats</a></li>
 <li><a href="#the-manifest" id="toc-the-manifest">The manifest</a></li>
 <li><a href="#the-command-line" id="toc-the-command-line">The command
 line</a></li>
+<li><a href="#converting-a-hugging-face-checkpoint"
+id="toc-converting-a-hugging-face-checkpoint">Converting a Hugging Face
+checkpoint</a></li>
 <li><a href="#sizes" id="toc-sizes">Sizes</a></li>
 <li><a href="#weight-formats" id="toc-weight-formats">Weight
 formats</a></li>
+<li><a href="#shards-and-metadata" id="toc-shards-and-metadata">Shards
+and metadata</a></li>
+<li><a href="#several-machines" id="toc-several-machines">Several
+machines</a></li>
 <li><a href="#what-comes-out" id="toc-what-comes-out">What comes
 out</a></li>
 <li><a href="#the-work-directory" id="toc-the-work-directory">The work
@@ -136,9 +148,10 @@ on what it finds, packs the text into tokens, pretrains a transformer
 from random weights, and writes the result as a GGUF file that
 <code>orangu-server</code> serves directly.</li>
 <li><strong>Convert one you already have.</strong> Given an existing
-full-precision model, it writes it out again at a smaller weight format
-— <code>Q6_K</code>, <code>Q4_K_M</code>, or any of the dozen in
-<em>Weight formats</em> below.</li>
+full-precision model — a GGUF file, or a Hugging Face checkpoint
+directory — it writes it out at the weight format you ask for:
+<code>BF16</code>, <code>Q6_K</code>, <code>Q4_K_M</code>, or any of the
+dozen in <em>Weight formats</em> below.</li>
 </ul>
 <p>There is nothing to install beside the binary, and no conversion step
 between the two: what training produces is already the file the server
@@ -163,12 +176,216 @@ loads.</p>
 <span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> corpus.json</span></code></pre></div>
 <p>The manifest is the whole command: the size, the context length, the
 weight format, the corpus and the schedule all live in it, and
-everything it does not mention takes a documented default.
-<code>smoke</code> trains in about a quarter of an hour and exists to
-prove the whole pipeline works on your machine before you commit a week
-to it; <code>tiny</code> is a smaller shape again, for when the question
-is only whether the tool runs at all. Then serve what came out:</p>
-<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-server</span> ./my-model-smoke-BF16.gguf</span></code></pre></div>
+everything it does not mention takes a documented default. How long a
+run takes and how much memory it uses depend on the machine (see <a
+href="#which-size-for-what">Which size for what</a>). <code>smoke</code>
+exists to prove the whole pipeline works on your machine before you
+commit a week to it; <code>tiny</code> is a smaller shape again, for
+when the question is only whether the tool runs at all. Any other size
+is named by its parameters, as in <code>35B-A4B</code>; see <a
+href="#example-xb-ayb-moe-mtp">Example: XB-AYB / MoE / MTP</a>. Then
+serve what came out, whose file name carries the size:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-server</span> ./my-model-<span class="pp">*</span>-BF16.gguf</span></code></pre></div>
+<h2 id="supported-formats">Supported formats</h2>
+<p>Every format <code>orangu-gguf</code> reads or writes, in one place.
+The sections after this one say how each is used.</p>
+<h3 id="what-a-model-is-trained-on">What a model is trained on</h3>
+<p>The manifest itself is JSON or YAML. Each source it names is one
+of:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Source</th>
+<th style="text-align: left;">How it is named</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">A Git repository</td>
+<td style="text-align: left;">a remote (<code>https://…</code>,
+<code>git@…</code>) or a local path containing <code>.git</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">A directory of files</td>
+<td style="text-align: left;">a local path</td>
+</tr>
+<tr>
+<td style="text-align: left;">An archive</td>
+<td style="text-align: left;"><code>.tar.gz</code>, <code>.tgz</code>,
+<code>.tar.bz2</code>, <code>.tbz2</code>, <code>.tbz</code>,
+<code>.tar</code>, <code>.zip</code>, local or remote</td>
+</tr>
+<tr>
+<td style="text-align: left;">A PDF</td>
+<td style="text-align: left;">a <code>.pdf</code> path or URL</td>
+</tr>
+</tbody>
+</table>
+<p>Inside a source, these files are trained on:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Kind</th>
+<th style="text-align: left;">Files</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Documents</td>
+<td style="text-align: left;"><code>.pdf</code> (its text layer),
+<code>.md</code>, <code>.rst</code>, <code>.adoc</code>,
+<code>.txt</code>, <code>.html</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Source code</td>
+<td style="text-align: left;"><code>.c</code>, <code>.h</code>,
+<code>.cc</code>, <code>.cpp</code>, <code>.cxx</code>,
+<code>.hpp</code>, <code>.cs</code>, <code>.go</code>, <code>.hs</code>,
+<code>.java</code>, <code>.js</code>, <code>.jsx</code>,
+<code>.mjs</code>, <code>.ts</code>, <code>.tsx</code>,
+<code>.kt</code>, <code>.lua</code>, <code>.ml</code>,
+<code>.php</code>, <code>.pl</code>, <code>.py</code>, <code>.r</code>,
+<code>.rb</code>, <code>.rs</code>, <code>.scala</code>,
+<code>.swift</code>, <code>.zig</code>, <code>.sql</code>,
+<code>.css</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Scripts and configuration</td>
+<td style="text-align: left;"><code>.sh</code>, <code>.bash</code>,
+<code>.zsh</code>, <code>.vim</code>, <code>.toml</code>,
+<code>.yaml</code>, <code>.yml</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Files known by name</td>
+<td style="text-align: left;"><code>Makefile</code>,
+<code>makefile</code>, <code>Dockerfile</code>,
+<code>CMakeLists.txt</code>, <code>README</code>, <code>LICENSE</code>,
+<code>COPYING</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Compressed</td>
+<td style="text-align: left;">any of the above as <code>.gz</code> or
+<code>.bz2</code>, judged by the name underneath</td>
+</tr>
+</tbody>
+</table>
+<p>Extensions are matched without regard to case. Left out, and counted
+in the corpus line: other file types; minified and bundled files
+(<code>.min.</code>, <code>.bundle.</code>) and lock files
+(<code>.lock</code>); files that are not UTF-8 or contain a NUL byte;
+files over <code>max_file_size</code> (PDFs excepted); PDFs without a
+text layer (scans); and generated or vendored trees (<code>.git</code>,
+<code>.hg</code>, <code>.svn</code>, <code>.venv</code>,
+<code>__pycache__</code>, <code>build</code>, <code>dist</code>,
+<code>node_modules</code>, <code>out</code>, <code>target</code>,
+<code>third_party</code>, <code>vendor</code>).</p>
+<h3 id="what-is-converted">What is converted</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Input</th>
+<th style="text-align: left;">Accepted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">GGUF</td>
+<td style="text-align: left;">one file, or a shard set named by its
+first shard; F32, F16 or BF16 weights, or quantized ones with
+<code>--allow-requantize</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Hugging Face checkpoint</td>
+<td style="text-align: left;"><code>*.safetensors</code> weights in F32,
+F16, BF16, FP8 (<code>F8_E4M3</code>, <code>F8_E5M2</code>) or packed
+FP4, the last two with their scales, one file or a shard set with
+<code>model.safetensors.index.json</code>
+(<code>consolidated.safetensors.index.json</code> for Mistral Large 4),
+beside <code>config.json</code>, <code>tokenizer.json</code>
+(<code>tiktoken.model</code> for Kimi K3) and
+<code>tokenizer_config.json</code>; a local directory or a repository
+name</td>
+</tr>
+<tr>
+<td style="text-align: left;">A listed model</td>
+<td style="text-align: left;">a name or <code>NR</code> from
+<code>orangu-server list</code></td>
+</tr>
+</tbody>
+</table>
+<p>The architectures a checkpoint may be are listed under <a
+href="#converting-a-hugging-face-checkpoint">Converting a Hugging Face
+checkpoint</a>.</p>
+<h3 id="importance-matrices-and-calibration-text">Importance matrices
+and calibration text</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Input</th>
+<th style="text-align: left;">Accepted</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>--imatrix</code></td>
+<td style="text-align: left;">a GGUF importance matrix
+(<code>*.imatrix.gguf</code>), the older binary format
+(<code>*.imatrix</code>, <code>*.dat</code>), or a Hugging Face
+repository that publishes either</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--calibration</code></td>
+<td style="text-align: left;">a UTF-8 text file</td>
+</tr>
+</tbody>
+</table>
+<h3 id="what-is-written">What is written</h3>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Output</th>
+<th style="text-align: left;">Format</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Model</td>
+<td style="text-align: left;">GGUF, one file or shards cut by
+<code>--split-max-size</code> or <code>--split-max-tensors</code>; any
+weight format in <a href="#weight-formats">Weight formats</a>, and
+<code>orangu-gguf --list-quantizations</code> lists them</td>
+</tr>
+<tr>
+<td style="text-align: left;">Importance matrix</td>
+<td style="text-align: left;">GGUF, from <code>--imatrix-out</code></td>
+</tr>
+<tr>
+<td style="text-align: left;">Training checkpoint</td>
+<td style="text-align: left;"><code>checkpoint.bin</code> in the work
+directory, read back to resume</td>
+</tr>
+</tbody>
+</table>
 <h2 id="the-manifest">The manifest</h2>
 <p>The manifest is the whole build. Every setting of a run lives in it,
 the training material lives under <code>repositories</code>, and nothing
@@ -179,6 +396,8 @@ the same thing.</p>
 <p>Reproducible means bit-for-bit, and it does not depend on the
 machine’s parallel width: the same manifest and the same
 <code>seed</code> write the same file on one core or on thirty-two.</p>
+<p>A manifest is JSON, or YAML when its name ends in <code>.yaml</code>
+or <code>.yml</code>; the keys are the same in both.</p>
 <p>The smallest useful manifest is the material and nothing else,
 because every other field has a default:</p>
 <div class="sourceCode" id="cb4"><pre
@@ -187,7 +406,7 @@ class="sourceCode json"><code class="sourceCode json"><span id="cb4-1"><a href="
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;url&quot;</span><span class="fu">:</span> <span class="st">&quot;https://github.com/owner/repo&quot;</span><span class="fu">,</span> <span class="dt">&quot;license&quot;</span><span class="fu">:</span> <span class="st">&quot;MIT&quot;</span> <span class="fu">}</span></span>
 <span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span></span>
 <span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
-<p>That trains a 2B model at a 256k context and writes it as BF16. The
+<p>That trains a 1B model at a 256k context and writes it as BF16. The
 full form says everything out loud:</p>
 <div class="sourceCode" id="cb5"><pre
 class="sourceCode json"><code class="sourceCode json"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
@@ -195,22 +414,25 @@ class="sourceCode json"><code class="sourceCode json"><span id="cb5-1"><a href="
 <span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;license&quot;</span><span class="fu">:</span> <span class="st">&quot;Apache-2.0&quot;</span><span class="fu">,</span></span>
 <span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;description&quot;</span><span class="fu">:</span> <span class="st">&quot;A small code model trained on permissive Rust and C.&quot;</span><span class="fu">,</span></span>
 <span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;training_size&quot;</span><span class="fu">:</span> <span class="st">&quot;2b&quot;</span><span class="fu">,</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;context_size&quot;</span><span class="fu">:</span> <span class="st">&quot;256k&quot;</span><span class="fu">,</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;quantization&quot;</span><span class="fu">:</span> <span class="st">&quot;bf16&quot;</span><span class="fu">,</span></span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;vocab_size&quot;</span><span class="fu">:</span> <span class="dv">32768</span><span class="fu">,</span></span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;sequence_length&quot;</span><span class="fu">:</span> <span class="dv">2048</span><span class="fu">,</span></span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;batch&quot;</span><span class="fu">:</span> <span class="dv">4</span><span class="fu">,</span></span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;epochs&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;seed&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;checkpoint_every&quot;</span><span class="fu">:</span> <span class="dv">200</span><span class="fu">,</span></span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;repositories&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;url&quot;</span><span class="fu">:</span> <span class="st">&quot;https://github.com/owner/repo&quot;</span><span class="fu">,</span> <span class="dt">&quot;license&quot;</span><span class="fu">:</span> <span class="st">&quot;MIT&quot;</span> <span class="fu">}</span><span class="ot">,</span></span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;url&quot;</span><span class="fu">:</span> <span class="st">&quot;https://github.com/other/repo&quot;</span><span class="fu">,</span> <span class="dt">&quot;license&quot;</span><span class="fu">:</span> <span class="st">&quot;ISC&quot;</span><span class="fu">,</span> <span class="dt">&quot;branch&quot;</span><span class="fu">:</span> <span class="st">&quot;stable&quot;</span> <span class="fu">}</span></span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span></span>
-<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;architecture&quot;</span><span class="fu">:</span> <span class="st">&quot;qwen4exp&quot;</span><span class="fu">,</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;training_size&quot;</span><span class="fu">:</span> <span class="st">&quot;1b&quot;</span><span class="fu">,</span></span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;moe&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;experts&quot;</span><span class="fu">:</span> <span class="dv">32</span><span class="fu">,</span> <span class="dt">&quot;used&quot;</span><span class="fu">:</span> <span class="dv">4</span> <span class="fu">},</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;mtp&quot;</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span></span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;context_size&quot;</span><span class="fu">:</span> <span class="st">&quot;256k&quot;</span><span class="fu">,</span></span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;quantization&quot;</span><span class="fu">:</span> <span class="st">&quot;bf16&quot;</span><span class="fu">,</span></span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;vocab_size&quot;</span><span class="fu">:</span> <span class="dv">32768</span><span class="fu">,</span></span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;sequence_length&quot;</span><span class="fu">:</span> <span class="dv">2048</span><span class="fu">,</span></span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;batch&quot;</span><span class="fu">:</span> <span class="dv">4</span><span class="fu">,</span></span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;epochs&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;seed&quot;</span><span class="fu">:</span> <span class="dv">1</span><span class="fu">,</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;checkpoint_every&quot;</span><span class="fu">:</span> <span class="dv">200</span><span class="fu">,</span></span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;repositories&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;url&quot;</span><span class="fu">:</span> <span class="st">&quot;https://github.com/owner/repo&quot;</span><span class="fu">,</span> <span class="dt">&quot;license&quot;</span><span class="fu">:</span> <span class="st">&quot;MIT&quot;</span> <span class="fu">}</span><span class="ot">,</span></span>
+<span id="cb5-22"><a href="#cb5-22" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;url&quot;</span><span class="fu">:</span> <span class="st">&quot;https://github.com/other/repo&quot;</span><span class="fu">,</span> <span class="dt">&quot;license&quot;</span><span class="fu">:</span> <span class="st">&quot;ISC&quot;</span><span class="fu">,</span> <span class="dt">&quot;branch&quot;</span><span class="fu">:</span> <span class="st">&quot;stable&quot;</span> <span class="fu">}</span></span>
+<span id="cb5-23"><a href="#cb5-23" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span></span>
+<span id="cb5-24"><a href="#cb5-24" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
 <p>An unknown key is an error rather than being ignored. A misspelled
 <code>traning_size</code> that silently trained the default size for a
 week is a worse outcome than a parse failure.</p>
@@ -265,10 +487,55 @@ one</td>
 </thead>
 <tbody>
 <tr>
+<td style="text-align: left;"><code>init</code></td>
+<td style="text-align: left;"><em>(none)</em></td>
+<td style="text-align: left;">A model file to start from instead of
+random weights; see <a href="#starting-from-a-model">Starting from a
+model</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>lora</code></td>
+<td style="text-align: left;"><em>(none)</em></td>
+<td style="text-align: left;">Train low-rank adapters on the
+<code>init</code> model instead of its weights, written as a
+<code>peft</code> directory too: <code>{"rank": 16, "alpha": 32}</code>.
+See <a href="#lora">LoRA</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>conversations</code></td>
+<td style="text-align: left;"><em>(none)</em></td>
+<td style="text-align: left;">JSONL files of conversations to train on
+instead of repositories, learning only what the assistant says; needs
+<code>init</code>. See <a href="#training-on-conversations">Training on
+conversations</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>architecture</code></td>
+<td style="text-align: left;"><code>qwen4exp</code></td>
+<td style="text-align: left;"><code>qwen4exp</code> or
+<code>qwen35moe</code>; see <a href="#sizes">Sizes</a></td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>training_size</code></td>
-<td style="text-align: left;"><code>2b</code></td>
+<td style="text-align: left;"><code>1b</code></td>
 <td style="text-align: left;"><code>tiny</code>, <code>smoke</code>,
-<code>0.5b</code>, <code>1b</code> or <code>2b</code></td>
+<code>1b</code>, or any size by its name, such as <code>35B-A4B</code>,
+for either architecture; see <a href="#any-size-by-its-name">Any size,
+by its name</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>moe</code></td>
+<td style="text-align: left;"><em>(per size)</em></td>
+<td style="text-align: left;">The mixture of experts, where it differs
+from the size’s own; see <a href="#mixture-of-experts">Mixture of
+experts</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>mtp</code></td>
+<td style="text-align: left;"><code>true</code></td>
+<td style="text-align: left;">Train a multi-token-prediction head in the
+model; see <a href="#multi-token-prediction">Multi-token
+prediction</a></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>context_size</code></td>
@@ -280,6 +547,13 @@ Accepts <code>8192</code>, <code>8k</code>, <code>1M</code></td>
 <td style="text-align: left;"><code>quantization</code></td>
 <td style="text-align: left;"><code>bf16</code></td>
 <td style="text-align: left;">The weight format written</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>calibration</code></td>
+<td style="text-align: left;"><em>(none)</em></td>
+<td style="text-align: left;">A text the trained model reads before it
+is written, measuring the importance matrix the weights are fitted to;
+required by the formats below three bits</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>vocab_size</code></td>
@@ -328,18 +602,20 @@ Accepts <code>8192</code>, <code>8k</code>, <code>1M</code></td>
 <td style="text-align: left;"><code>epochs</code></td>
 <td style="text-align: left;"><code>1</code></td>
 <td style="text-align: left;">Passes over the corpus, when
-<code>steps</code> is absent</td>
+<code>steps</code> is absent; see <a href="#what-a-run-trains-on">What a
+run trains on</a></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>learning_rate</code></td>
 <td style="text-align: left;"><em>(per size)</em></td>
-<td style="text-align: left;">Peak learning rate</td>
+<td style="text-align: left;">Peak learning rate; <code>2e-5</code> with
+<code>init</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>seed</code></td>
 <td style="text-align: left;"><code>1</code></td>
-<td style="text-align: left;">Weight initialization and batch
-sampling</td>
+<td style="text-align: left;">Weight initialization and the order of the
+training sequences</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>log_every</code></td>
@@ -375,16 +651,16 @@ without training further</td>
 </table>
 <p><code>log_every</code> is in <strong>seconds</strong>, unlike
 <code>eval_every</code> and <code>checkpoint_every</code>. A step is
-seconds at <code>tiny</code> and minutes at <code>2b</code>, so a count
+seconds at <code>tiny</code> and minutes at <code>1b</code>, so a count
 of steps is a different amount of output at every size — and it is worst
 at the size that runs for days, which is the one somebody is watching to
 see that it is still alive. A run prints a line a minute:</p>
 <pre><code>step 47/200  loss 7.6696  lr 9.23e-4  |g| 1.687  2.4k tok/s  elapsed 0d:0h:0m:20s  eta 0d:0h:1m:5s</code></pre>
 <p>The interval is wall-clock and holds <em>inside</em> a step as well
-as between them — at <code>0.5b</code> and <code>2b</code> one step is
-minutes, and a line that waited for a step boundary would not arrive on
-any schedule you could predict. Those lines name the step in flight and
-carry the last finished step’s numbers:</p>
+as between them — at the larger sizes one step is minutes, and a line
+that waited for a step boundary would not arrive on any schedule you
+could predict. Those lines name the step in flight and carry the last
+finished step’s numbers:</p>
 <pre><code>step 1/411527  elapsed 0d:0h:4m:0s</code></pre>
 <p>The estimate is against <strong>tokens</strong>, not against finished
 steps. Tokens are counted as each sequence lands, so it moves during a
@@ -396,6 +672,35 @@ contradicts.</p>
 <p>Whatever the interval, the last step always prints, and its rate is
 the run’s rather than the last minute’s. Validation and checkpoints stay
 on step counts: those are work the run does, not a report on it.</p>
+<h3 id="what-a-run-trains-on">What a run trains on</h3>
+<p>One epoch trains on every token once. The packed tokens are cut into
+sequences of <code>sequence_length</code>, and the sequences are visited
+in an order <code>seed</code> gives; only a remainder shorter than one
+sequence is left out. Every epoch cuts in other places and has an order
+of its own. With <code>steps</code> set, the run stops or goes on to the
+next epoch wherever the steps end. With <a
+href="#weights-and-the-mixture">weights</a> an epoch is as many tokens,
+and some are read more often than others.</p>
+<p>A resumed run carries on at the sequence after its checkpoint’s last.
+If the corpus, its weights or <code>sequence_length</code> have changed
+since, the count no longer means anything: a new epoch starts, and the
+run says so.</p>
+<p><strong>One percent of every source is held back for
+validation</strong> and never trained on: of each repository, of its
+PDFs, and of the Wikipedia slice. Short files are held back whole; a
+long one, such as a PDF or a Wikipedia shard, gives its end. A source of
+less than about 50,000 tokens gives nothing, and a file that shares much
+of its text with another is never chosen: having trained on the other,
+the model would be measured on what it remembers. The choice does not
+depend on <code>seed</code>, so runs that differ only in it are measured
+on the same text.</p>
+<p>Every <code>eval_every</code> steps the run prints the loss on that
+text. With more than one kind of text in the corpus, each has a figure
+of its own:</p>
+<pre><code>  validation loss &lt;all&gt; (code &lt;loss&gt;, prose &lt;loss&gt;, PDF &lt;loss&gt;)</code></pre>
+<p><code>code</code> is everything in the repositories but PDFs, their
+documentation included, and <code>prose</code> is Wikipedia. The first
+figure weighs each by its share of the corpus.</p>
 <h3 id="the-corpus">The corpus</h3>
 <table>
 <colgroup>
@@ -428,6 +733,20 @@ as prose to train on beside the code</td>
 <td style="text-align: left;">Repositories cloned at once</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>near_duplicates</code></td>
+<td style="text-align: left;"><code>0.8</code></td>
+<td style="text-align: left;">How alike two files are from which only
+one is trained on, from <code>0.7</code> to <code>1</code>; see <a
+href="#copies">Copies</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>mixture</code></td>
+<td style="text-align: left;"><em>(by size)</em></td>
+<td style="text-align: left;">The share of the training that is
+<code>code</code>, <code>prose</code> and <code>pdf</code>; see <a
+href="#weights-and-the-mixture">Weights and the mixture</a></td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>max_file_size</code></td>
 <td style="text-align: left;"><code>1048576</code></td>
 <td style="text-align: left;">Largest corpus file read, in bytes</td>
@@ -458,6 +777,57 @@ OSI-approved one, instead of excluding them</td>
 </tr>
 </tbody>
 </table>
+<h4 id="copies">Copies</h4>
+<p>Public repositories hold the same files many times over: vendored
+libraries, licence texts, generated code. A file with the same text as
+another is trained on once. So is one that is nearly the same, such as a
+file with another version in its header.</p>
+<p>How alike two files are is the share of their runs of five words that
+they have in common, whatever the space between the words. From
+<code>near_duplicates</code> on, only one of them is kept: the first by
+the name of its source. A higher value keeps more of them, and at
+<code>1</code> only files that differ in nothing but their spacing are
+left out.</p>
+<p>The run prints how many files it left out and their size, and
+<code>near-duplicates.tsv</code> in the work directory lists each one
+with the file that was kept and how alike they are. A short file that is
+mostly a licence header can count as a copy of another with the same
+header; look there if you miss one. A shard of Wikipedia is compared as
+one file, not by its articles.</p>
+<h4 id="weights-and-the-mixture">Weights and the mixture</h4>
+<p>Without either field, every token of the corpus is trained on equally
+often. <code>weight</code> on a repository changes how often its text is
+read, and <code>mixture</code> says how much of the training is code,
+prose and PDFs:</p>
+<div class="sourceCode" id="cb9"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">mixture</span><span class="kw">:</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">code</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.7</span></span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">prose</span><span class="kw">:</span><span class="at"> </span><span class="fl">0.3</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="fu">repositories</span><span class="kw">:</span></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">url</span><span class="kw">:</span><span class="at"> https://github.com/owner/main-project</span></span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">license</span><span class="kw">:</span><span class="at"> MIT</span></span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">weight</span><span class="kw">:</span><span class="at"> </span><span class="dv">3</span></span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">url</span><span class="kw">:</span><span class="at"> https://github.com/owner/other</span></span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">license</span><span class="kw">:</span><span class="at"> MIT</span></span></code></pre></div>
+<p>A token of <code>main-project</code> is read three times as often as
+one of <code>other</code>, and seven sequences in ten are code. Only
+proportions matter, so <code>7</code> and <code>3</code> say the same as
+<code>0.7</code> and <code>0.3</code>. Every kind of text the corpus has
+needs a share, and <code>0</code> leaves it out. <code>code</code> is
+everything in the repositories but PDFs, as it is for the validation
+loss.</p>
+<p>An epoch is as many tokens as the corpus has, less any kind with a
+share of <code>0</code>. What is drawn more often is read more than once
+in it, and what is drawn less often is not read whole. No token comes
+round again before all the others drawn as often as it have had their
+turn. The run prints the share of each kind and weighted repository, and
+how often an epoch reads it:</p>
+<pre><code>  &lt;name&gt;: &lt;share&gt;% of the training, each token &lt;n&gt; times an epoch</code></pre>
+<p>A small source with a large share is read many times over, and the
+model then learns it by heart.</p>
+<p>Changing a weight or the mixture does not pack the corpus again.
+Validation holds back the same text whatever they are, and weighs each
+kind by its size, so runs with different mixtures can be compared.</p>
 <h3 id="paths">Paths</h3>
 <table>
 <colgroup>
@@ -486,6 +856,22 @@ checkpoints</td>
 style="text-align: left;"><code>&lt;name&gt;-&lt;size&gt;-&lt;format&gt;.gguf</code></td>
 <td style="text-align: left;">Where to write the model</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>moments</code></td>
+<td style="text-align: left;"><code>f32</code></td>
+<td style="text-align: left;">How the optimizer’s two moments are kept:
+<code>f32</code>, or <code>bf16</code> or <code>8bit</code> for less
+memory and smaller checkpoints; see <a href="#smaller-state">Smaller
+state</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>state</code></td>
+<td style="text-align: left;"><code>memory</code></td>
+<td style="text-align: left;">Where the weights, the gradient and the
+optimizer’s moments are while training: <code>memory</code>, or
+<code>disk</code> for files in the work directory; see <a
+href="#larger-than-memory">Larger than memory</a></td>
+</tr>
 </tbody>
 </table>
 <h3 id="the-training-material">The training material</h3>
@@ -506,7 +892,7 @@ licence it is under:</p>
 <tr>
 <td style="text-align: left;"><code>url</code></td>
 <td style="text-align: left;">The source — a Git remote, a local
-repository, a directory of files, or an archive</td>
+repository, a directory of files, an archive, or a PDF</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>license</code></td>
@@ -518,8 +904,27 @@ Required</td>
 <td style="text-align: left;">A branch or tag to clone instead of the
 default. Git sources only</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>weight</code></td>
+<td style="text-align: left;">How often its text is trained on, relative
+to the others’; <code>1</code> when absent. See <a
+href="#weights-and-the-mixture">Weights and the mixture</a></td>
+</tr>
 </tbody>
 </table>
+<p>Files a source holds can be left out with <code>exclude</code>, a
+list of glob patterns beside <code>repositories</code>. A pattern
+without a <code>/</code> matches a file’s name wherever it is
+(<code>*.sh</code>, <code>CHANGELOG*</code>); one with a <code>/</code>
+matches its path inside the source, where <code>*</code> stops at a
+<code>/</code> and <code>**</code> crosses any number of them
+(<code>docs/old/*.md</code>, <code>tests/**</code>). The corpus line
+counts what was excluded, beside what was skipped by name and by
+size:</p>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="fu">exclude</span><span class="kw">:</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="st">&quot;*.sh&quot;</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="st">&quot;vendor/**&quot;</span></span></code></pre></div>
 <p><strong>A source is not always a repository</strong>, and
 <code>orangu-gguf</code> works out which it is by looking rather than
 assuming:</p>
@@ -559,8 +964,51 @@ would be absurd</td>
 <td style="text-align: left;">unpacked into the work directory,
 downloading it first if it is remote</td>
 </tr>
+<tr>
+<td style="text-align: left;"><code>*.pdf</code></td>
+<td style="text-align: left;">its text is trained on; a remote one is
+downloaded into the work directory, a local one is read where it is</td>
+</tr>
 </tbody>
 </table>
+<p>A PDF inside a source is read as its text too, whatever its size on
+disk (<code>max_file_size</code> is for source files). Each PDF’s text
+is extracted once and kept under <code>pdf-text/</code> in the work
+directory; a PDF with no text layer (a scan) is reported and left out. A
+manual in YAML:</p>
+<div class="sourceCode" id="cb12"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="fu">name</span><span class="kw">:</span><span class="at"> postgresql</span></span>
+<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="fu">repositories</span><span class="kw">:</span></span>
+<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">url</span><span class="kw">:</span><span class="at"> https://www.postgresql.org/files/documentation/pdf/19/postgresql-19-US.pdf</span></span>
+<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">license</span><span class="kw">:</span><span class="at"> PostgreSQL</span></span>
+<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">url</span><span class="kw">:</span><span class="at"> https://github.com/postgres/postgres</span></span>
+<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">license</span><span class="kw">:</span><span class="at"> PostgreSQL</span></span></code></pre></div>
+<h4 id="training-from-pdf-files">Training from PDF files</h4>
+<p>A model can be trained from PDF files alone. Put them in a directory
+and name the directory as the source:</p>
+<div class="sourceCode" id="cb13"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;standards&quot;</span><span class="fu">,</span></span>
+<span id="cb13-3"><a href="#cb13-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;vocab_size&quot;</span><span class="fu">:</span> <span class="dv">8192</span><span class="fu">,</span></span>
+<span id="cb13-4"><a href="#cb13-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;allow_any_license&quot;</span><span class="fu">:</span> <span class="kw">true</span><span class="fu">,</span></span>
+<span id="cb13-5"><a href="#cb13-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;repositories&quot;</span><span class="fu">:</span> <span class="ot">[</span></span>
+<span id="cb13-6"><a href="#cb13-6" aria-hidden="true" tabindex="-1"></a>    <span class="fu">{</span> <span class="dt">&quot;url&quot;</span><span class="fu">:</span> <span class="st">&quot;/data/train&quot;</span><span class="fu">,</span> <span class="dt">&quot;license&quot;</span><span class="fu">:</span> <span class="st">&quot;LicenseRef-Proprietary&quot;</span> <span class="fu">}</span></span>
+<span id="cb13-7"><a href="#cb13-7" aria-hidden="true" tabindex="-1"></a>  <span class="ot">]</span></span>
+<span id="cb13-8"><a href="#cb13-8" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>Every <code>*.pdf</code> under the directory is found, however deep,
+and its text is what the tokenizer and the model learn from. Plain text
+and source files in the same directory are trained on beside them.
+Documents such as standards, specifications and books are seldom under
+an OSI-approved licence, so a manifest that trains on them sets
+<code>allow_any_license</code>.</p>
+<p>The PDFs are extracted side by side, and the pages of each one side
+by side, before the tokenizer is trained. The text is kept, so a later
+run starts from it, and a PDF that changes is extracted again. Running
+headers, page numbers and the leader dots of a table of contents are
+left out. Each PDF reports a line as it is extracted, and one line sums
+up the step:</p>
+<pre><code>corpus: /data/train/manual.pdf: &lt;pages&gt; pages, &lt;MiB&gt; MiB of PDF, &lt;MiB&gt; MiB of text in &lt;s&gt; s
+corpus: &lt;n&gt; PDFs, &lt;n&gt; extracted (&lt;MiB&gt; MiB of text) in &lt;s&gt; s, &lt;n&gt; kept from earlier runs</code></pre>
 <p>Files inside a source may be compressed: a <code>.gz</code> or
 <code>.bz2</code> is read through, and what decides whether it is
 training text is the name <em>underneath</em> — <code>main.rs.gz</code>
@@ -603,8 +1051,8 @@ from</h3>
 else — not to follow an instruction, not to explain what it wrote, not
 to write a sentence. Adding <code>wikipedia</code> to the manifest fixes
 that:</p>
-<div class="sourceCode" id="cb8"><pre
-class="sourceCode json"><code class="sourceCode json"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;wikipedia&quot;</span><span class="er">:</span> <span class="fu">{</span> <span class="dt">&quot;language&quot;</span><span class="fu">:</span> <span class="st">&quot;en&quot;</span><span class="fu">,</span> <span class="dt">&quot;max_bytes&quot;</span><span class="fu">:</span> <span class="dv">8589934592</span> <span class="fu">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb15"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;wikipedia&quot;</span><span class="er">:</span> <span class="fu">{</span> <span class="dt">&quot;language&quot;</span><span class="fu">:</span> <span class="st">&quot;en&quot;</span><span class="fu">,</span> <span class="dt">&quot;max_bytes&quot;</span><span class="fu">:</span> <span class="dv">8589934592</span> <span class="fu">}</span></span></code></pre></div>
 <table>
 <colgroup>
 <col style="width: 33%" />
@@ -762,12 +1210,13 @@ own <code>curl</code> licence, and <code>wrk</code> is under a
 <em>modified</em> Apache 2.0. Adding any of them means saying so
 deliberately with <code>allow_any_license</code>.</p>
 <p>The stages, in order:</p>
-<div class="sourceCode" id="cb9"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> contrib/orangu-model</span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./00-smoke.sh</span>       <span class="co"># the whole pipeline, on 20 MB, in about twenty minutes</span></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./10-bf16.sh</span>        <span class="co"># the real run, entirely per corpus.json</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./20-q6_k.sh</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="ex">./30-q4_k_m.sh</span></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="ex">./install.sh</span>        <span class="co"># into the models directory, so the server can see them</span></span></code></pre></div>
+<div class="sourceCode" id="cb16"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> contrib/orangu-model</span>
+<span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./00-smoke.sh</span>       <span class="co"># the whole pipeline, on a small corpus</span></span>
+<span id="cb16-3"><a href="#cb16-3" aria-hidden="true" tabindex="-1"></a><span class="ex">./10-bf16.sh</span>        <span class="co"># the real run, entirely per corpus.json</span></span>
+<span id="cb16-4"><a href="#cb16-4" aria-hidden="true" tabindex="-1"></a><span class="ex">./20-q6_k.sh</span></span>
+<span id="cb16-5"><a href="#cb16-5" aria-hidden="true" tabindex="-1"></a><span class="ex">./30-q4_k_m.sh</span></span>
+<span id="cb16-6"><a href="#cb16-6" aria-hidden="true" tabindex="-1"></a><span class="ex">./install.sh</span>        <span class="co"># into the models directory, so the server can see them</span></span></code></pre></div>
 <p>The scripts hold no settings of their own — everything is in the two
 manifests, so changing the run means editing <code>corpus.json</code>
 rather than hunting through shell. <code>install.sh</code> is the
@@ -791,18 +1240,18 @@ current directory unless you name one.</p>
 Linux kernel alone is over a gigabyte of source at
 <code>--depth 1</code>, and the whole set is several. It is also worth
 being honest about its scale — it is a corpus of hundreds of millions of
-tokens, which is a real training set for <code>smoke</code> and
-<code>0.5b</code>, and short of the budget the <code>2b</code> size
-wants from a single pass (see <strong>Sizes</strong> below).</p>
+tokens, which is a real training set for <code>smoke</code>, and short
+of the budget the <code>1b</code> size wants from a single pass (see
+<strong>Sizes</strong> below).</p>
 <h2 id="the-command-line">The command line</h2>
 <p>There is almost none of it, and that is the point. Training reads the
 manifest:</p>
-<div class="sourceCode" id="cb10"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> corpus.json</span></code></pre></div>
+<div class="sourceCode" id="cb17"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> corpus.json</span></code></pre></div>
 <p>Converting an existing model has no manifest to read, so it takes
 what it needs as arguments:</p>
-<div class="sourceCode" id="cb11"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> <span class="at">-m</span> ./my-model-BF16.gguf <span class="at">-q</span> q4_k_m</span></code></pre></div>
+<div class="sourceCode" id="cb18"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb18-1"><a href="#cb18-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> <span class="at">-m</span> ./my-model-BF16.gguf <span class="at">-q</span> q4_k_m</span></code></pre></div>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -817,13 +1266,35 @@ class="sourceCode sh"><code class="sourceCode bash"><span id="cb11-1"><a href="#
 <tbody>
 <tr>
 <td style="text-align: left;"><code>-m</code>, <code>--model</code></td>
-<td style="text-align: left;">Convert this file instead of training</td>
+<td style="text-align: left;">Convert this file, listed model,
+checkpoint directory or Hugging Face repository instead of training</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>-a</code>,
+<code>--architecture</code></td>
+<td style="text-align: left;">Override the manifest’s architecture for
+this run: <code>qwen4exp</code> or <code>qwen35moe</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>-ts</code>,
 <code>--training-size</code></td>
-<td style="text-align: left;">Override the manifest’s size for this
-run</td>
+<td style="text-align: left;">Override the manifest’s size for this run:
+<code>smoke</code>, or <code>35B-A4B</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--moe KEY=VALUE,...</code></td>
+<td style="text-align: left;">Override parts of the manifest’s mixture
+of experts: <code>experts=16,used=4</code>; see <a
+href="#mixture-of-experts">Mixture of experts</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--mtp</code>,
+<code>--no-mtp</code></td>
+<td style="text-align: left;">Train the model with or without a
+multi-token-prediction head, whatever the manifest says. With
+<code>-m</code>, <code>--no-mtp</code> leaves the source’s head out of
+the file written; see <a href="#multi-token-prediction">Multi-token
+prediction</a></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>-q</code>,
@@ -841,8 +1312,135 @@ run</td>
 <td style="text-align: left;">Override where the model is written</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>--imatrix FILE</code></td>
+<td style="text-align: left;">Fit the quantization to an importance
+matrix: a file, or a Hugging Face repository that publishes one</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--calibration FILE</code></td>
+<td style="text-align: left;">Measure an importance matrix over this
+text and fit the quantization to it; with <code>-q auto</code>, also the
+text its KL is measured over</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--imatrix-out FILE</code></td>
+<td style="text-align: left;">With <code>--calibration</code>, write the
+measured matrix here and stop</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--max-size SIZE</code></td>
+<td style="text-align: left;">With <code>-q auto</code>, the most bytes
+of weights the file may take</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--max-kl NATS</code></td>
+<td style="text-align: left;">With <code>-q auto</code>, the most KL
+from the source over the calibration text, in nats</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--kl-chunks N</code></td>
+<td style="text-align: left;">With <code>-q auto</code> or
+<code>--kl</code>, the chunks of 512 tokens of the text that KL is
+measured over</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>--tensor-type PATTERN=TYPE</code></td>
+<td style="text-align: left;">Write tensors whose name matches
+<code>PATTERN</code> as <code>TYPE</code> (repeatable)</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>--list-quantizations</code></td>
 <td style="text-align: left;">Print the weight formats and exit</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--dump MODEL</code></td>
+<td style="text-align: left;">Print a model file’s metadata and tensor
+table</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--hash MODEL</code></td>
+<td style="text-align: left;">Print a SHA-256 of every tensor’s stored
+bytes</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--compare A B</code></td>
+<td style="text-align: left;">Compare two model files; exits non-zero
+when they differ</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--split-max-size SIZE</code>,
+<code>--split-max-tensors N</code></td>
+<td style="text-align: left;">Write the model as shards; see <a
+href="#shards-and-metadata">Shards and metadata</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--keep-split</code></td>
+<td style="text-align: left;">Write a shard set cut where the source set
+is cut</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--merge FIRST</code></td>
+<td style="text-align: left;">Join a shard set into one file</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--set</code>, <code>--delete</code>,
+<code>--override-kv</code></td>
+<td style="text-align: left;">Change metadata, in place or in the file
+written</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--pure</code></td>
+<td style="text-align: left;">Quantize every tensor that may be to the
+format’s base type</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--allow-requantize</code></td>
+<td style="text-align: left;">Accept a quantized source</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--worker</code></td>
+<td style="text-align: left;">Join the <code>[workers]</code> channel as
+a gguf node; see <a href="#several-machines">Several machines</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--channel</code></td>
+<td style="text-align: left;">List the channel’s nodes, servers and gguf
+nodes</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--config FILE</code></td>
+<td style="text-align: left;">Read this file instead of
+<code>orangu-gguf.conf</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--perplexity TEXT</code></td>
+<td style="text-align: left;">Print the perplexity of the
+<code>-m</code> model over the text, divided over the channel’s gguf
+nodes when there are any</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--kl SOURCE CANDIDATE</code></td>
+<td style="text-align: left;">Print how far one file’s predictions are
+from another’s over <code>--text</code>, divided the same way; see <a
+href="#comparing-the-answers">Comparing the answers</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--text FILE</code></td>
+<td style="text-align: left;">With <code>--kl</code>, the text both
+models read</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--device DEVICE</code></td>
+<td style="text-align: left;">Where <code>--kl</code>,
+<code>--perplexity</code>, <code>-q auto</code> and
+<code>--calibration</code> read the models; see <a
+href="#where-models-are-read">Where models are read</a></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--kl-save</code></td>
+<td style="text-align: left;">With <code>--kl</code>, record the result
+in the candidate’s metadata</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>-s</code>,
@@ -852,10 +1450,13 @@ exit</td>
 </tr>
 </tbody>
 </table>
-<p>The four overrides exist for the one-off — trying <code>0.5b</code>
-before committing to <code>2b</code>, or writing a second quantization
+<p>The overrides exist for the one-off — trying <code>smoke</code>
+before committing to <code>1b</code>, or writing a second quantization
 of a model you already have. Anything you want to keep belongs in the
-manifest, where the next run will still find it. <code>-ts</code> and
+manifest, where the next run will still find it. The file name carries
+the size but not the architecture or the multi-token-prediction head, so
+give <code>-a</code>, <code>--moe</code> and <code>--no-mtp</code> runs
+of one manifest an <code>-o</code> of their own. <code>-ts</code> and
 <code>-cs</code> are two letters behind a single dash, which most tools
 read as two separate short flags; they are accepted here anyway, in both
 the <code>-ts 1b</code> and <code>-ts=1b</code> spellings, alongside the
@@ -866,119 +1467,1145 @@ bash/zsh/fish/PowerShell completion script for the shell detected from
 Shell completions chapter). It completes the manifest with
 <code>.json</code> files, <code>-m</code> with <code>.gguf</code> files,
 <code>-q</code> with the weight formats (by shelling back out to
-<code>orangu-gguf --list-quantizations</code>), <code>-o</code> and
-<code>--flamegraph</code> with files, and offers
-<code>-ts</code>/<code>-cs</code> alongside their long forms:</p>
-<div class="sourceCode" id="cb12"><pre
-class="sourceCode sh"><code class="sourceCode bash"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="co"># bash — add to ~/.bashrc:</span></span>
-<span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="bu">eval</span> <span class="st">&quot;</span><span class="va">$(</span><span class="ex">orangu-gguf</span> <span class="at">-s</span><span class="va">)</span><span class="st">&quot;</span></span>
-<span id="cb12-3"><a href="#cb12-3" aria-hidden="true" tabindex="-1"></a><span class="co"># zsh — write once to your fpath directory:</span></span>
-<span id="cb12-4"><a href="#cb12-4" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> <span class="at">-s</span> <span class="op">&gt;</span> ~/.zsh/completions/_orangu-gguf</span>
-<span id="cb12-5"><a href="#cb12-5" aria-hidden="true" tabindex="-1"></a><span class="co"># fish — add to ~/.config/fish/config.fish:</span></span>
-<span id="cb12-6"><a href="#cb12-6" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> <span class="at">-s</span> <span class="kw">|</span> <span class="bu">source</span></span>
-<span id="cb12-7"><a href="#cb12-7" aria-hidden="true" tabindex="-1"></a><span class="co"># PowerShell — add to $PROFILE:</span></span>
-<span id="cb12-8"><a href="#cb12-8" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> <span class="at">-s</span> <span class="kw">|</span> <span class="ex">Out-String</span> <span class="kw">|</span> <span class="ex">Invoke-Expression</span></span></code></pre></div>
+<code>orangu-gguf --list-quantizations</code>), <code>-o</code>,
+<code>--imatrix</code> and <code>--flamegraph</code> with files, and
+offers <code>-ts</code>/<code>-cs</code> alongside their long forms:</p>
+<div class="sourceCode" id="cb19"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb19-1"><a href="#cb19-1" aria-hidden="true" tabindex="-1"></a><span class="co"># bash — add to ~/.bashrc:</span></span>
+<span id="cb19-2"><a href="#cb19-2" aria-hidden="true" tabindex="-1"></a><span class="bu">eval</span> <span class="st">&quot;</span><span class="va">$(SHELL</span><span class="op">=</span>bash <span class="ex">orangu-gguf</span> <span class="at">-s</span><span class="va">)</span><span class="st">&quot;</span></span>
+<span id="cb19-3"><a href="#cb19-3" aria-hidden="true" tabindex="-1"></a><span class="co"># zsh — write once to a directory on fpath:</span></span>
+<span id="cb19-4"><a href="#cb19-4" aria-hidden="true" tabindex="-1"></a><span class="fu">mkdir</span> <span class="at">-p</span> ~/.zsh/completions</span>
+<span id="cb19-5"><a href="#cb19-5" aria-hidden="true" tabindex="-1"></a><span class="va">SHELL</span><span class="op">=</span>zsh <span class="ex">orangu-gguf</span> <span class="at">-s</span> <span class="op">&gt;</span> ~/.zsh/completions/_orangu-gguf</span>
+<span id="cb19-6"><a href="#cb19-6" aria-hidden="true" tabindex="-1"></a><span class="co"># In ~/.zshrc, add the directory before initializing completion:</span></span>
+<span id="cb19-7"><a href="#cb19-7" aria-hidden="true" tabindex="-1"></a><span class="co"># fpath=(~/.zsh/completions $fpath)</span></span>
+<span id="cb19-8"><a href="#cb19-8" aria-hidden="true" tabindex="-1"></a><span class="co"># autoload -Uz compinit &amp;&amp; compinit</span></span>
+<span id="cb19-9"><a href="#cb19-9" aria-hidden="true" tabindex="-1"></a><span class="co"># fish — add to ~/.config/fish/config.fish:</span></span>
+<span id="cb19-10"><a href="#cb19-10" aria-hidden="true" tabindex="-1"></a><span class="fu">env</span> SHELL=fish orangu-gguf <span class="at">-s</span> <span class="kw">|</span> <span class="bu">source</span></span>
+<span id="cb19-11"><a href="#cb19-11" aria-hidden="true" tabindex="-1"></a><span class="co"># PowerShell — add to $PROFILE:</span></span>
+<span id="cb19-12"><a href="#cb19-12" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> <span class="at">-s</span> <span class="kw">|</span> <span class="ex">Out-String</span> <span class="kw">|</span> <span class="ex">Invoke-Expression</span></span></code></pre></div>
+<h2 id="converting-a-hugging-face-checkpoint">Converting a Hugging Face
+checkpoint</h2>
+<p>A Hugging Face checkpoint — <code>config.json</code>,
+<code>tokenizer.json</code>, <code>tokenizer_config.json</code> and the
+<code>*.safetensors</code> weights, one file or a shard set with its
+<code>model.safetensors.index.json</code> — converts the same way a GGUF
+file does. Name the repository:</p>
+<div class="sourceCode" id="cb20"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb20-1"><a href="#cb20-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> <span class="at">-m</span> Qwen/Qwen3-0.6B <span class="at">-q</span> bf16</span></code></pre></div>
+<p>It is looked for in the models directory —
+<code>[orangu-gguf].models</code> in <code>orangu-gguf.conf</code>, else
+the one <code>orangu-server</code> serves from
+(<code>[orangu-server].models</code> in <code>orangu-server.conf</code>)
+— and downloaded there when it is not, in the same layout
+<code>orangu-server download</code> uses, so a second conversion of the
+same model fetches nothing. A local checkpoint directory works too:
+<code>orangu-gguf -m ./Qwen3-0.6B -q bf16</code>.</p>
+<p>The file is written to
+<code>&lt;models&gt;/orangu-converted/&lt;name&gt;-&lt;format&gt;.gguf</code>,
+where <code>orangu-server list</code> shows it as
+<code>&lt;name&gt;-&lt;format&gt;</code> and the server serves it by
+that name; <code>-o</code> writes it elsewhere.</p>
+<p><code>-m</code> takes, in this order: a model file; a model
+<code>orangu-server list</code> shows, by <code>MODEL</code> name or
+<code>NR</code>; a checkpoint directory; a Hugging Face repository.</p>
+<p>An FP8 checkpoint converts too. Each <code>F8_E4M3</code> or
+<code>F8_E5M2</code> weight is read multiplied by its scales: a
+<code>weight_scale_inv</code> of one scale per block, or a
+<code>weight_scale</code> (or <code>.scale</code>, or
+<code>.qscale_weight</code>) of one scale for the weight, one per row,
+or one per block. Scales may be floats or <code>F8_E8M0</code>
+exponents, which some checkpoints store as plain bytes. The activation
+scales (<code>input_scale</code>) only matter when running in FP8 and
+are not written. The file is written in the weight format
+<code>-q</code> asks for, as from any other checkpoint.</p>
+<p>The routed experts of DeepSeek V4, V4.1 and Kimi K3 are published as
+packed four-bit floats (FP4), with a scale per 32 values. A quantized
+file keeps them as they are, in GGUF’s <code>MXFP4</code>, wherever the
+format asked for would give that tensor a type of the same size or
+larger: the values are the published ones to the bit. A format smaller
+than that quantizes them, and <code>F32</code>, <code>F16</code> and
+<code>BF16</code> write them out as floats, so such a file can be
+calibrated and quantized again.</p>
+<p>MiniMax-M3’s experts are FP4 as well, with an eight-bit scale per 16
+values, and are kept the same way as <code>NVFP4</code>. Each of their
+matrices also has one scale of its own, which every format holds beside
+the stack (<code>blk.N.ffn_*_exps.scale</code>).</p>
+<p>Architectures converted:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Checkpoint</th>
+<th style="text-align: left;">Written as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>LlamaForCausalLM</code>,
+<code>LLaMAForCausalLM</code>, <code>MistralForCausalLM</code></td>
+<td style="text-align: left;"><code>llama</code></td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>Mistral3ForConditionalGeneration</code>,
+<code>Ministral3ForCausalLM</code></td>
+<td style="text-align: left;"><code>mistral3</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GraniteForCausalLM</code></td>
+<td style="text-align: left;"><code>granite</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Qwen2ForCausalLM</code></td>
+<td style="text-align: left;"><code>qwen2</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Qwen3ForCausalLM</code></td>
+<td style="text-align: left;"><code>qwen3</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Qwen3MoeForCausalLM</code></td>
+<td style="text-align: left;"><code>qwen3moe</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Phi3ForCausalLM</code></td>
+<td style="text-align: left;"><code>phi3</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Gemma2ForCausalLM</code></td>
+<td style="text-align: left;"><code>gemma2</code></td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>Gemma3ForConditionalGeneration</code>,
+<code>Gemma3ForCausalLM</code></td>
+<td style="text-align: left;"><code>gemma3</code></td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>Gemma4ForConditionalGeneration</code>,
+<code>Gemma4ForCausalLM</code></td>
+<td style="text-align: left;"><code>gemma4</code></td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>Qwen3_5ForConditionalGeneration</code>,
+<code>Qwen3_5ForCausalLM</code></td>
+<td style="text-align: left;"><code>qwen35</code></td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>Qwen3_5MoeForConditionalGeneration</code>,
+<code>Qwen3_5MoeForCausalLM</code></td>
+<td style="text-align: left;"><code>qwen35moe</code></td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>Qwen4ExpForConditionalGeneration</code>,
+<code>Qwen4ExpForCausalLM</code></td>
+<td style="text-align: left;"><code>qwen4exp</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>BailingMoeV3ForCausalLM</code></td>
+<td style="text-align: left;"><code>bailingmoe3</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>DeepseekV4ForCausalLM</code></td>
+<td style="text-align: left;"><code>deepseek4</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>DeepseekV41ForCausalLM</code></td>
+<td style="text-align: left;"><code>deepseek41</code></td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>KimiK3ForConditionalGeneration</code></td>
+<td style="text-align: left;"><code>kimi-k3</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>Qwen3NextForCausalLM</code></td>
+<td style="text-align: left;"><code>qwen3next</code></td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>MiniMaxM3SparseForConditionalGeneration</code>,
+<code>MiniMaxM3SparseForCausalLM</code></td>
+<td style="text-align: left;"><code>minimax-m3</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GlmMoeDsaForCausalLM</code></td>
+<td style="text-align: left;"><code>glm-dsa</code></td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>Glm5NextForConditionalGeneration</code></td>
+<td style="text-align: left;"><code>glm5-next</code></td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>MistralLarge4ForConditionalGeneration</code></td>
+<td style="text-align: left;"><code>mistral-large4</code></td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>WhisperForConditionalGeneration</code></td>
+<td style="text-align: left;"><code>whisper</code></td>
+</tr>
+</tbody>
+</table>
+<p>Any other is refused by name. So is a checkpoint tensor the converter
+has no place for, rather than being left out of a file that would then
+load and answer wrong.</p>
+<p>The exception is a vision tower: it is a file of its own, so the
+conversion leaves it out. The draft heads of DeepSeek V4 and V4.1 and of
+Qwen3-Next (<code>mtp.*</code>) and the draft model of Mistral Large 4
+(<code>mtp_dspark.*</code>) are left out as well.</p>
+<p>Mistral Large 4’s settings are read from its
+<code>params.json</code>, which goes with the names its weights
+have.</p>
+<p>DeepSeek V4, V4.1 and Kimi K3 are published without a chat template,
+so the file has none.
+<code>--override-kv tokenizer.chat_template=str:TEMPLATE</code> writes
+one.</p>
+<p>A <code>Qwen3_5</code>, <code>Qwen3_5Moe</code>,
+<code>Qwen4Exp</code>, <code>GlmMoeDsa</code> or <code>Glm5Next</code>
+checkpoint’s multi-token-prediction head is written into the same file
+as the model, as its last block; <code>--no-mtp</code> leaves it out.
+See <a href="#multi-token-prediction">Multi-token prediction</a>.</p>
+<p>The tokenizer is BPE: byte-level (GPT-2 style), or with byte fallback
+(<code>▁</code> for a space, <code>&lt;0xNN&gt;</code> tokens) as Gemma
+writes it. Kimi K3’s <code>tiktoken.model</code> is written as a
+byte-level one. A byte-level tokenizer’s pre-tokenizer — how text is cut
+into words before merging — is recognised from its definition in
+<code>tokenizer.json</code>, and one that is not recognised is an error
+rather than a guess, since a wrong guess tokenizes every prompt slightly
+differently from how the model was trained. The special tokens, whether
+BOS and EOS are added, and the chat template come from
+<code>tokenizer.json</code>’s post-processor, then
+<code>tokenizer_config.json</code>, then <code>config.json</code>, in
+that order of authority. A token <code>tokenizer_config.json</code> adds
+that <code>tokenizer.json</code> lacks is written too.
+<code>add_bos_token</code> and <code>add_eos_token</code> are always
+written: with nothing in the checkpoint asking for them, the tokenizer
+adds neither, and the file says so. A turn that ends on a token other
+than EOS — <code>&lt;|end|&gt;</code>, <code>&lt;turn|&gt;</code> — is
+written as <code>tokenizer.ggml.eot_token_id</code>, from
+<code>tokenizer_config.json</code>’s <code>eot_token</code> or the first
+stop token in <code>generation_config.json</code>, so the server stops
+at the end of the turn. The sampling defaults in
+<code>generation_config.json</code> are written as
+<code>general.sampling.*</code>.</p>
+<p>The licence in the model card’s front matter (<code>README.md</code>)
+is written as <code>general.license</code> when the card is there.</p>
+<p><code>--compare</code> is how a conversion is checked. Two files of
+the same model at the same weight format hold the same bytes in every
+tensor; where the formats differ, the largest difference between the
+values read back is printed instead, as a share of the largest value —
+the format’s rounding when the weights are the same, and far more when
+they are not. Every metadata key that differs, or is on one side only,
+is named, and for a list the first entry that differs. Both sides are
+files, or models by the name <code>orangu-server list</code> shows:</p>
+<div class="sourceCode" id="cb21"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb21-1"><a href="#cb21-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> <span class="at">--compare</span> SmolLM2-360M-Instruct-F16 bartowski/SmolLM2-360M-Instruct-GGUF:F16</span></code></pre></div>
+<h3 id="comparing-the-answers">Comparing the answers</h3>
+<p><code>--compare</code> says how far the weights of two files are
+apart. <code>--kl</code> says what that does to the model: both files
+read the same text, and what each predicts for the next token is
+compared at every token.</p>
+<div class="sourceCode" id="cb22"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb22-1"><a href="#cb22-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> <span class="at">--kl</span> my-model-BF16.gguf my-model-Q4_K_M.gguf <span class="at">--text</span> sample.txt</span></code></pre></div>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Line</th>
+<th style="text-align: left;">What it says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>KL</code></td>
+<td style="text-align: left;">How far the candidate’s predictions are
+from the source’s on average, in nats, and the range the true value lies
+in with 95% certainty for text like this</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>99th percentile</code></td>
+<td style="text-align: left;">The KL that one token in a hundred
+exceeds: the few places where the file is far off</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>top-1 agreement</code></td>
+<td style="text-align: left;">How often both find the same token
+likeliest</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>perplexity</code></td>
+<td style="text-align: left;">The candidate’s and the source’s own
+perplexity over the text, scored as <code>--perplexity</code> does</td>
+</tr>
+</tbody>
+</table>
+<p>A file compared with itself gives a KL of exactly zero. The KL is the
+number to compare formats by. Perplexity measures how well a model
+predicts the text, so a quantized file can score better than its source
+by luck; it cannot have a lower KL than zero.</p>
+<p>The text is read in chunks of 512 tokens, all of it, or the last
+<code>--kl-chunks</code> of them. Two files are only comparable over the
+same text and the same chunks. Use text of the kind the model will read,
+and not the text its importance matrix was measured on, which flatters
+the file. Both models are open at the same time, and are read on the
+card when there is one. Files with different vocabularies are refused,
+and so is a file whose predictions are not finite numbers.</p>
+<p><code>--kl-save</code> records the result in the candidate, in place
+of an earlier one. When the header has no room for it, the file is
+rewritten beside itself, which needs its size in free space. Quantizing
+the file again leaves the keys out.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Key</th>
+<th style="text-align: left;">What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>quantize.eval.source</code>,
+<code>quantize.eval.text</code></td>
+<td style="text-align: left;">Names of the source file and of the
+text</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>quantize.eval.chunks</code>,
+<code>quantize.eval.tokens</code></td>
+<td style="text-align: left;">Chunks and tokens read</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>quantize.eval.kl</code></td>
+<td style="text-align: left;">Mean KL</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>quantize.eval.kl_low</code>,
+<code>quantize.eval.kl_high</code></td>
+<td style="text-align: left;">Its 95% interval; left out for a single
+chunk</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>quantize.eval.kl_99th_percentile</code></td>
+<td style="text-align: left;">The KL that one token in a hundred
+exceeds</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>quantize.eval.top1_agreement</code></td>
+<td style="text-align: left;">Share of tokens where both find the same
+token likeliest</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>quantize.eval.perplexity</code>,
+<code>quantize.eval.perplexity_source</code></td>
+<td style="text-align: left;">Both perplexities</td>
+</tr>
+</tbody>
+</table>
+<h3 id="where-models-are-read">Where models are read</h3>
+<p><code>--kl</code>, <code>--perplexity</code>, <code>-q auto</code>
+and <code>--calibration</code> read models on the card
+<code>orangu-server</code> would choose, or on the CPU when there is
+none. Each prints where it reads. A model is read on the card when its
+weights fit the card’s free memory, and on the CPU otherwise. A
+mixture’s routed experts stay in the computer’s memory and do not count.
+For <code>--kl</code> the candidate is placed first. When the source
+does not fit beside it, the source is read on the CPU at the same time;
+the figures then include the difference between the two devices.
+<code>--device cpu</code> leaves it out.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"><code>--device</code></th>
+<th style="text-align: left;">Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>auto</code></td>
+<td style="text-align: left;">The best card, else the CPU; the
+default</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>cpu</code></td>
+<td style="text-align: left;">The CPU</td>
+</tr>
+<tr>
+<td style="text-align: left;">a number or a part of a name</td>
+<td style="text-align: left;">That card</td>
+</tr>
+</tbody>
+</table>
+<p><strong>Compare numbers from the same device only.</strong> A card
+and a CPU multiply the same weights with different kernels, which round
+differently, and by different amounts for each weight format. A format
+can measure closer to its source on one than on the other.
+<code>cpu</code> gives the same bits on every machine with the same kind
+of CPU; use it where a result has to be repeated exactly. An importance
+matrix differs little between the two: both count the same rows, and the
+sums differ by the rounding alone.</p>
+<p>On a channel, every node reads on its own best device, or on its CPU
+when the run asks for <code>cpu</code>.</p>
 <h2 id="sizes">Sizes</h2>
-<p>Five sizes, sharing one vocabulary, so a tokenizer trained once
-carries across all of them. The parameter counts are for the default
-32,768-token vocabulary; a smaller one takes two tensors down with it,
-which is most of what <code>tiny</code> is.</p>
+<p>Both architectures come in the same three named sizes, and in <a
+href="#any-size-by-its-name">any other size</a> by its parameter counts;
+all share one vocabulary, so a tokenizer trained once carries across
+them. Every model is a mixture of experts, so it has two counts: all its
+parameters, and the ones <strong>active</strong> for a token, which
+leave out the experts the token is not sent to. A model’s name gives
+both, <code>35B-A4B</code> being 35 billion parameters of which 4
+billion are active. The parameter counts in the tables are for the
+default 32,768-token vocabulary; a smaller one takes two tensors down
+with it, which is most of what <code>tiny</code> is. They leave out the
+<a href="#multi-token-prediction">multi-token-prediction head</a>, which
+adds about one block.</p>
 <p>Every hidden and feed-forward width is a multiple of
 <strong>256</strong>, and that is a requirement rather than a
 preference: 256 is the K-quants’ super-block, and a row length it does
 not divide cannot be a K-quant at all. The feed-forward <em>down</em>
 projection is the one that decides it, because its row length is the
 feed-forward width rather than the hidden one.</p>
+<h3 id="qwen4exp-the-default"><code>qwen4exp</code>, the default</h3>
+<p>A hybrid of attention and the gated delta rule, three delta-rule
+blocks to one attention block, with routed experts in every
+feed-forward:</p>
+<ul>
+<li><strong>Hyper-connections.</strong> The residual is several streams
+wide; each sub-layer reads a learned mix of them and writes back into
+each with a learned weight.</li>
+<li><strong>Gated attention</strong> with partial rotary positions, and
+a <strong>sparse-attention indexer</strong> on every attention block
+that picks which earlier blocks of positions a query reads once the
+context passes its budget.</li>
+<li><strong>The gated delta rule</strong>: a short causal convolution,
+then a recurrent state per value head, with a learned decay and step
+size.</li>
+<li><strong>Routed experts</strong> behind a softmax router, with a
+shared expert beside them, trained with a load-balancing term.</li>
+<li><strong>An n-gram hash embedding</strong> on block 1: each token and
+its predecessors hashed into a table, gated into the streams.</li>
+</ul>
 <table style="width:100%;">
 <colgroup>
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
-<col style="width: 14%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
+<col style="width: 11%" />
 </colgroup>
 <thead>
 <tr>
 <th style="text-align: left;">Size</th>
 <th style="text-align: right;">Hidden</th>
-<th style="text-align: right;">Feed-forward</th>
+<th style="text-align: right;">Streams</th>
 <th style="text-align: right;">Blocks</th>
 <th style="text-align: right;">Heads</th>
 <th style="text-align: right;">KV heads</th>
-<th style="text-align: right;">Parameters</th>
+<th style="text-align: right;">Experts (used)</th>
+<th style="text-align: right;">Expert width</th>
+<th style="text-align: left;">Parameters</th>
 </tr>
 </thead>
 <tbody>
 <tr>
 <td style="text-align: left;"><code>tiny</code></td>
 <td style="text-align: right;">256</td>
-<td style="text-align: right;">768</td>
+<td style="text-align: right;">2</td>
 <td style="text-align: right;">4</td>
 <td style="text-align: right;">4</td>
-<td style="text-align: right;">4</td>
-<td style="text-align: right;">~20M</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">8 (2)</td>
+<td style="text-align: right;">256</td>
+<td style="text-align: left;">28M-A23M</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>smoke</code></td>
 <td style="text-align: right;">768</td>
-<td style="text-align: right;">2048</td>
+<td style="text-align: right;">2</td>
 <td style="text-align: right;">8</td>
 <td style="text-align: right;">6</td>
 <td style="text-align: right;">2</td>
-<td style="text-align: right;">~100M</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>0.5b</code></td>
-<td style="text-align: right;">1280</td>
-<td style="text-align: right;">3584</td>
-<td style="text-align: right;">24</td>
-<td style="text-align: right;">10</td>
-<td style="text-align: right;">5</td>
-<td style="text-align: right;">~0.53B</td>
+<td style="text-align: right;">16 (4)</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: left;">246M-A133M</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>1b</code></td>
-<td style="text-align: right;">1536</td>
-<td style="text-align: right;">5632</td>
-<td style="text-align: right;">28</td>
-<td style="text-align: right;">12</td>
-<td style="text-align: right;">6</td>
-<td style="text-align: right;">~1.0B</td>
-</tr>
-<tr>
-<td style="text-align: left;"><code>2b</code></td>
-<td style="text-align: right;">2048</td>
-<td style="text-align: right;">8192</td>
-<td style="text-align: right;">30</td>
+<td style="text-align: right;">1024</td>
+<td style="text-align: right;">4</td>
 <td style="text-align: right;">16</td>
 <td style="text-align: right;">8</td>
-<td style="text-align: right;">~2.0B</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">32 (4)</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: left;">1.1B-A368M</td>
 </tr>
 </tbody>
 </table>
+<h3 id="qwen35moe"><code>qwen35moe</code></h3>
+<p>The same hybrid on an ordinary residual: attention and the gated
+delta rule in the same three-to-one pattern, and the same routed experts
+in every feed-forward. Each sub-layer reads an RMSNorm of the one
+residual stream and is added back to it, and an output norm precedes the
+output projection. It has no hyper-connections, no sparse-attention
+indexer and no n-gram hash embedding, so an attention block always reads
+every earlier position. The delta rule’s output gate is a SiLU, where
+<code>qwen4exp</code>’s is a sigmoid.</p>
+<table>
+<colgroup>
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+<col style="width: 12%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Size</th>
+<th style="text-align: right;">Hidden</th>
+<th style="text-align: right;">Blocks</th>
+<th style="text-align: right;">Heads</th>
+<th style="text-align: right;">KV heads</th>
+<th style="text-align: right;">Experts (used)</th>
+<th style="text-align: right;">Expert width</th>
+<th style="text-align: left;">Parameters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>tiny</code></td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">8 (2)</td>
+<td style="text-align: right;">256</td>
+<td style="text-align: left;">25M-A20M</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>smoke</code></td>
+<td style="text-align: right;">768</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">6</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">16 (4)</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: left;">234M-A121M</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>1b</code></td>
+<td style="text-align: right;">1024</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">32 (4)</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: left;">1B-A335M</td>
+</tr>
+</tbody>
+</table>
+<h3 id="any-size-by-its-name">Any size, by its name</h3>
+<p><code>training_size</code> also takes the size itself, for either
+architecture: all the parameters, then <code>-A</code> and the active
+ones, each with <code>M</code>, <code>B</code> or <code>T</code>.</p>
+<div class="sourceCode" id="cb23"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb23-1"><a href="#cb23-1" aria-hidden="true" tabindex="-1"></a><span class="fu">training_size</span><span class="kw">:</span><span class="at"> 35B-A4B</span></span></code></pre></div>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Written</th>
+<th style="text-align: left;">Trains</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>35B-A4B</code></td>
+<td style="text-align: left;">35 billion parameters, 4 billion active
+for a token</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>1.5B-A400M</code></td>
+<td style="text-align: left;">1.5 billion, 400 million active</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>7B</code></td>
+<td style="text-align: left;">7 billion, with the active count a model
+of that size usually has</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>35b-a4b</code>,
+<code>35B-A4B-GGUF</code></td>
+<td style="text-align: left;">The same as <code>35B-A4B</code></td>
+</tr>
+</tbody>
+</table>
+<p>The trainer finds the width, the depth and the mixture of experts
+that have those counts, each within 1.5%. Of the shapes that do, it
+takes the one most like other models of that size, with the parameters
+that belong together kept in proportion. The same name, architecture and
+vocabulary give the same shape every time. What <code>moe</code> names
+is kept as it is and the rest is found around it. A size that no shape
+has is refused, and the nearest one that has is named: the vocabulary
+and the smallest blocks set a floor of some twenty million parameters,
+and a small active count needs a large share of the model to be
+experts.</p>
+<p>The run’s header prints the shape before anything is fetched:</p>
+<pre><code>model       35B-A4B qwen4exp, context 262144
+parameters  34906551680, 3952588160 of them active for a token
+blocks      40 of them 2048 wide, 16 heads
+experts     8 of 131 a token, 1024 wide, beside a shared one 2048 wide</code></pre>
+<p>The counts leave out the <a
+href="#multi-token-prediction">multi-token-prediction head</a>, so a
+model has one name with and without it. The name becomes part of
+<code>general.name</code> and of the file,
+<code>&lt;name&gt;-35B-A4B-BF16.gguf</code>, and is
+<code>general.size_label</code>. <code>--dump</code> counts any GGUF
+file the same way.</p>
+<p>A corpus too small for the vocabulary asked for leaves the model with
+fewer tokens, and the shape is then found over those.</p>
+<h3 id="mixture-of-experts">Mixture of experts</h3>
+<p>Every block’s feed-forward, in either architecture, is a mixture of
+experts: a router sends each token to a few of the block’s experts, and
+a shared expert takes every token. The tables above give each size’s own
+mixture. <code>moe</code> in the manifest changes it, and a key left out
+keeps the size’s value:</p>
+<div class="sourceCode" id="cb25"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb25-1"><a href="#cb25-1" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;training_size&quot;</span><span class="er">:</span> <span class="st">&quot;1b&quot;</span><span class="er">,</span></span>
+<span id="cb25-2"><a href="#cb25-2" aria-hidden="true" tabindex="-1"></a><span class="st">&quot;moe&quot;</span><span class="er">:</span> <span class="fu">{</span> <span class="dt">&quot;experts&quot;</span><span class="fu">:</span> <span class="dv">64</span><span class="fu">,</span> <span class="dt">&quot;used&quot;</span><span class="fu">:</span> <span class="dv">4</span><span class="fu">,</span> <span class="dt">&quot;width&quot;</span><span class="fu">:</span> <span class="dv">512</span><span class="fu">,</span> <span class="dt">&quot;shared_width&quot;</span><span class="fu">:</span> <span class="dv">1024</span><span class="fu">,</span> <span class="dt">&quot;balance&quot;</span><span class="fu">:</span> <span class="fl">0.001</span> <span class="fu">}</span></span></code></pre></div>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+<col style="width: 20%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Key</th>
+<th style="text-align: right;"><code>tiny</code></th>
+<th style="text-align: right;"><code>smoke</code></th>
+<th style="text-align: right;"><code>1b</code></th>
+<th style="text-align: left;">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>experts</code></td>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">32</td>
+<td style="text-align: left;">Routed experts in each block, from 2 to
+512</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>used</code></td>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">4</td>
+<td style="text-align: left;">Experts each token is sent to, at most
+<code>experts</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>width</code></td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: left;">A routed expert’s hidden width, a multiple
+of 256</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>shared_width</code></td>
+<td style="text-align: right;">256</td>
+<td style="text-align: right;">512</td>
+<td style="text-align: right;">1024</td>
+<td style="text-align: left;">The shared expert’s hidden width, a
+multiple of 256</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>balance</code></td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: right;">0.001</td>
+<td style="text-align: left;">The weight of the load-balancing term;
+<code>0</code> turns it off</td>
+</tr>
+</tbody>
+</table>
+<p>With a size given by its name, such as <code>35B-A4B</code>, a key
+left out is chosen to reach the counts.</p>
+<p><code>--moe</code> changes the same keys for one run, over whatever
+the manifest says:</p>
+<div class="sourceCode" id="cb26"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb26-1"><a href="#cb26-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> manifest.json <span class="at">-ts</span> smoke <span class="at">--moe</span> experts=32,used=2 <span class="at">-o</span> smoke-32x2.gguf</span></code></pre></div>
+<p>What each one costs:</p>
+<ul>
+<li><strong><code>experts</code></strong> adds parameters. A token still
+passes through only <code>used</code> of them, so serving does no more
+arithmetic for it; a training step does take longer, because it updates
+every parameter whatever the tokens used, and the smaller the batch the
+more that counts. Each expert is 3 × hidden × <code>width</code>
+parameters in every block, and training holds four numbers for each
+parameter, so it is memory that limits it. Each expert also sees a
+smaller part of the corpus, so more of them need more text.</li>
+<li><strong><code>used</code></strong> adds work to every token, in
+training and in serving, and no parameters.</li>
+<li><strong><code>width</code></strong> adds both.</li>
+<li><strong><code>shared_width</code></strong> adds both too, for every
+token.</li>
+<li><strong><code>balance</code></strong> keeps the router from settling
+on a few experts and leaving the rest untrained. It is part of the
+objective only, and is not written into the model.</li>
+</ul>
+<p>The mixture is part of what a checkpoint holds, so
+<code>resume</code> and <code>export_only</code> need the one the run
+was started with, <code>balance</code> included; a different one is
+refused. The corpus, the tokenizer and the packed tokens do not depend
+on it and are reused. A value that cannot be trained is refused before
+anything is fetched, and the run’s header prints the mixture in use:</p>
+<pre><code>experts     2 of 32 a token, 512 wide, beside a shared one 512 wide</code></pre>
+<h3 id="multi-token-prediction">Multi-token prediction</h3>
+<p>Either architecture trains with a <strong>multi-token-prediction
+(MTP) head</strong>: one more block, of the same shape as the model’s
+attention blocks, that predicts the token <em>after</em> the one the
+model itself predicts. It reads the token at a position together with
+the model’s own state at the position before it, and predicts through
+the model’s token embedding and output projection, so the block and the
+few small tensors that join the two are all it adds. A server can use
+its guesses as drafts and check several of them at once.</p>
+<p>It is on by default. <code>"mtp": false</code> in the manifest trains
+without one, and <code>--mtp</code> or <code>--no-mtp</code> decides for
+one run:</p>
+<div class="sourceCode" id="cb28"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb28-1"><a href="#cb28-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> manifest.json <span class="at">-ts</span> smoke <span class="at">--no-mtp</span> <span class="at">-o</span> smoke-plain.gguf</span></code></pre></div>
+<p>The head trains together with the model. Its loss is added to the
+model’s with a weight of 0.3, and its gradient reaches the model’s
+blocks too. That is one more block of work and memory in every step. The
+loss printed for a step is the objective, head included. When the run
+measures its held-out text it reports the model’s own loss, and the head
+on a line of its own: its loss, and at how many positions its choice is
+the one the model makes there, which is how often a draft of one token
+would be accepted.</p>
+<p>The head is part of what a checkpoint holds. <code>resume</code> and
+<code>export_only</code> need the setting the run was started with, and
+a checkpoint of the other kind is refused: to continue a run that has no
+head, set <code>"mtp": false</code>.</p>
+<p><strong>In the file.</strong> The head is in the model’s own file,
+never in one beside it. It is the last block: <code>block_count</code>
+counts it, <code>&lt;architecture&gt;.nextn_predict_layers</code> is
+<code>1</code>, and its tensors are <code>blk.N.*</code> with
+<code>N</code> one past the model’s last layer, the
+<code>blk.N.nextn.*</code> ones joining the state and the token in front
+of the block and normalizing its result behind it. A reader that does
+not use the head stops one block early.</p>
+<p>In a shard set the whole head is in the <strong>first</strong> shard,
+whatever the limit on a shard’s size or tensor count; see <a
+href="#shards-and-metadata">Shards and metadata</a>.</p>
+<p><strong>Converting.</strong> <code>-m</code> keeps the head a source
+has, from a checkpoint or a GGUF file, and quantizes it like any other
+block. <code>--no-mtp</code> writes the model without it:</p>
+<div class="sourceCode" id="cb29"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb29-1"><a href="#cb29-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> <span class="at">-m</span> model-BF16.gguf <span class="at">--no-mtp</span> <span class="at">-o</span> model-BF16-plain.gguf</span></code></pre></div>
+<p>An importance matrix measured by running the model says nothing about
+the head, which the model’s own pass does not run. A head tensor whose
+format cannot be written without importances is written as
+<code>Q4_K</code> instead.</p>
+<p><strong>Serving.</strong> <code>orangu-server</code> finds the head
+in the file and uses it where the model’s passes give it the state it
+reads; see <a
+href="server.html#multi-token-prediction-heads">Multi-token-prediction heads</a>.
+The answer is the same with and without it.</p>
+<h3 id="which-size-for-what">Which size for what</h3>
 <p>The two small ones have different jobs. <code>tiny</code> answers
-“does this machine run the tool at all”, and it answers it in a couple
-of minutes. <code>smoke</code> answers “does this machine run the tool
-<em>properly</em>”, and it takes about half an hour, because the things
-that go wrong quietly need a model shaped like a real one to go wrong
-in: it has fewer key/value heads than query heads, so grouped-query
-attention is actually grouped; three query heads to a key/value head, so
-the group is not a power of two and an index that works by alignment
-stops working; eight blocks; and a feed-forward matrix larger than a
-last-level cache, which is what makes a measurement taken on it mean
-anything at the sizes below.</p>
+“does this machine run the tool at all”, and it answers it soonest.
+<code>smoke</code> answers “does this machine run the tool
+<em>properly</em>”, because the things that go wrong quietly need a
+model shaped like a real one to go wrong in: it has fewer key/value
+heads than query heads, so grouped-query attention is actually grouped;
+three query heads to a key/value head, so the group is not a power of
+two and an index that works by alignment stops working; eight blocks;
+and matrices larger than a last-level cache, which is what makes a
+measurement taken on it mean anything at the sizes below. It also routes
+each token to 4 of 16 experts, and <code>qwen4exp</code>’s indexer
+selects at the sequence lengths it trains on.</p>
 <p><strong>These are real training runs, and they cost what training
-costs.</strong> Everything runs on the CPU in 32-bit floating point.
-<code>tiny</code> is minutes and <code>smoke</code> is about a quarter
-of an hour; the three real sizes are days to weeks of continuous compute
-on a corpus large enough to be worth it, and they need memory to match —
-training holds four numbers per parameter (the weight, its gradient, and
-the optimizer’s two moments), so a <code>2b</code> run needs roughly 32
-GB before activations. <code>checkpoint_every</code> and
-<code>resume</code> exist because a run that long will be
-interrupted.</p>
+costs.</strong> The arithmetic is 32-bit floating point on every
+processor core, and the large matrix products are shared with a GPU when
+the machine has one that helps. How long a run takes depends on the
+machine, the number of steps, and the tokens in each (<code>batch</code>
+times <code>sequence_length</code>); fetching the corpus comes on top.
+The lines printed as training runs give the pace on yours. The real
+sizes take far longer than the two small ones on a corpus large enough
+to be worth it.</p>
+<p>They need memory to match. Training holds four numbers per parameter
+(the weight, its gradient, and the optimizer’s two moments), so a
+1B-parameter run needs roughly 16 GB before activations. <a
+href="#smaller-state">Smaller moments</a> take less. A run whose state
+does not fit in the memory that is free is refused at the start; see <a
+href="#larger-than-memory">Larger than memory</a>. Each sequence of the
+batch that runs at once adds up to one more gradient. Memory beyond that
+is used to keep activations, which makes a step faster, and an eighth of
+the machine’s memory is left free for everything else. On a machine with
+little memory, <code>ORANGU_GGUF_CACHE_MIB=0</code>,
+<code>ORANGU_GGUF_SEQUENCES=1</code>,
+<code>ORANGU_GGUF_POOL_MIB=0</code> and
+<code>ORANGU_GGUF_MAPPED_POOL_MIB=0</code> use the least, for slower
+steps. <code>checkpoint_every</code> and <code>resume</code> exist
+because a run that long will be interrupted.</p>
+<h3 id="starting-from-a-model">Starting from a model</h3>
+<p><code>init</code> names a model file to train further instead of
+starting from random weights, on the corpus the manifest gives:</p>
+<div class="sourceCode" id="cb30"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb30-1"><a href="#cb30-1" aria-hidden="true" tabindex="-1"></a><span class="fu">init</span><span class="kw">:</span><span class="at"> /srv/models/base-tiny-F32.gguf</span></span>
+<span id="cb30-2"><a href="#cb30-2" aria-hidden="true" tabindex="-1"></a><span class="fu">learning_rate</span><span class="kw">:</span><span class="at"> </span><span class="fl">2e-5</span></span></code></pre></div>
+<p>The file has to be <code>qwen4exp</code> or <code>qwen35moe</code>
+and hold every tensor its metadata says the model has, at the shapes it
+says; any other file is refused, naming what it lacks or what does not
+fit. Its weights are read at whatever type they are stored in.
+<code>F32</code> starts from exactly what was written; <code>BF16</code>
+or a quantized type starts from what <code>orangu-server</code> would
+serve of it.</p>
+<p>The file decides the model: <code>architecture</code>,
+<code>training_size</code>, <code>moe</code>, <code>mtp</code>,
+<code>vocab_size</code> and <code>context_size</code> are not used. Its
+tokenizer packs the corpus, and its <code>tokenizer.*</code> keys, chat
+template among them, are written into the new model as they are. Streams
+packed with another tokenizer are packed again.</p>
+<p>A run from a file warms up over a hundredth of its steps, at most
+100, and peaks at <code>2e-5</code> unless <code>learning_rate</code>
+says otherwise. The validation loss is printed before the first step as
+well, so what the steps did can be read off.</p>
+<p>Only the model is taken from the file. A checkpoint in the work
+directory holds its own weights, and <code>resume</code> continues from
+it as from any other.</p>
+<h3 id="training-on-conversations">Training on conversations</h3>
+<p><code>conversations</code> lists JSONL files with one conversation a
+line, in the shape chat requests take:</p>
+<div class="sourceCode" id="cb31"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb31-1"><a href="#cb31-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span><span class="dt">&quot;messages&quot;</span><span class="fu">:</span> <span class="ot">[</span><span class="fu">{</span><span class="dt">&quot;role&quot;</span><span class="fu">:</span> <span class="st">&quot;user&quot;</span><span class="fu">,</span> <span class="dt">&quot;content&quot;</span><span class="fu">:</span> <span class="st">&quot;Sort these words: tiger apple&quot;</span><span class="fu">}</span><span class="ot">,</span> <span class="fu">{</span><span class="dt">&quot;role&quot;</span><span class="fu">:</span> <span class="st">&quot;assistant&quot;</span><span class="fu">,</span> <span class="dt">&quot;content&quot;</span><span class="fu">:</span> <span class="st">&quot;apple tiger&quot;</span><span class="fu">}</span><span class="ot">]</span><span class="fu">}</span></span></code></pre></div>
+<div class="sourceCode" id="cb32"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb32-1"><a href="#cb32-1" aria-hidden="true" tabindex="-1"></a><span class="fu">init</span><span class="kw">:</span><span class="at"> /srv/models/base-tiny-F32.gguf</span></span>
+<span id="cb32-2"><a href="#cb32-2" aria-hidden="true" tabindex="-1"></a><span class="fu">conversations</span><span class="kw">:</span></span>
+<span id="cb32-3"><a href="#cb32-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> /srv/data/chat.jsonl</span></span></code></pre></div>
+<p>Each conversation is rendered with the chat template of the
+<code>init</code> file, or with <code>chat_template</code> when the file
+has none, and read with its tokenizer: the text a model is served is the
+text it is trained on. The model reads all of it and learns only what
+the assistant says, with the template’s end of turn after each reply. A
+conversation without an assistant turn, or one whose template renders an
+earlier turn differently once more follows it, is left out, and the run
+says how many were and why the first was.</p>
+<p>Conversations take the place of the corpus, so
+<code>repositories</code> and <code>wikipedia</code> are left out. One
+conversation in twenty is held back for validation, and its loss too is
+taken on the assistant’s turns only. Changing the files or the template
+packs them again.</p>
+<h3 id="lora">LoRA</h3>
+<p><code>lora</code> trains a pair of small matrices beside each
+projection of the <code>init</code> model and leaves its weights as they
+are:</p>
+<div class="sourceCode" id="cb33"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb33-1"><a href="#cb33-1" aria-hidden="true" tabindex="-1"></a><span class="fu">init</span><span class="kw">:</span><span class="at"> /srv/models/base-tiny-F32.gguf</span></span>
+<span id="cb33-2"><a href="#cb33-2" aria-hidden="true" tabindex="-1"></a><span class="fu">conversations</span><span class="kw">:</span></span>
+<span id="cb33-3"><a href="#cb33-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> /srv/data/chat.jsonl</span></span>
+<span id="cb33-4"><a href="#cb33-4" aria-hidden="true" tabindex="-1"></a><span class="fu">lora</span><span class="kw">:</span></span>
+<span id="cb33-5"><a href="#cb33-5" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">rank</span><span class="kw">:</span><span class="at"> </span><span class="dv">16</span></span>
+<span id="cb33-6"><a href="#cb33-6" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">alpha</span><span class="kw">:</span><span class="at"> </span><span class="dv">32</span></span>
+<span id="cb33-7"><a href="#cb33-7" aria-hidden="true" tabindex="-1"></a><span class="fu">learning_rate</span><span class="kw">:</span><span class="at"> </span><span class="fl">2e-3</span></span></code></pre></div>
+<p>The pairs are on attention’s projections, the delta rule’s
+(<code>in_proj_qkv</code>, <code>in_proj_z</code>,
+<code>out_proj</code>), every expert’s, routed and shared, and the
+output head (<code>lm_head</code>); the multi-token-prediction block is
+not adapted. The output head is what learns to write tokens the model
+has not written before, such as a chat template’s. Each projection is
+used as <code>W + (alpha / rank) · B · A</code>, where <code>A</code>
+starts random and <code>B</code> at zero, so the model starts as the
+file has it. Only the pairs are stepped, and without weight decay.</p>
+<p>Two things are written: the model with the pairs merged in, at
+<code>output</code>, and the pairs themselves as a <code>peft</code>
+directory beside it, named after it with <code>-lora</code>
+(<code>adapter_model.safetensors</code> and
+<code>adapter_config.json</code>). That directory is what
+<code>orangu-server</code>’s <code>text_lora</code> reads onto the
+<code>init</code> model; see the server’s <a
+href="server.html#your-own-fine-tune-text_lora">own fine-tune</a>.</p>
+<p>The optimizer’s state is the pairs’ alone, so a run takes about half
+the memory per parameter that training the whole model does: the weights
+and their gradient. A LoRA run keeps no checkpoint and cannot be
+resumed; <code>resume</code> with <code>lora</code> is refused.</p>
+<h3 id="smaller-state">Smaller state</h3>
+<p>The two moments are running means of each weight’s gradient and of
+its square. They steer the training and are not part of the model, and
+<code>moments</code> has them kept in fewer bytes:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;"><code>moments</code></th>
+<th style="text-align: left;">Bytes a parameter while training</th>
+<th style="text-align: left;">In a checkpoint</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>f32</code></td>
+<td style="text-align: left;">16</td>
+<td style="text-align: left;">12</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>bf16</code></td>
+<td style="text-align: left;">12</td>
+<td style="text-align: left;">8</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>8bit</code></td>
+<td style="text-align: left;">10</td>
+<td style="text-align: left;">6</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb34"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb34-1"><a href="#cb34-1" aria-hidden="true" tabindex="-1"></a><span class="fu">moments</span><span class="kw">:</span><span class="at"> bf16</span></span></code></pre></div>
+<p>Every step is still computed in full precision, and only what is
+carried to the next one is rounded. The model is therefore not the same
+bit for bit as with <code>f32</code>, but it is the same on every run of
+the same manifest. <code>bf16</code> stays close to <code>f32</code>.
+<code>8bit</code> rounds much more coarsely: it keeps three bits of a
+moment’s fraction, and rounds up or down by a chance that is right on
+average.</p>
+<p><code>moments</code> can be changed between a run and its
+continuation: a checkpoint that holds them another way is taken over,
+and the run says so. Going back to <code>f32</code> does not bring back
+what was rounded off.</p>
+<h3 id="larger-than-memory">Larger than memory</h3>
+<p>Before anything is fetched, the run compares what its state takes, 16
+bytes for every parameter unless <a
+href="#smaller-state"><code>moments</code></a> makes it less, with the
+memory that is free, and is refused when it does not fit. The manifest
+can have the state kept in files in the work directory instead, which
+the system reads and writes as training goes through them:</p>
+<div class="sourceCode" id="cb35"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb35-1"><a href="#cb35-1" aria-hidden="true" tabindex="-1"></a><span class="fu">state</span><span class="kw">:</span><span class="at"> disk</span></span>
+<span id="cb35-2"><a href="#cb35-2" aria-hidden="true" tabindex="-1"></a><span class="fu">work_dir</span><span class="kw">:</span><span class="at"> /data/my-model</span></span></code></pre></div>
+<p>The trained model is the same either way, and the header says which
+it is:</p>
+<pre><code>state       560.0 GB in files under /data/my-model</code></pre>
+<p><strong>This is hard on the disk, so it is never chosen for
+you.</strong> Every step reads and writes the whole state, without pause
+for as long as the run lasts:</p>
+<ul>
+<li>Use a fast internal disk. An external USB drive may not stand the
+load: one that drops its connection takes its filesystem offline, and
+everything else on it with it.</li>
+<li>It wears a solid state disk, by about 12 bytes for each parameter in
+every step (8 with <code>bf16</code> moments, 6 with <code>8bit</code>),
+and checkpoints come on top.</li>
+<li>The disk sets the pace. A larger <code>batch</code> makes more of
+each step, since the optimizer runs once for all its sequences.</li>
+</ul>
+<p>The disk has to hold the state and the checkpoints, 12 bytes a
+parameter each with <code>f32</code> moments, of which there are two
+while one replaces another; a run the disk has no room for is refused at
+the start too. The files have no names and are gone when the run ends,
+however it ends. What survives an interruption, or a disk that fails
+under the run, is the last checkpoint. <code>state: disk</code> is not
+available on Windows.</p>
+<p>A gguf node that helps a run holds the weights and one gradient in
+its memory, 8 bytes a parameter, and is left out when it has less
+free.</p>
+<h3 id="example-xb-ayb-moe-mtp">Example: XB-AYB / MoE / MTP</h3>
+<p>A model with all three, active parameters by name, a mixture of
+experts and a multi-token-prediction head, is one YAML file.
+<code>X</code> is all its parameters and <code>Y</code> the ones active
+for a token:</p>
+<div class="sourceCode" id="cb37"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb37-1"><a href="#cb37-1" aria-hidden="true" tabindex="-1"></a><span class="co"># model.yaml</span></span>
+<span id="cb37-2"><a href="#cb37-2" aria-hidden="true" tabindex="-1"></a><span class="fu">name</span><span class="kw">:</span><span class="at"> my-model</span></span>
+<span id="cb37-3"><a href="#cb37-3" aria-hidden="true" tabindex="-1"></a><span class="fu">license</span><span class="kw">:</span><span class="at"> Apache-2.0</span></span>
+<span id="cb37-4"><a href="#cb37-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-5"><a href="#cb37-5" aria-hidden="true" tabindex="-1"></a><span class="fu">architecture</span><span class="kw">:</span><span class="at"> qwen4exp</span><span class="co">        # or qwen35moe</span></span>
+<span id="cb37-6"><a href="#cb37-6" aria-hidden="true" tabindex="-1"></a><span class="fu">training_size</span><span class="kw">:</span><span class="at"> 35B-A4B</span><span class="co">        # XB-AYB</span></span>
+<span id="cb37-7"><a href="#cb37-7" aria-hidden="true" tabindex="-1"></a><span class="fu">mtp</span><span class="kw">:</span><span class="at"> </span><span class="ch">true</span><span class="co">                     # the multi-token-prediction head</span></span>
+<span id="cb37-8"><a href="#cb37-8" aria-hidden="true" tabindex="-1"></a><span class="fu">context_size</span><span class="kw">:</span><span class="at"> 256k</span></span>
+<span id="cb37-9"><a href="#cb37-9" aria-hidden="true" tabindex="-1"></a><span class="fu">quantization</span><span class="kw">:</span><span class="at"> bf16</span></span>
+<span id="cb37-10"><a href="#cb37-10" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-11"><a href="#cb37-11" aria-hidden="true" tabindex="-1"></a><span class="fu">vocab_size</span><span class="kw">:</span><span class="at"> </span><span class="dv">32768</span></span>
+<span id="cb37-12"><a href="#cb37-12" aria-hidden="true" tabindex="-1"></a><span class="fu">sequence_length</span><span class="kw">:</span><span class="at"> </span><span class="dv">2048</span></span>
+<span id="cb37-13"><a href="#cb37-13" aria-hidden="true" tabindex="-1"></a><span class="fu">batch</span><span class="kw">:</span><span class="at"> </span><span class="dv">4</span></span>
+<span id="cb37-14"><a href="#cb37-14" aria-hidden="true" tabindex="-1"></a><span class="fu">epochs</span><span class="kw">:</span><span class="at"> </span><span class="dv">1</span></span>
+<span id="cb37-15"><a href="#cb37-15" aria-hidden="true" tabindex="-1"></a><span class="fu">checkpoint_every</span><span class="kw">:</span><span class="at"> </span><span class="dv">200</span></span>
+<span id="cb37-16"><a href="#cb37-16" aria-hidden="true" tabindex="-1"></a><span class="fu">work_dir</span><span class="kw">:</span><span class="at"> /data/my-model</span><span class="co">      # room for the corpus and the checkpoints</span></span>
+<span id="cb37-17"><a href="#cb37-17" aria-hidden="true" tabindex="-1"></a><span class="co"># state: disk                 # when the memory is too small; see above</span></span>
+<span id="cb37-18"><a href="#cb37-18" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb37-19"><a href="#cb37-19" aria-hidden="true" tabindex="-1"></a><span class="fu">repositories</span><span class="kw">:</span></span>
+<span id="cb37-20"><a href="#cb37-20" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">url</span><span class="kw">:</span><span class="at"> https://github.com/owner/repo</span></span>
+<span id="cb37-21"><a href="#cb37-21" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">license</span><span class="kw">:</span><span class="at"> MIT</span></span></code></pre></div>
+<div class="sourceCode" id="cb38"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb38-1"><a href="#cb38-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> model.yaml                                          <span class="co"># my-model-35B-A4B-BF16.gguf</span></span>
+<span id="cb38-2"><a href="#cb38-2" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> <span class="at">-m</span> my-model-35B-A4B-BF16.gguf <span class="at">-q</span> q4_k_m             <span class="co"># my-model-35B-A4B-Q4_K_M.gguf</span></span>
+<span id="cb38-3"><a href="#cb38-3" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-server</span> my-model-35B-A4B-Q4_K_M.gguf</span></code></pre></div>
+<p>The mixture needs no line of its own: <code>X</code> and
+<code>Y</code> decide it. To choose parts of it yourself, name them, and
+the rest is found around them:</p>
+<div class="sourceCode" id="cb39"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb39-1"><a href="#cb39-1" aria-hidden="true" tabindex="-1"></a><span class="fu">moe</span><span class="kw">:</span></span>
+<span id="cb39-2"><a href="#cb39-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">experts</span><span class="kw">:</span><span class="at"> </span><span class="dv">128</span><span class="co">                # routed experts in each block</span></span>
+<span id="cb39-3"><a href="#cb39-3" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">used</span><span class="kw">:</span><span class="at"> </span><span class="dv">8</span><span class="co">                     # of which a token is sent to</span></span></code></pre></div>
+<p>The finished file belongs in a repository named for it,
+<code>my-model-35B-A4B-GGUF</code>.
+<code>contrib/orangu-model/install.sh</code> lays it out under such a
+name for <code>orangu-server list</code>.</p>
+<p><strong>How X and Y come about.</strong> Every token goes through the
+model’s <em>backbone</em>: the embeddings, the attention and delta-rule
+blocks, the routers and the shared experts. It is sent to
+<code>used</code> of the routed experts in each block and passes the
+others by:</p>
+<pre><code>one expert  = 3 × hidden × width
+Y (active)  = backbone + blocks × used    × one expert
+X (total)   = backbone + blocks × experts × one expert</code></pre>
+<p>For the <code>qwen4exp</code> <code>35B-A4B</code> above, an expert
+is 3 × 2048 × 1024, or 6.3M parameters. With 40 blocks, the 8 experts
+used are 2.0B and the 131 there are 33.0B; the backbone is the other
+1.9B.</p>
+<p><strong>Choosing X</strong>, what the model can hold. Take the
+largest that all of these allow:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Limit</th>
+<th style="text-align: left;">What X takes</th>
+<th style="text-align: right;">35B</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">Text</td>
+<td style="text-align: left;">At least 20 tokens of corpus for each
+parameter</td>
+<td style="text-align: right;">700B tokens</td>
+</tr>
+<tr>
+<td style="text-align: left;">Training state, in memory, or on disk with
+<code>state: disk</code></td>
+<td style="text-align: left;">16 GB for each billion</td>
+<td style="text-align: right;">560 GB</td>
+</tr>
+<tr>
+<td style="text-align: left;">Checkpoints on disk</td>
+<td style="text-align: left;">12 GB for each billion, twice</td>
+<td style="text-align: right;">840 GB</td>
+</tr>
+<tr>
+<td style="text-align: left;">The file served, <code>bf16</code></td>
+<td style="text-align: left;">2 GB for each billion</td>
+<td style="text-align: right;">70 GB</td>
+</tr>
+<tr>
+<td style="text-align: left;">The file served, <code>q4_k_m</code></td>
+<td style="text-align: left;">About 0.6 GB for each billion</td>
+<td style="text-align: right;">21 GB</td>
+</tr>
+</tbody>
+</table>
+<p>Text is usually the first to run out. The run prints how many tokens
+it packed; a twentieth of that is the X it supports. With an MTP head
+the first three grow by about one block: 1/40 for a model of 40.</p>
+<p><strong>Choosing Y</strong>, what each token costs. The work of a
+token, in training and in serving, follows <code>Y</code> and hardly
+<code>X</code>, so <code>Y</code> is the speed you need on the machine
+that will serve the model: as fast as a model of <code>Y</code>
+parameters without a mixture, where memory holds all <code>X</code>. At
+the same <code>X</code>, a larger <code>Y</code> is the more capable
+model. These proportions are a good start, and what
+<code>training_size: 35B</code> without an <code>-A</code> picks by
+itself:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">X</th>
+<th style="text-align: left;">Y</th>
+<th style="text-align: right;">Share active</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">250M</td>
+<td style="text-align: left;">110M</td>
+<td style="text-align: right;">45%</td>
+</tr>
+<tr>
+<td style="text-align: left;">1B</td>
+<td style="text-align: left;">330M</td>
+<td style="text-align: right;">33%</td>
+</tr>
+<tr>
+<td style="text-align: left;">7B</td>
+<td style="text-align: left;">1.4B</td>
+<td style="text-align: right;">20%</td>
+</tr>
+<tr>
+<td style="text-align: left;">35B</td>
+<td style="text-align: left;">4B</td>
+<td style="text-align: right;">11.5%</td>
+</tr>
+<tr>
+<td style="text-align: left;">235B</td>
+<td style="text-align: left;">21B</td>
+<td style="text-align: right;">9%</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><strong><code>Y</code> too close to <code>X</code></strong> leaves
+few experts to choose from, and the model costs almost what one without
+a mixture does.</li>
+<li><strong><code>Y</code> too small for <code>X</code></strong> leaves
+a thin backbone and a great many experts, each seeing little of the
+text. At the extreme no shape has those counts, and the run names the
+nearest that does.</li>
+</ul>
+<p><strong>Trying it first.</strong> Before committing to a size, train
+a small one of the same kind and then a few steps of the real one:</p>
+<div class="sourceCode" id="cb41"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb41-1"><a href="#cb41-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> model.yaml <span class="at">-ts</span> 300M-A90M <span class="at">-o</span> trial.gguf</span></code></pre></div>
+<p>The header of each run shows the shape and what its state takes. The
+lines it prints give the tokens it trains a second, and 20 ×
+<code>X</code> tokens at that rate is the time the real run wants. Use a
+<code>work_dir</code> of its own for the trial, or delete its
+<code>checkpoint.bin</code> before the real run.</p>
+<h3 id="how-much-text">How much text</h3>
 <p>A model is only as good as the token budget it saw. Below roughly 20
 tokens of training data per parameter, a run is not worth evaluating;
 the sizes above earn their keep well past that.</p>
@@ -1016,10 +2643,16 @@ exponent range.</td>
 practice.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>q8_0</code></td>
+<td style="text-align: left;">~8.5</td>
+<td style="text-align: left;">The closest quantized file to
+<code>bf16</code>, for when quality comes before size.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>q6_k</code></td>
 <td style="text-align: left;">~6.6</td>
-<td style="text-align: left;">Indistinguishable from <code>bf16</code>
-on anything measurable.</td>
+<td style="text-align: left;">Close to <code>bf16</code>, and a fifth
+smaller than <code>q8_0</code>.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>q5_k_m</code></td>
@@ -1075,8 +2708,76 @@ measurably worse.</td>
 <tr>
 <td style="text-align: left;"><code>q2_k</code></td>
 <td style="text-align: left;">~3.2</td>
-<td style="text-align: left;">The smallest file worth writing. Expect to
+<td style="text-align: left;">The smallest K-quant. Expect to
 notice.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>iq3_m</code></td>
+<td style="text-align: left;">~3.7</td>
+<td style="text-align: left;">The best three-bit lattice file.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>iq3_s</code></td>
+<td style="text-align: left;">~3.5</td>
+<td style="text-align: left;">Three-bit lattice throughout.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>iq3_xs</code></td>
+<td style="text-align: left;">~3.3</td>
+<td style="text-align: left;">Between <code>iq3_s</code> and
+<code>iq3_xxs</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>iq3_xxs</code></td>
+<td style="text-align: left;">~3.1</td>
+<td style="text-align: left;">The smallest three-bit file. Needs
+<code>--imatrix</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>q2_k_s</code></td>
+<td style="text-align: left;">~2.9</td>
+<td style="text-align: left;">Two bits with less reinforcement. Needs
+<code>--imatrix</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>iq2_m</code></td>
+<td style="text-align: left;">~2.7</td>
+<td style="text-align: left;">The smallest file most models still answer
+well from. Needs <code>--imatrix</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>iq2_s</code></td>
+<td style="text-align: left;">~2.5</td>
+<td style="text-align: left;">Needs <code>--imatrix</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>iq2_xs</code></td>
+<td style="text-align: left;">~2.3</td>
+<td style="text-align: left;">Needs <code>--imatrix</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>iq2_xxs</code></td>
+<td style="text-align: left;">~2.1</td>
+<td style="text-align: left;">Needs <code>--imatrix</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>iq1_m</code></td>
+<td style="text-align: left;">~1.8</td>
+<td style="text-align: left;">For models too large to fit any other way.
+Needs <code>--imatrix</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>iq1_s</code></td>
+<td style="text-align: left;">~1.6</td>
+<td style="text-align: left;">The smallest file; a much weaker model.
+Needs <code>--imatrix</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>auto</code></td>
+<td style="text-align: left;">~4.5</td>
+<td style="text-align: left;">A type per tensor, chosen for this
+machine’s speed within <code>q4_k_m</code>’s quality and size (below).
+Not in <code>--list-quantizations</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -1092,64 +2793,716 @@ tensors. The <code>_S</code>, <code>_M</code> and <code>_L</code> are
 <em>mixtures</em>: which tensors are carried above the file’s base
 format, and by how much. They are the standard spellings — a model
 published as <code>Q4_K_M</code> anywhere means the same mixture this
-writes — and the tensors that earn the extra bits are always the same
-ones:</p>
+writes, tensor for tensor — and the tensors that earn the extra bits are
+always the same ones:</p>
 <ul>
 <li><strong>The vocabulary projection</strong>
-(<code>output.weight</code>) is six bits in every quantized file. It is
-the last thing before the softmax, where an error becomes a wrong token
-directly.</li>
+(<code>output.weight</code>) is six bits in every quantized file (five
+in the <code>IQ1</code>, <code>IQ2</code> and <code>IQ3_XXS</code>
+files), eight when its rows are not a multiple of 256. It is the last
+thing before the softmax, where an error becomes a wrong token directly.
+A model without one reads its token embedding as the output, and that
+embedding is carried the same way. A <code>Q8_0</code> file carries it
+at eight bits, like the rest.</li>
 <li><strong>The value and down projections</strong> are reinforced on
 the outer blocks, and on every third block in between. An error there
-lands on every token that attends through them.</li>
-<li><strong>Norms are never quantized</strong>, in any format. They are
-the divisor of every activation and a rounding error’s worth of file
-size.</li>
+lands on every token that attends through them. A mixture’s experts are
+placed by the block they sit in. Blocks count in number order, and a
+quantized file lists its tensors that way, block by block, whatever
+order its source had.</li>
+<li><strong>Norms are never quantized</strong>, in any format, and
+neither are a mixture’s router and the other small tensors that steer
+the rest; they keep the type they had in the source.</li>
 </ul>
 <p><code>_S</code> reinforces least, <code>_M</code> more,
-<code>_L</code> most; <code>Q6_K</code>, <code>IQ4_NL</code> and
-<code>IQ4_XS</code> have no variants because there is nothing above them
-worth spending on. Grouped-query attention shifts the rules slightly: it
-makes the value projection small, so carrying it high costs almost
-nothing, and the mixtures spend there whenever the model has four or
-more query heads per key/value head.
-<code>orangu-server show --tensors</code> prints what a finished file
-actually contains.</p>
+<code>_L</code> most; <code>Q8_0</code>, <code>Q6_K</code>,
+<code>IQ4_NL</code> and <code>IQ4_XS</code> have no variants because
+there is nothing above them worth spending on. Grouped-query attention
+shifts the rules slightly: it makes the value projection small, so
+carrying it high costs almost nothing, and the mixtures spend there
+whenever the model has four or more query heads per key/value head. A
+model with eight experts carries its key and value projections at eight
+bits.</p>
+<p>A row a K-quant’s 256-wide block does not divide falls back to the
+32-wide type of about the same precision: <code>Q2_K</code> and
+<code>Q3_K</code> to <code>Q4_0</code>, <code>Q4_K</code> to
+<code>Q5_0</code>, <code>Q5_K</code> to <code>Q5_1</code>,
+<code>Q6_K</code> to <code>Q8_0</code>, <code>IQ4_XS</code> and the
+lattice types to <code>IQ4_NL</code>; and to <code>f16</code> when not
+even 32 divides it. Each one is reported as a <code>note:</code> while
+the file is written. <code>orangu-server show --tensors</code> prints
+what a finished file actually contains.</p>
+<h3 id="fitting-to-an-importance-matrix">Fitting to an importance
+matrix</h3>
+<div class="sourceCode" id="cb42"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb42-1"><a href="#cb42-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> <span class="at">-m</span> HuggingFaceTB/SmolLM2-360M-Instruct <span class="at">-q</span> q4_k_m <span class="dt">\</span></span>
+<span id="cb42-2"><a href="#cb42-2" aria-hidden="true" tabindex="-1"></a>    <span class="at">--imatrix</span> bartowski/SmolLM2-360M-Instruct-GGUF</span></code></pre></div>
+<p>An <em>importance matrix</em> records, for every input column of
+every weight matrix, the mean squared activation that reached it while
+the model read a calibration text. With one, each block is fitted to
+keep the errors that matter least: a column the model leans on gets a
+closer fit, at the expense of columns it barely reads. The file is the
+same size and the same format; it is the choice of levels that changes.
+Publishers who make quantized files with one usually publish it beside
+them, and <code>--imatrix</code> takes either that file or the
+repository’s name. A named repository’s matrix is found in the models
+directory, or downloaded into it the first time.</p>
+<p>Both matrix formats are read: the GGUF one
+(<code>*imatrix*.gguf</code>) and the older binary
+<code>.imatrix</code>. A mixture’s experts each have their own
+importances, and each expert is fitted to its own.</p>
+<p>Every K-quant (<code>Q2_K</code> to <code>Q6_K</code>), every lattice
+type, both 4-bit codebook types (<code>IQ4_NL</code>,
+<code>IQ4_XS</code>) and the 32-wide fallbacks except <code>Q8_0</code>
+use the matrix; <code>q8_0</code>, <code>bf16</code>, <code>f16</code>
+and <code>f32</code> ignore it. With a matrix, an <code>IQ4_NL</code> or
+<code>IQ4_XS</code> file leaves its first blocks’ down projections at
+four bits instead of reinforcing them, as the fit already protects them.
+Tensors the matrix has no entry for, the token embedding typically among
+them, are written as they would be without one. A matrix measured on a
+different model is refused, by the first tensor whose shape does not
+match. The line <code>importance</code> in the output says how many
+tensors were fitted, and the written file records which matrix it was
+(<code>quantize.imatrix.file</code>, with the calibration text’s name,
+entry and chunk counts beside it).</p>
+<h3 id="measuring-an-importance-matrix">Measuring an importance
+matrix</h3>
+<div class="sourceCode" id="cb43"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb43-1"><a href="#cb43-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> <span class="at">-m</span> Qwen/Qwen3-0.6B <span class="at">-q</span> iq2_m <span class="at">--calibration</span> calib.txt</span>
+<span id="cb43-2"><a href="#cb43-2" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> <span class="at">-m</span> 3 <span class="at">--calibration</span> calib.txt <span class="at">--imatrix-out</span> model.imatrix.gguf</span></code></pre></div>
+<p><code>--calibration</code> measures the matrix instead of taking a
+published one: the model reads the text, and every weight matrix of
+every block records the squared activations that reached each of its
+input columns. The text is cut into chunks of 512 tokens, each read from
+the start with a fresh context; a leftover shorter than a chunk is not
+read. Any text of the kind the model will be asked to handle works; a
+few hundred kilobytes, a few hundred chunks, is typical. For a mixture
+each expert records only the tokens routed to it. Each chunk starts with
+the model’s BOS token when the model takes one.</p>
+<p>The model runs inside <code>orangu-gguf</code>, with the same forward
+pass <code>orangu-server</code> serves it with, on the card when it fits
+there and on the CPU otherwise (see <a
+href="#where-models-are-read">Where models are read</a>). It needs no
+GPU. It ends by saying how many of the blocks’ weight matrices were
+reached: one that is never multiplied (a convolution, say) has no entry.
+A GGUF source is measured as it is; a checkpoint is first written as
+BF16 to <code>&lt;models&gt;/orangu-converted/</code>, and that file is
+measured. The matrix is kept there too, as
+<code>&lt;model&gt;.&lt;text&gt;.imatrix.gguf</code>, and reused while
+it is newer than both the model and the text. A matrix measured on a
+card names it (<code>imatrix.device</code>), and
+<code>--device cpu</code> measures again instead of reusing one. With
+<code>--imatrix-out FILE</code> the matrix is written there instead and
+nothing is converted: it can then be given to any number of conversions
+with <code>--imatrix</code>. It is in the GGUF importance-matrix format
+(<code>&lt;tensor&gt;.in_sum2</code>,
+<code>&lt;tensor&gt;.counts</code>, <code>imatrix.datasets</code>,
+<code>imatrix.chunk_count</code>, <code>imatrix.chunk_size</code>),
+which other quantizers read too. <code>--calibration</code> and
+<code>--imatrix</code> are alternatives, except with
+<code>-q auto</code>, where the matrix comes from <code>--imatrix</code>
+and the text is read for the KL.</p>
+<p>A manifest takes the same text as <code>"calibration"</code>. The
+trained model is then written as BF16 into the work directory, measured
+there (<code>calibration.imatrix.gguf</code>), and written at the
+manifest’s <code>quantization</code> fitted to that matrix. A format
+below three bits without a <code>calibration</code> is refused before
+training starts, not after.</p>
+<h3 id="the-lattice-i-quants">The lattice I-quants</h3>
+<p>The lattice I-quants — <code>IQ1_S</code>, <code>IQ1_M</code>,
+<code>IQ2_XXS</code>, <code>IQ2_XS</code>, <code>IQ2_S</code>,
+<code>IQ3_XXS</code>, <code>IQ3_S</code> — store each group of four or
+eight weights as one index into a fixed codebook of points, with the
+signs kept apart. Below about three bits that search only lands anywhere
+useful when it is told which weights matter, so <code>IQ1_*</code>,
+<code>IQ2_*</code>, <code>IQ3_XXS</code> and <code>Q2_K_S</code> need an
+importance matrix (<code>--imatrix</code>); without one they are
+refused, naming the first tensor that needs it, rather than written to
+look fine and answer badly. The token embedding and the output
+projection are never held to it. <code>IQ3_S</code>, <code>IQ3_XS</code>
+and <code>IQ3_M</code> can be written without one and are better with
+one.</p>
+<h3 id="choosing-for-this-machine--q-auto">Choosing for this machine:
+<code>-q auto</code></h3>
+<div class="sourceCode" id="cb44"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb44-1"><a href="#cb44-1" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> <span class="at">-m</span> ./Qwen3-0.6B-BF16.gguf <span class="at">-q</span> auto <span class="at">--calibration</span> calib.txt</span>
+<span id="cb44-2"><a href="#cb44-2" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> <span class="at">-m</span> ./model-BF16.gguf <span class="at">-q</span> auto <span class="at">--imatrix</span> model.imatrix.gguf <span class="at">--calibration</span> calib.txt</span></code></pre></div>
+<p>The standard mixtures spend bits by rule, the same on every machine.
+<code>-q auto</code> spends them by measurement, on the machine that
+will run the file: each tensor gets its own type, chosen so the file
+decodes and reads prompts as fast as this machine can run it, while its
+KL divergence from the source stays within the standard
+<code>q4_k_m</code>’s and its size within the standard file’s. The
+standard file is the one made from the same source with the same
+importance matrix. A file is written for one machine; on another its
+choices are still valid, just not chosen for it.</p>
+<p>It needs a calibration text: the KL is measured over it. With
+<code>--calibration</code> alone the importance matrix is measured over
+the same text (as for any <code>-q</code>); with <code>--imatrix</code>
+as well, the matrix is that file and the text is only read for the KL.
+The KL is measured on the end of the text, 16 chunks of 512 tokens, on
+the card when there is one (<a href="#where-models-are-read">Where
+models are read</a>). <code>--kl-chunks</code> sets another number. A
+shorter text is used as far as it goes, and has to hold at least two
+chunks. The source’s predictions are kept in memory while the choice is
+made: two bytes for each token of the vocabulary, at every token of the
+text.</p>
+<p>What is measured:</p>
+<ul>
+<li><strong>What each type costs each tensor in error.</strong> Every
+tensor is encoded at every candidate type and read back, and the
+difference is weighed by the importance matrix, so it counts where the
+model reads. A large tensor is measured on a sample of its rows.</li>
+<li><strong>What a unit of error costs in KL, per role.</strong> The
+source is read over the text, then the standard mixture, held in memory;
+then, one role at a time (every block’s value projection, the output
+projection, …), that role is lowered about a quarter in size and read
+again. The KL it adds, per unit of error it adds, is the role’s weight.
+Four chunks are read for it, since the weights only lead the choice. It
+differs between models: an output projection tied to the token
+embedding, or one architecture’s value projection, can cost several
+times what the same error costs in another.</li>
+<li><strong>What each type costs in time</strong>, at the model’s own
+shapes, on the device the model will decode on (the card the server
+would choose, else the cores): one token’s product and one prompt
+chunk’s, through the same kernels the server runs, on each kernel family
+a card offers, since the server chooses one for the whole file. When the
+standard file is larger than the card can hold beside its KV pages, a
+mixture’s routed experts are timed on the cores instead, where the
+server keeps them, and do not count against the card’s room. The answers
+are kept for a week, per device, driver and build, so the next file for
+this machine starts from them.</li>
+</ul>
+<p>Types are chosen a role at a time: every block’s value projection
+gets one type, every block’s down projection one, and so on. A role
+whose blocks are of different types can decode slower than either type
+would alone. Every role starts at its fastest type, and the change that
+buys the most predicted KL for the least added time is made, one role at
+a time, until the prediction is back within the standard file’s. Neither
+the file’s size nor the weights the card holds may grow past the
+standard’s, nor past the card’s memory less room for its KV pages, and
+neither a decoded token nor a prompt token may take longer than the
+standard file’s. A card picks its decode kernels and its prompt kernels
+apart, each for the whole file, and each is priced on the family it
+would pick. A smaller type is not always a faster one — the cards’
+fastest kernels are for <code>Q4_K</code>, <code>Q5_K</code> and
+<code>Q6_K</code> — so the types below those are considered only when
+<code>--max-size</code> asks for a file smaller than the standard
+one.</p>
+<p>The choice is then held in memory and measured over the same text as
+the standard file. Two means over a sample of text always differ a
+little by chance, so the two are compared token by token, and the
+difference is given with the interval it lies in, from how much it
+varies between the chunks. The choice is taken when the whole interval
+is at most 5% of the standard’s KL above the standard. Otherwise it is
+chosen again under a tighter budget, up to four rounds in all; a round
+that its first chunks show to be past the limit is not read to the end.
+The chance that any of the rounds takes a choice that is really past the
+limit is held to about one in twenty, as far as the text is like what
+the model will read.</p>
+<p>When no round is shown to be within the limit, the standard
+<code>q4_k_m</code> is what is written, and the output says so. A choice
+can be refused although it is as good: more chunks make the interval
+narrower, and more of them can be shown.</p>
+<p>With <code>--max-kl</code> the choice’s own KL is held to the number
+given, the upper end of its interval included, and is not compared with
+the standard’s.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Option</th>
+<th style="text-align: left;">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>--max-size SIZE</code></td>
+<td style="text-align: left;">The most bytes of weights the file may
+take (<code>2.2G</code>, <code>2300M</code>); smaller than the standard
+file’s brings in the three-bit and smaller types</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--max-kl NATS</code></td>
+<td style="text-align: left;">The most KL from the source over the text,
+instead of the standard file’s</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--kl-chunks N</code></td>
+<td style="text-align: left;">Chunks of 512 tokens the KL is measured
+over, at least 2; <code>16</code> by default</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>--tensor-type PATTERN=TYPE</code></td>
+<td style="text-align: left;">Write every tensor whose name matches the
+regular expression as <code>TYPE</code>; repeatable, the last match
+wins. Works with every <code>-q</code>, and <code>-q auto</code> keeps
+those types</td>
+</tr>
+</tbody>
+</table>
+<p>The output shows the standard file’s KL, then a line for each round:
+the KL predicted and measured, the difference from the standard with its
+interval and the most it may be, and whether the choice was
+<code>taken</code> or <code>not shown</code> to be within the limit. It
+ends with the types chosen, the change in predicted time and in size,
+and two more readings of the standard file and of the choice: the KL
+that one token in a hundred exceeds, and how often the source’s
+likeliest token stays the likeliest. A mean can hide a few tokens that
+are far off; these do not.</p>
+<p>The file records what it was measured on and how it did:</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Key</th>
+<th style="text-align: left;">What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>quantize.auto.kl_chunks</code>,
+<code>quantize.auto.kl_tokens</code></td>
+<td style="text-align: left;">Chunks and tokens of the text that were
+read</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>quantize.auto.kl</code>,
+<code>quantize.auto.kl_standard</code></td>
+<td style="text-align: left;">Mean KL of the file, and of the standard
+<code>q4_k_m</code></td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>quantize.auto.kl_99th_percentile</code></td>
+<td style="text-align: left;">The KL that one token in a hundred
+exceeds</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>quantize.auto.top1_agreement</code></td>
+<td style="text-align: left;">Share of tokens where the source’s
+likeliest token is the file’s</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>quantize.auto.kept_standard</code></td>
+<td style="text-align: left;">Whether no choice was taken, so the file
+is the standard mixture</td>
+</tr>
+</tbody>
+</table>
+<p>Time is predicted, not measured: serve the file and compare it with
+<code>orangu-bench</code> to see it. The file records
+<code>general.file_type</code> as the standard name of the type most of
+its weights are in, and the name it is written to ends in
+<code>-auto</code>. The model is held in memory twice while the choice
+is made — the source, and the encodings being measured.</p>
 <h3 id="what-is-not-written-and-why">What is not written, and why</h3>
-<p>The format defines more types than this writes. Two groups are left
-out deliberately.</p>
-<p>The <strong>round-number quantizations</strong> — <code>Q4_0</code>,
-<code>Q4_1</code>, <code>Q5_0</code>, <code>Q5_1</code>,
-<code>Q8_0</code> — are the generation before the K-quants. A K-quant
-beats them at every size, and offering both mostly offers a way to pick
-the worse one. <code>Q6_K</code> is <code>Q8_0</code>’s size and more
-accurate. Asking for one says so rather than failing as unknown.</p>
-<p>The <strong>very low bit I-quants</strong> — <code>IQ1_S</code>,
-<code>IQ1_M</code>, <code>IQ2_XXS</code>, <code>IQ2_XS</code>,
-<code>IQ2_S</code>, <code>IQ3_XXS</code>, <code>IQ3_S</code>, and
-<code>Q2_K_S</code> — are a search against a fixed codebook of lattice
-points. Below about three bits that search only lands anywhere useful
-when it is told which weights matter, which means an <em>importance
-matrix</em>: a measurement of how much each weight moves the output,
-taken by running the finished model over calibration text. This tool
-does not measure one yet, and a file written without it looks fine and
-answers badly. They are refused with that reason, not written badly.
-<code>IQ4_NL</code> and <code>IQ4_XS</code> are in the same family but
-wide enough not to need it, so they are written.</p>
-<p>You may also see <code>_XL</code> on models published elsewhere. It
-is not a standard suffix: it belongs to one vendor’s dynamic
-quantizations, which are derived from an importance matrix, and it is
-not written here for the same reason.</p>
-<p>Converting works from a full-precision file only. Quantizing an
+<p>The format defines more types than this writes; one group is left out
+deliberately, and one family of names is not offered.</p>
+<p>The four- and five-bit <strong>round-number quantizations</strong> —
+<code>Q4_0</code>, <code>Q4_1</code>, <code>Q5_0</code>,
+<code>Q5_1</code> — are the generation before the K-quants, and none of
+them is a file type here. <code>Q4_K_M</code> and <code>Q5_K_M</code>
+are about the same size and more accurate. Asking for one names its
+replacement rather than failing as unknown. They appear inside K-quant
+files as the fallback for rows a 256-wide block does not divide.
+<code>Q8_0</code> is of the same generation and is written: no K-quant
+is as accurate.</p>
+<p>You may also see <code>_XL</code> or <code>UD-</code> on models
+published elsewhere. They are not standard suffixes: they belong to one
+vendor’s dynamic quantizations, whose per-tensor choices are their own,
+so they are not offered here.</p>
+<p>Converting works from a full-precision file. Quantizing an
 already-quantized model would round twice and produce something worse
 than quantizing the original once, so it is refused with a message
-saying which file to start from instead.</p>
+saying which file to start from instead, unless
+<code>--allow-requantize</code> is given (<a
+href="#shards-and-metadata">Shards and metadata</a>).</p>
+<h2 id="shards-and-metadata">Shards and metadata</h2>
+<p>A model too large for one file is a <strong>shard set</strong>:
+<code>model-00001-of-00003.gguf</code>,
+<code>model-00002-of-00003.gguf</code>,
+<code>model-00003-of-00003.gguf</code>. The first shard carries every
+metadata key; each shard says which it is and how many there are.
+Wherever this tool reads a model, the first shard stands for the whole
+set, and <code>orangu-server</code> serves a set the same way.</p>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Option</th>
+<th style="text-align: left;">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>--split-max-size SIZE</code></td>
+<td style="text-align: left;">Write the model as shards of at most
+<code>SIZE</code> each (<code>300M</code>, <code>4G</code>), headers
+included</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--split-max-tensors N</code></td>
+<td style="text-align: left;">Write the model as shards of at most
+<code>N</code> tensors each</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--keep-split</code></td>
+<td style="text-align: left;">Write a shard set cut where the source set
+is cut</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--merge FIRST</code></td>
+<td style="text-align: left;">Join a shard set into one file</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--set KEY=TYPE:VALUE</code></td>
+<td style="text-align: left;">Set a metadata key (repeatable)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--delete KEY</code></td>
+<td style="text-align: left;">Delete a metadata key (repeatable)</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>--override-kv KEY=TYPE:VALUE</code></td>
+<td style="text-align: left;">Write this metadata key into the output
+(repeatable)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--pure</code></td>
+<td style="text-align: left;">Quantize every tensor that may be to the
+format’s base type</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>--allow-requantize</code></td>
+<td style="text-align: left;">Accept a quantized source, rounding its
+tensors a second time</td>
+</tr>
+</tbody>
+</table>
+<p>With a format (<code>-q</code>), the split options cut the file being
+written. Without one, nothing is converted: every tensor is copied as
+stored, so splitting a file and merging it back gives the original byte
+for byte.</p>
+<div class="sourceCode" id="cb45"><pre
+class="sourceCode sh"><code class="sourceCode bash"><span id="cb45-1"><a href="#cb45-1" aria-hidden="true" tabindex="-1"></a><span class="co"># A 4 GB limit per file, converting as it goes:</span></span>
+<span id="cb45-2"><a href="#cb45-2" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> <span class="at">-m</span> model-BF16.gguf <span class="at">-q</span> q4_k_m <span class="at">--split-max-size</span> 4G</span>
+<span id="cb45-3"><a href="#cb45-3" aria-hidden="true" tabindex="-1"></a><span class="co"># A file cut into shards as it is, and joined again:</span></span>
+<span id="cb45-4"><a href="#cb45-4" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> <span class="at">-m</span> model-Q4_K_M.gguf <span class="at">--split-max-size</span> 2G</span>
+<span id="cb45-5"><a href="#cb45-5" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> <span class="at">--merge</span> model-Q4_K_M-00001-of-00003.gguf</span>
+<span id="cb45-6"><a href="#cb45-6" aria-hidden="true" tabindex="-1"></a><span class="co"># A shard set quantized into a set cut the same way:</span></span>
+<span id="cb45-7"><a href="#cb45-7" aria-hidden="true" tabindex="-1"></a><span class="ex">orangu-gguf</span> <span class="at">-m</span> model-BF16-00001-of-00004.gguf <span class="at">-q</span> q6_k <span class="at">--keep-split</span></span></code></pre></div>
+<p>A single tensor larger than the limit has a shard to itself. A
+multi-token-prediction head is never divided: all of it is in the first
+shard, which is larger than the limit when the head alone is. A
+converted Hugging Face checkpoint is written whole and then cut, so it
+needs room for both for a moment.</p>
+<p><strong>Metadata.</strong> <code>TYPE</code> is one of
+<code>u8</code>, <code>i8</code>, <code>u16</code>, <code>i16</code>,
+<code>u32</code>, <code>i32</code>, <code>u64</code>, <code>i64</code>,
+<code>f32</code>, <code>f64</code>, <code>bool</code> and
+<code>str</code>, or <code>int</code> and <code>float</code>, which take
+the type the key already has:
+<code>--set llama.context_length=int:4096</code> keeps it the
+<code>u32</code> it was. With no format given, <code>--set</code> and
+<code>--delete</code> change the file itself: in place when the new
+header fills the same space as the old (the header is padded, so
+changing a number usually does); otherwise the file is rewritten beside
+itself and renamed over it, its tensors copied unchanged. On a shard set
+they change the first shard. With <code>-o</code>, the original is left
+alone and the changed copy written there. With a format,
+<code>--set</code>, <code>--delete</code> and <code>--override-kv</code>
+all apply to the file being written. The <code>split.*</code> keys
+belong to the shard set and cannot be set.</p>
+<p><strong><code>--pure</code></strong> skips the mixture: no tensor is
+carried above the format’s base type, and a tensor whose rows the base
+type’s block does not divide still falls back to the narrower type, as
+always.</p>
+<p><strong><code>--allow-requantize</code>.</strong> A quantized source
+is refused unless this is given, because each tensor is then rounded
+twice and the result is worse than quantizing the full-precision
+original once. With it, the tool warns, naming the source’s types, and
+goes ahead.</p>
+<h2 id="several-machines">Several machines</h2>
+<p><code>orangu-gguf</code> joins the same <code>[workers]</code>
+channel as <code>orangu-server</code> (see <em>Workers</em>). A channel
+then holds two kinds of node: <strong>servers</strong>, which serve
+models, and <strong>gguf nodes</strong>, which take a share of building
+a model file. Both answer the same probe, so each kind finds the
+other.</p>
+<p>The settings live in <code>orangu-gguf.conf</code> —
+<code>./orangu-gguf.conf</code>, then
+<code>~/.orangu/orangu-gguf.conf</code>, or the file
+<code>--config</code> names. It leads with an <code>[orangu-gguf]</code>
+section, as <code>orangu-server.conf</code> leads with
+<code>[orangu-server]</code>, followed by a <code>[workers]</code>
+section spelled as the server’s:</p>
+<div class="sourceCode" id="cb46"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb46-1"><a href="#cb46-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[orangu-gguf]</span></span>
+<span id="cb46-2"><a href="#cb46-2" aria-hidden="true" tabindex="-1"></a><span class="dt">models </span><span class="ot">=</span><span class="st"> /data/models</span></span>
+<span id="cb46-3"><a href="#cb46-3" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb46-4"><a href="#cb46-4" aria-hidden="true" tabindex="-1"></a><span class="kw">[workers]</span></span>
+<span id="cb46-5"><a href="#cb46-5" aria-hidden="true" tabindex="-1"></a><span class="dt">name </span><span class="ot">=</span><span class="st"> lab</span></span>
+<span id="cb46-6"><a href="#cb46-6" aria-hidden="true" tabindex="-1"></a><span class="dt">secret </span><span class="ot">=</span><span class="st"> a-long-shared-secret</span></span></code></pre></div>
+<p><code>[orangu-gguf]</code>:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Key</th>
+<th style="text-align: left;">Default</th>
+<th style="text-align: left;">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>models</code></td>
+<td style="text-align: left;"><code>[orangu-server].models</code></td>
+<td style="text-align: left;">The models directory checkpoints are found
+in and downloaded to</td>
+</tr>
+</tbody>
+</table>
+<p><code>[workers]</code>:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Key</th>
+<th style="text-align: left;">Default</th>
+<th style="text-align: left;">Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>name</code></td>
+<td style="text-align: left;"><em>(none)</em></td>
+<td style="text-align: left;">The channel. Without it
+<code>orangu-gguf</code> joins none</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>secret</code></td>
+<td style="text-align: left;"><em>(none)</em></td>
+<td style="text-align: left;">The channel’s shared secret, as the
+servers have it</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>host</code></td>
+<td style="text-align: left;"><code>0.0.0.0</code></td>
+<td style="text-align: left;">The address <code>--worker</code> listens
+on; <code>all</code> and <code>*</code> are every interface</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>port</code></td>
+<td style="text-align: left;"><code>8401</code></td>
+<td style="text-align: left;">The port <code>--worker</code> listens on,
+and gguf nodes are looked for on</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>server_port</code></td>
+<td style="text-align: left;"><code>8400</code></td>
+<td style="text-align: left;">The port the channel’s servers listen
+on</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>network</code></td>
+<td style="text-align: left;">this machine’s networks</td>
+<td style="text-align: left;">The IPv4 networks to look on,
+<code>10.0.0.0/24,…</code></td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>peers</code></td>
+<td style="text-align: left;"><em>(none)</em></td>
+<td style="text-align: left;"><code>host:port</code> entries asked as
+well, as <code>ORANGU_WORKERS_PEERS</code> is</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>scan</code></td>
+<td style="text-align: left;"><code>on</code></td>
+<td style="text-align: left;"><code>off</code> asks only
+<code>peers</code>; with peers and no <code>network</code>, it is
+off</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>tls_cert</code>,
+<code>tls_key</code>, <code>tls_ca</code></td>
+<td style="text-align: left;"><em>(none)</em></td>
+<td style="text-align: left;">TLS between nodes, as the servers use
+it</td>
+</tr>
+</tbody>
+</table>
+<p>The model is not in this file and the file is not in the manifest:
+which machines do the work is not a property of the model, and the same
+manifest builds the same file on any set of them.</p>
+<p><strong><code>--worker</code></strong> runs this machine as a gguf
+node until it is stopped. Its port is 8401 so it can run beside a server
+on 8400.</p>
+<p><strong><code>--channel</code></strong> lists the channel’s
+nodes:</p>
+<pre class="text"><code>$ orangu-gguf --channel
+channel &#39;lab&#39;: 3 nodes
+
+kind    name                         address                state        load  does
+server  10.0.0.5:8400                10.0.0.5:8400          free           3%  serves unsloth/Qwen3-8B-GGUF Q4_K_M
+gguf    10.0.0.6:8401                10.0.0.6:8401          free           0%  imatrix, kl, perplexity, quantize, train
+gguf    10.0.0.7:8401                10.0.0.7:8401          working      100%  imatrix, kl, perplexity, quantize, train</code></pre>
+<p>A gguf node is claimed by the rules a server’s workers are: a top
+about to claim asks each free node for a lease first; a free node
+promises itself for ten seconds to the lowest id that asked, so two tops
+starting together do not split the nodes between them; then the top
+proves the secret and the node proves it back. A claimed node works for
+that top until the top lets go, and answers probes as
+<code>working</code> meanwhile. A node more than 80% busy is not
+claimed. A server never claims a gguf node as one of its workers, and a
+gguf top never takes over a server.</p>
+<p><strong>What is divided.</strong> Measuring an importance matrix
+(<code>--calibration</code>, and a manifest’s <code>calibration</code>),
+<code>--perplexity</code> and <code>--kl</code> run in chunks of 512
+tokens that do not depend on each other. With a channel configured,
+<code>orangu-gguf</code> claims the free gguf nodes, runs chunks itself,
+and hands the next chunk to whichever node is free. Each chunk is
+measured from nothing and the chunks are added up in chunk order, alone
+or divided, so with <code>--device cpu</code> one, two or three nodes
+write the same matrix byte for byte and print the same perplexity and
+KL. A node that is lost has its chunk run again elsewhere. Every node
+reads its own copy of the model, for <code>--kl</code> of both: the same
+file, at the same path or by name under its models directory, checked by
+size and a hash of its first 16 MiB. The nodes should be the same kind
+of CPU: a different one can round a sum differently. Each node prints
+how many chunks it ran and how much it sent.</p>
+<p><strong>Quantizing</strong> a GGUF file
+(<code>-m FILE -q TYPE</code>) divides tensors by rows. Every row
+encodes on its own, so a tensor’s rows are cut into pieces, encoded on
+several nodes, and written in row order: the file is the same, byte for
+byte, as one machine writes. Each node reads the rows from its own copy
+of the source, found as above, and sends back only the encoded bytes;
+the top sends the piece’s importance values with it.</p>
+<p>Whether a tensor is divided is decided per type, tensor by tensor,
+and printed with the numbers it was made from whenever it changes. Each
+link’s round trip and bandwidth are timed when the run starts.</p>
+<ul>
+<li><em>Alone</em> is the tensor’s size over how fast this machine
+encoded that type by itself, first timed on a few rows.</li>
+<li><em>Divided</em>, until the type has been divided past its first
+tensor, takes each node to be as fast as this one, behind its link’s
+measured latency and bandwidth and the time it takes to read the tensor.
+After that it is the measured pace of the tensors of that type that were
+divided, from the first piece sent to the last one back. The first
+divided tensor of a type is not counted: the nodes build the type’s
+tables during it.</li>
+<li>A tensor is divided when that is at least 10% sooner. Tensors too
+small to give every node four pieces are encoded alone.</li>
+</ul>
+<p>At the end, the run prints how many tensors of each type were divided
+and how many pieces each node encoded.</p>
+<p><strong>Training</strong> divides each step’s sequences. At the start
+of every step the top sends each claimed node the model’s configuration
+and parameters; each node then takes the step’s sequences one at a time,
+and the top takes its share of those still to start, up to as many as it
+runs side by side alone, so a faster node runs more of them. A
+sequence’s gradient is computed from zero and sent back whole, and the
+step’s gradient is the sum of the sequences’ gradients in sequence
+order, alone or divided. On nodes with the same kind of CPU and with
+every product on the CPU, one, two or three nodes therefore write the
+same checkpoints and the same model. A node that is lost has its
+sequence run on the top, and the run continues without it. Each step
+moves the parameters to every node and one gradient back per sequence a
+node runs. When no sequence is left to start, the top also runs the ones
+the nodes are still at; a node whose sequence the top finishes first, or
+that ran none of the step’s sequences, is released with a
+<code>train: … released</code> line, so a node whose link or processor
+costs more than it gives leaves the run after one step. At the end the
+run prints how many sequences each node ran.</p>
+<p>What travels is coded where both sides can, and arrives with the same
+bits:</p>
+<ul>
+<li><strong>Parameters</strong> go to a node that holds the last step’s
+as their change: each value’s bits against the old ones, with the high
+bytes, which a step rarely moves, compressed. A node that joined late,
+missed a step or runs an older <code>orangu-gguf</code> is sent the
+values themselves.</li>
+<li><strong>Gradients</strong> come back without their blocks of zeros:
+the embedding rows of tokens a sequence did not have, and the experts it
+did not choose.</li>
+</ul>
+<p><code>ORANGU_GGUF_WIRE</code> chooses:</p>
+<table>
+<colgroup>
+<col style="width: 33%" />
+<col style="width: 33%" />
+<col style="width: 33%" />
+</colgroup>
+<thead>
+<tr>
+<th>Value</th>
+<th>Parameters</th>
+<th>Gradients</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>auto</code> <em>(default)</em></td>
+<td>the change, over a link where coding and sending it is measured to
+take less time than sending the values</td>
+<td>without zero blocks</td>
+</tr>
+<tr>
+<td><code>on</code> or <code>1</code></td>
+<td>the change, to every node that holds the last step’s</td>
+<td>without zero blocks</td>
+</tr>
+<tr>
+<td><code>off</code> or <code>0</code></td>
+<td>the values</td>
+<td>the values</td>
+</tr>
+</tbody>
+</table>
+<p>With a node that codes, the top keeps a copy of the last step’s
+parameters: 4 bytes a parameter more memory. Coding the change takes the
+top’s cores before the step’s own sequences start, so it pays on a slow
+link, and on a fast one <code>auto</code> sends the values.</p>
+<p>Every step, the top prints <code>train:</code> lines on standard
+error: the time the parameters took to reach each node and the rate,
+each sequence a node ran with its pass time and the gradient’s transfer
+time, the sequences the top ran and how long they took, and the
+sequences it also runs because a node is still at them, then the step’s
+traffic: the bytes of parameters sent and of gradients back, each
+against what they are as values, and how many nodes were sent a change.
+A <code>--worker</code> prints its own side: the model it opened, the
+parameters received or changed, each pass with its time and loss, and
+each gradient sent.</p>
+<p><code>--perplexity TEXT</code> with <code>-m MODEL</code> prints the
+perplexity of the model over the text: windows of 512 tokens, each
+scored from its middle on.</p>
 <h2 id="what-comes-out">What comes out</h2>
-<p>A GGUF file with a dense decoder architecture: grouped-query
-attention with rotary positions, RMSNorm, a SwiGLU feed-forward, and a
-per-head norm on the queries and keys. <code>orangu-server</code> serves
-it on its fully-supported dense path, and so does anything else that
-reads the format.</p>
+<p>A GGUF file of the manifest’s architecture, <code>qwen4exp</code> or
+<code>qwen35moe</code>, which <code>orangu-server</code> serves. A
+<code>qwen4exp</code> file carries the hash constants of its n-gram
+embedding among its keys, so the server hashes exactly as training
+did.</p>
 <p>The tokenizer is a byte-level BPE vocabulary trained on your corpus
 and carried inside the file. Every byte has a token, so there is no
 input it cannot represent. <code>&lt;|endoftext|&gt;</code> separates
@@ -1180,8 +3533,12 @@ the quality falling off the further past the training window you go.</p>
 <pre><code>~/.orangu/gguf/&lt;manifest&gt;/
   corpus/            one directory per cloned repository
   wikipedia/         article text, one shard per file
+  pdf-text/          the text of each PDF read, extracted once
   tokenizer.json     the trained vocabulary and merge table
-  tokens.bin         the packed token stream
+  tokens.bin         the packed tokens to train on
+  validation.bin     the tokens held back for validation
+  tokens.json        what the two hold, source by source; written last
+  near-duplicates.tsv the files left out as near-copies, and which was kept
   checkpoint.bin     weights, optimizer state, and the step reached</code></pre>
 <p>Re-running the same command reuses each of these. A checkpoint left
 by a run that reached its last step is replaced, and the run says so; a
@@ -1194,7 +3551,13 @@ cloning entirely, which is what to use once the corpus is on disk and
 you would rather not talk to the network again.</p>
 <p>Deleting a stage is a supported way to redo it: remove
 <code>tokens.bin</code> to repack, remove <code>tokenizer.json</code> to
-retrain the vocabulary. Removing <code>corpus/</code> or
+retrain the vocabulary, which repacks too. Tokens that are incomplete,
+packed in a format this version does not read, or packed with another
+<code>near_duplicates</code>, are packed again by themselves, and the
+run says why. That needs the corpus: when its files are gone, the run
+stops and says so. A token takes two bytes in <code>tokens.bin</code>
+and <code>validation.bin</code> when the vocabulary has at most 65,536
+tokens, and four otherwise. Removing <code>corpus/</code> or
 <code>wikipedia/</code> fetches that source again — and removing one
 shard out of <code>wikipedia/</code> fetches just that shard.</p>
   </main>

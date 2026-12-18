@@ -51,7 +51,9 @@
         <li><a href="usage-tools.html">Usage Tools</a></li>
         <li><a href="workspaces.html">Workspaces</a></li>
         <li><a href="skills.html">Skills</a></li>
+        <li><a href="knowledge.html">Knowledge</a></li>
         <li><a href="extra.html">External Tools</a></li>
+        <li><a href="ide.html">IDE Integration</a></li>
       </ul>
     </div>
     <hr class="sidebar-divider" />
@@ -65,6 +67,7 @@
         <li><a href="image.html">Image Generation</a></li>
         <li><a href="video.html">Video Generation</a></li>
         <li><a href="audio.html">Speech Generation</a></li>
+        <li><a href="speech.html">Speech Recognition</a></li>
         <li><a href="workers.html">Workers</a></li>
         <li><a href="container.html">Container Image</a></li>
         <li><a href="http.html">HTTP Endpoints</a></li>
@@ -187,6 +190,138 @@ and be able to say what the edit buys.</p>
 <h2 id="development-workflow">Development workflow</h2>
 <div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">cargo</span> fmt</span>
 <span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="ex">cargo</span> test</span></code></pre></div>
+<h3 id="testing-a-workers-channel">Testing a workers channel</h3>
+<p><code>tests/workers_channel.rs</code> starts several real
+<code>orangu-server</code> processes on one machine — each on the CPU,
+with its own API port and <code>[workers].port</code>, finding the
+others through <code>ORANGU_WORKERS_PEERS</code> — and checks what
+clients get while a node is killed (<code>SIGKILL</code>), frozen
+(<code>SIGSTOP</code>), or cut off by a proxy between two nodes. The
+scenarios:</p>
+<ul>
+<li>a model every node holds, with no speed measured
+(<code>shares = memory</code>), is served where it is asked: nobody is
+claimed, and <code>/v1/workers</code> says
+<code>divide.last.verdict</code> is <code>here</code>;</li>
+<li>with <code>ORANGU_WORKERS_DIVIDE=always</code>, a model every node
+holds is divided over all three, and a worker’s own client is sent on to
+the lead (<code>x-orangu-routed-to</code>);</li>
+<li><code>POST /v1/workers/sync-bench</code> between two free nodes
+answers both formats’ timings and the prediction, prints them, and
+leaves both nodes free;</li>
+<li>a model no node holds alone (<code>ORANGU_WORKERS_BUDGET_MIB</code>)
+is split over three nodes, a worker’s own client is sent on to the node
+that claimed it, and the workers are let go after
+<code>release</code>;</li>
+<li>a worker killed, frozen or cut off mid-answer: the answer runs to
+its last token on the nodes left;</li>
+<li>two nodes that get a request at the same moment form one tree: one
+leads, the other sends its request there, and both answer;</li>
+<li>a leader frozen between requests is let go by its workers through
+the channel, within 40 seconds, and the nodes left answer again;</li>
+<li>two prompts sharing a long prefix on a split model: the second
+reuses the prefix from the lead’s pool, its workers’ rows kept on the
+workers;</li>
+<li>a prefix in the lead’s pool survives <code>release</code>: saved on
+every node as the workers are let go, it is put back when the lead
+claims them again, and a second prompt sharing it reports it as
+cached;</li>
+<li>a channel with two models, two nodes on the first and one on the
+second: each node’s <code>/v1/models</code> lists the other model, a
+request naming a model goes to a node serving it, a name no node serves
+stays where it was sent, and the node with the second model is never
+claimed. It runs only when <code>ORANGU_HARNESS_MODEL2</code> names the
+second model, in the same models directory;</li>
+<li>a node with no copy of the model, <code>download = range</code> and
+no way to the Hub fetches the model from the other two (which divide
+every model), runs its share of a divided answer, and the answer is the
+one the lead gives alone, word for word, at temperature 0.
+<code>ORANGU_HARNESS_RANGE_BACKEND</code> sets that node’s
+<code>backend</code> (<code>cpu</code> unless set); <code>vulkan</code>
+checks that a device which ran the model’s layers before they were
+fetched runs them from the fetched bytes;</li>
+<li>a prompt run on one worker that holds the whole model (every node
+divides), its rows then handed to every node of the tree, answers word
+for word what the same prompt answers through the tree, at temperature
+0, and the lead’s <code>/v1/workers</code> names that worker under
+<code>prefill.last</code>.</li>
+</ul>
+<p><code>ORANGU_WORKERS_PREFILL</code> overrides where the top-level
+node of a tree runs a prompt, for such a test: <code>force</code> runs
+every prompt, whatever its length, on one node of the plan that holds
+the whole model — the one predicted fastest, else the first worker that
+holds it, else the top-level node — and a node’s name
+(<code>host:port</code>, as plans print it) runs every prompt on that
+node when it holds the whole model; <code>0</code> (or <code>off</code>)
+keeps every prompt on the tree. Unset, or <code>auto</code>, decides by
+the measured numbers (<em>Workers</em>, <strong>Where a long prompt
+runs</strong>). A prompt given to a node that fails still goes through
+the tree.</p>
+<p><code>ORANGU_WORKERS_DIVIDE=always</code> makes a node divide every
+model over the free nodes of its channel, whatever its size and speed,
+as a tree of nodes that each hold the model would never be otherwise:
+the harness’s nodes share by memory, measure no speed, and serve a model
+they hold alone. Unset (or any other value) decides by the measured
+numbers (<em>Workers</em>, <strong>Alone or divided</strong>).</p>
+<h3 id="timing-the-sums-of-a-split-layer">Timing the sums of a split
+layer</h3>
+<p><code>POST /v1/workers/sync-bench</code> measures, before anything is
+built, what two nodes that split every layer’s matrices between them
+would spend summing their halves: twice a layer — after attention and
+after the feed-forward — each node sends the other a hidden-size vector
+and waits for the other’s. The node it is sent to connects to a free
+node of its channel as a parent does (over TLS when the channel uses it,
+proving the <code>secret</code>), echoes a hidden-size payload off it
+<code>2 × layers</code> times a simulated token, in <code>f32</code> and
+then in <code>f16</code>, after one token untimed, and lets it go. It
+runs between requests only:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-s</span> <span class="at">-X</span> POST alpha:8100/v1/workers/sync-bench <span class="dt">\</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="at">-H</span> <span class="st">&#39;Content-Type: application/json&#39;</span> <span class="dt">\</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="at">-d</span> <span class="st">&#39;{&quot;peer&quot;: &quot;beta:8400&quot;, &quot;tokens&quot;: 50, &quot;layers&quot;: 35, &quot;hidden&quot;: 1536}&#39;</span></span></code></pre></div>
+<p><code>peer</code> is the other node’s <code>[workers]</code> name,
+address or node id, as <code>/v1/workers</code> lists it under
+<code>found</code>; <code>tokens</code> defaults to 50,
+<code>layers</code> and <code>hidden</code> to this node’s model. The
+API key, if any, is needed as for any other endpoint. The answer:</p>
+<ul>
+<li><code>f32</code> and <code>f16</code>: <code>payload_bytes</code>,
+<code>per_token_ms</code> (a simulated token’s round trips added up:
+<code>median</code>, <code>p90</code>), <code>round_trip_ms</code>
+(<code>median</code>, <code>p90</code>) and <code>mb_per_s</code>, the
+payload there and back over the time it took;</li>
+<li><code>link</code>: the round trip and bandwidth the handshake timed,
+as <code>/v1/workers</code> shows a worker’s; <code>peer</code>: its
+name, address, <code>tls</code>, whether it has the same model, and its
+measured <code>decode_gb_per_s</code>;</li>
+<li><code>predicted</code>: <code>alone_ms</code>, this node’s decode
+step alone (every layer and the head at its measured speed, and its
+fixed cost); <code>tp2_compute_ms</code>, half of that on each node at
+the slower node’s speed — the peer’s, when it measured one, else this
+node’s — with the fixed cost once; <code>sync_ms</code>, the per-token
+median in the format hidden states travel in (<code>f32</code> with
+<code>activations = f32</code>, <code>f16</code> otherwise, named in
+<code>sync_from</code>); <code>tp2_total_ms</code>, the two added; and
+<code>pays</code>, whether that is less than alone. <code>null</code> on
+a node that measured no speed (<code>shares = memory</code>).</li>
+</ul>
+<p>It answers <code>409</code> while this node leads a tree or works for
+one — a running tree is never touched — while another benchmark runs
+here, or when the peer is not free; <code>404</code> for a peer the
+channel does not have, or a node with no <code>[workers]</code> section;
+<code>400</code> for sizes out of bounds (<code>tokens</code> at most
+1000, <code>layers</code> 512, <code>hidden</code> 65536, and at most
+200 000 round trips a format); <code>502</code> when the peer cannot be
+reached or drops the connection. The peer is claimed while it runs: its
+API keeps serving, and no other node can claim it. The echo is answered
+on the peer’s connection thread, so the time is the transport’s and the
+network’s, without the thread a worker starts for each forward.</p>
+<p>They need a model, so they are ignored by default:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="va">ORANGU_HARNESS_MODELS</span><span class="op">=</span>/path/to/models <span class="dt">\</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="va">ORANGU_HARNESS_MODEL</span><span class="op">=</span>bartowski/Llama-3.2-1B-Instruct-GGUF:Q4_K_M <span class="dt">\</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a>  <span class="ex">cargo</span> test <span class="at">--profile</span> release-with-debug <span class="at">--test</span> workers_channel <span class="at">--</span> <span class="at">--ignored</span> <span class="at">--test-threads</span> 1</span></code></pre></div>
+<p><code>ORANGU_HARNESS_MODELS</code> defaults to <code>models</code> in
+<code>~/.orangu/orangu-server.conf</code>. A failed scenario prints the
+end of every node’s log.</p>
 <h2 id="documentation-workflow">Documentation workflow</h2>
 <p>The manual and the cheat sheet are built by <strong>orangu
 itself</strong>: the same printpdf engine that writes the PDFs
@@ -197,11 +332,11 @@ download. Pandoc is needed only for the HTML manual.</p>
 <ol type="1">
 <li>Download dependencies</li>
 </ol>
-<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>    <span class="ex">dnf</span> install pandoc</span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>    <span class="ex">dnf</span> install pandoc</span></code></pre></div>
 <ol start="2" type="1">
 <li>Build</li>
 </ol>
-<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./doc/build.sh</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="ex">./doc/build.sh</span></span></code></pre></div>
 <p>which will produce a HTML and PDF manual, and the PDF cheat sheet.
 Pass <code>manual</code> or <code>cheatsheet</code> to build just one of
 them.</p>

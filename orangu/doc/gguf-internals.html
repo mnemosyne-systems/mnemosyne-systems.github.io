@@ -51,7 +51,9 @@
         <li><a href="usage-tools.html">Usage Tools</a></li>
         <li><a href="workspaces.html">Workspaces</a></li>
         <li><a href="skills.html">Skills</a></li>
+        <li><a href="knowledge.html">Knowledge</a></li>
         <li><a href="extra.html">External Tools</a></li>
+        <li><a href="ide.html">IDE Integration</a></li>
       </ul>
     </div>
     <hr class="sidebar-divider" />
@@ -65,6 +67,7 @@
         <li><a href="image.html">Image Generation</a></li>
         <li><a href="video.html">Video Generation</a></li>
         <li><a href="audio.html">Speech Generation</a></li>
+        <li><a href="speech.html">Speech Recognition</a></li>
         <li><a href="workers.html">Workers</a></li>
         <li><a href="container.html">Container Image</a></li>
         <li><a href="http.html">HTTP Endpoints</a></li>
@@ -106,17 +109,15 @@ id="toc-the-manifest-is-the-interface">The manifest is the
 interface</a></li>
 <li><a href="#two-kinds-of-corpus-root"
 id="toc-two-kinds-of-corpus-root">Two kinds of corpus root</a></li>
-<li><a href="#the-architecture-and-why-this-one"
-id="toc-the-architecture-and-why-this-one">The architecture, and why
-this one</a></li>
+<li><a href="#the-two-architectures" id="toc-the-two-architectures">The
+two architectures</a></li>
 <li><a href="#forward-and-backward"
 id="toc-forward-and-backward">Forward and backward</a></li>
 <li><a href="#the-tokenizers-one-hard-constraint"
 id="toc-the-tokenizers-one-hard-constraint">The tokenizer’s one hard
 constraint</a></li>
-<li><a href="#the-matmul-is-load-bound-not-bandwidth-bound"
-id="toc-the-matmul-is-load-bound-not-bandwidth-bound">The matmul is
-load-bound, not bandwidth-bound</a></li>
+<li><a href="#the-matrix-products" id="toc-the-matrix-products">The
+matrix products</a></li>
 <li><a href="#reductions-run-in-a-fixed-order"
 id="toc-reductions-run-in-a-fixed-order">Reductions run in a fixed
 order</a></li>
@@ -125,6 +126,12 @@ rules</a></li>
 <li><a href="#finding-out-where-the-time-goes"
 id="toc-finding-out-where-the-time-goes">Finding out where the time
 goes</a></li>
+<li><a href="#sizes-by-name" id="toc-sizes-by-name">Sizes by
+name</a></li>
+<li><a href="#moments-in-fewer-bytes"
+id="toc-moments-in-fewer-bytes">Moments in fewer bytes</a></li>
+<li><a href="#state-in-files" id="toc-state-in-files">State in
+files</a></li>
 <li><a href="#the-writers-invariant" id="toc-the-writers-invariant">The
 writer’s invariant</a></li>
 <li><a href="#the-checkpoint" id="toc-the-checkpoint">The
@@ -190,18 +197,147 @@ encoding with them.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>pack.rs</code></td>
-<td style="text-align: left;">Corpus text to a token stream on disk, and
-reading windows back.</td>
+<td style="text-align: left;">Corpus text to token streams on disk, in
+two or four bytes a token behind a header, where each source’s tokens
+lie, the share of each held back for validation, how often each is
+drawn, and reading windows back.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>similar.rs</code></td>
+<td style="text-align: left;">Which documents are nearly the same:
+MinHash signatures propose, the shingles themselves decide.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>windows.rs</code></td>
+<td style="text-align: left;">Which window of the tokens each sequence
+trains on: every one once a pass, in an order computed from the seed;
+with weights, a ring of its own for each rate, which take turns.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>pipeline.rs</code></td>
+<td style="text-align: left;">Writing a GGUF file’s tensors at other
+types: reading, encoding and writing overlapped, a slab of rows at a
+time.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>moe.rs</code></td>
+<td style="text-align: left;">The manifest’s <code>moe</code> and
+<code>--moe</code>: which parts of a size’s mixture of experts they
+change, and what is refused.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>sizing.rs</code></td>
+<td style="text-align: left;">Sizes by their name: reading
+<code>35B-A4B</code>, the shape that has those counts, and what counts
+as active.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>chat.rs</code></td>
+<td style="text-align: left;">The manifest’s <code>conversations</code>:
+a JSONL line rendered with the chat template and split into what is read
+and what is learned. In a packed stream the top bit of an id marks a
+token not learned (<code>train::UNTRAINED</code>); its target is
+<code>train::IGNORED</code>, which the output head neither counts nor
+takes a gradient from.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>lora.rs</code></td>
+<td style="text-align: left;">The manifest’s <code>lora</code>: a pair
+beside each adapted projection, their gradients from the model’s own
+(<code>dA = s·Bᵀ·dW</code>, <code>dB = s·dW·Aᵀ</code>), the change of
+<code>s·B·A</code> folded into the weights around each step, and the
+<code>peft</code> directory, with the delta rule’s value heads in the
+checkpoint’s order.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>init.rs</code></td>
+<td style="text-align: left;">The manifest’s <code>init</code>: a model
+file’s shape from its metadata, its tensors checked against that shape
+and read as <code>f32</code>, and its tokenizer for packing.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>state.rs</code></td>
+<td style="text-align: left;">The manifest’s <code>state</code>: in
+memory or in files of the work directory, and what is refused.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>model4.rs</code></td>
+<td style="text-align: left;">The two architectures,
+<code>qwen4exp</code> and <code>qwen35moe</code>: sizes, parameter
+layout, forward, backward.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>model.rs</code></td>
-<td style="text-align: left;">The architecture: sizes, parameter layout,
-forward, backward.</td>
+<td style="text-align: left;">What both are computed with: the
+processor’s matrix products, attention, RMSNorm, and the activation
+cache with its memory reserve.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>vector.rs</code></td>
+<td style="text-align: left;">Eight <code>f32</code> lanes with one
+recipe on every processor, so the elementwise loops round the same
+everywhere.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>gemm.rs</code></td>
+<td style="text-align: left;">Matrix products over strided operands,
+through the <code>rten_gemm</code> library.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>gpu.rs</code></td>
+<td style="text-align: left;">Finding the GPUs and their order, and the
+GPU matrix product measured against the processor’s.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>accel.rs</code></td>
+<td style="text-align: left;">Training’s products on a GPU: the kernels,
+the staging buffers, the weights kept on the card, and whether the
+routed experts are divided with it.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>npu.rs</code></td>
+<td style="text-align: left;">Training’s products on a Rockchip
+NPU.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>aligned.rs</code></td>
+<td style="text-align: left;">The cache-line-aligned <code>f32</code>
+buffer, the pools that hand freed buffers out again, and the buffers
+kept in files.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>moments.rs</code></td>
+<td style="text-align: left;">AdamW’s moments in BF16 or in a byte each,
+and the step over them.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>train.rs</code></td>
-<td style="text-align: left;">AdamW, the schedule, the loop, and the
-checkpoint.</td>
+<td style="text-align: left;">AdamW, the schedule, the loop, the fold of
+a batch’s gradients, and the checkpoint.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>cotrain.rs</code></td>
+<td style="text-align: left;">A step’s sequences spread over the gguf
+nodes of a <code>[workers]</code> channel. <code>Wire</code> keeps the
+last step’s parameters and their version, codes the change once a step
+for every node, and decides per link (<code>Coding</code>, from
+<code>ORANGU_GGUF_WIRE</code>) from the link’s measured rate and the
+coding’s; a node answers <code>open</code> with the version it holds, so
+one that missed a step, or an older node that answers with nothing, is
+sent floats.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>wire.rs</code></td>
+<td style="text-align: left;">What co-training sends: a parameter change
+as the XOR of the bits, split into byte planes with the high two
+deflated, in blocks coded in parallel; a gradient as a bitmap of
+non-zero blocks and those blocks. Both are exact, negative zeros
+included.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>stages.rs</code></td>
+<td style="text-align: left;"><code>ORANGU_GGUF_STAGES</code>: elapsed
+time by stage.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>quant.rs</code></td>
@@ -209,8 +345,76 @@ checkpoint.</td>
 the per-tensor type rules.</td>
 </tr>
 <tr>
+<td style="text-align: left;"><code>auto.rs</code>,
+<code>speed.rs</code>, <code>choose.rs</code>, <code>kl.rs</code>,
+<code>interval.rs</code>, <code>optimize.rs</code></td>
+<td style="text-align: left;"><code>-q auto</code>: what each type costs
+a tensor in error, what it costs in time on this machine, the choice
+between them, the KL divergence that checks it, how sure that is, and
+the order it all runs in.</td>
+</tr>
+<tr>
 <td style="text-align: left;"><code>write.rs</code></td>
-<td style="text-align: left;">The GGUF writer.</td>
+<td style="text-align: left;">The GGUF writer, shared with the library
+(<code>orangu::gguf_write</code>).</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>shards.rs</code></td>
+<td style="text-align: left;">Shard sets: model files split over several
+shards, and their metadata.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>node.rs</code>,
+<code>jobs.rs</code>, <code>spread.rs</code></td>
+<td style="text-align: left;"><code>--worker</code>: a gguf node on a
+channel, the importance, perplexity and KL chunks divided over the
+nodes, and quantization divided by rows.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>hf/</code></td>
+<td style="text-align: left;">Hugging Face checkpoints:
+<code>mod.rs</code> the conversion and its transforms,
+<code>llama.rs</code>, <code>phi.rs</code>, <code>gemma.rs</code>,
+<code>gemma3.rs</code>, <code>qwen35.rs</code>, <code>qwen4.rs</code>
+(both with the multi-token-prediction head), <code>glm.rs</code>
+(likewise), <code>bailing.rs</code>, <code>deepseek.rs</code>,
+<code>kimi.rs</code>, <code>minimax.rs</code>, <code>mistral4.rs</code>,
+<code>qwen3next.rs</code> and <code>whisper.rs</code> the architectures’
+tables, <code>engram.rs</code> what a DeepSeek V4.1 file’s table lookup
+hashes with, <code>reference.rs</code> the tests that compare a
+converted tiny checkpoint with reference logits
+(<code>testdata/</code>), <code>tokenizer.rs</code>
+<code>tokenizer.json</code> as <code>tokenizer.*</code> keys.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>inspect.rs</code></td>
+<td style="text-align: left;"><code>--dump</code>, <code>--hash</code>
+and <code>--compare</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>place.rs</code></td>
+<td style="text-align: left;">Where a model is read: the card or the
+cores; each model on a thread and a device of its own.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>eval.rs</code></td>
+<td style="text-align: left;"><code>--kl</code>: two files’ predictions
+compared over a text, and the <code>quantize.eval.*</code> keys.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>imatrix.rs</code></td>
+<td style="text-align: left;">Importance matrices for
+<code>--imatrix</code> and <code>--calibration</code>: both file
+formats, measuring one (<code>orangu::engine::calibrate</code>, which
+runs the model through the library’s engine where <code>place.rs</code>
+puts it while <code>orangu::engine::importance</code> records every
+block matmul’s inputs; on a card
+<code>VulkanBackend::record_importance</code> adds the squares up beside
+each matmul and they are read back once a chunk), finding or downloading
+a repository’s matrix, checking it against the planned tensors, and the
+<code>quantize.imatrix.*</code> keys. The weighted encoders are
+<code>encode_weighted</code> in <code>src/quantize.rs</code>, and the
+lattice types’ in <code>src/quantize_lattice.rs</code>.</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>shell.rs</code></td>
@@ -258,48 +462,100 @@ prose also lives <em>beside</em> <code>corpus/</code> rather than inside
 it, so the two roots never overlap and the offline path (which walks
 <code>corpus/</code> whole) cannot pick prose up under the wrong
 rules.</p>
-<h2 id="the-architecture-and-why-this-one">The architecture, and why
-this one</h2>
-<p><code>ARCHITECTURE</code> is <code>qwen3</code>: a dense block of
-grouped-query attention with rotary positions, RMSNorm, and a SwiGLU
-feed-forward, plus a per-head RMSNorm on the queries and keys before the
-rotation.</p>
-<p>It is not the plainest option, and both of its departures from the
-plainest option are the reason it was chosen:</p>
+<h2 id="the-two-architectures">The two architectures</h2>
+<p>A manifest’s <code>architecture</code>, or <code>-a</code> on the
+command line, picks one of two (<code>Arch</code>), both in
+<code>model4.rs</code>.</p>
+<p><strong><code>qwen4exp</code></strong> is the default. Its residual
+is several streams wide, and every sub-layer sits between two
+hyper-connection steps: an in-mix that reads the streams into one
+vector, and an out-mix that adds the sub-layer’s output back into each
+stream with a weight of its own. Between the two is either a token mixer
+or the feed-forward:</p>
 <ul>
-<li><strong>The query and key norms</strong> hold attention logits in
-range through the early steps of a from-scratch run, which is exactly
-when a model trained without them diverges.</li>
-<li><strong>Grouped-query attention</strong> is what makes the declared
-context affordable. The KV cache is proportional to the number of
-<em>key/value</em> heads, so eight instead of sixteen halves it.</li>
+<li><strong>The token mixer</strong> is the gated delta rule in most
+blocks, and gated full attention in every <code>interval</code>-th. The
+delta rule is a recurrence over the tokens, computed a chunk of tokens
+at a time as matrix products from the state before each chunk. The chunk
+changes the result only by rounding, and
+<code>the_chunked_form_is_the_recurrence</code> holds it to the
+token-by-token definition.</li>
+<li><strong>The feed-forward</strong> routes each token to a few experts
+beside a shared one. A router that sends everything to the same experts
+trains only those, so a load-balancing term is added to the objective;
+it is a training knob and not part of the written model. A
+<code>Size</code> carries its mixture, and the manifest’s
+<code>moe</code> (<code>moe.rs</code>) makes a <code>Size</code> with
+parts of it replaced, so everything from <code>Config</code> on sees one
+description. The routed experts stay on the processor when their
+matrices would not fit one of the card’s buffers
+(<code>card_for_experts</code>).</li>
 </ul>
-<p>It is also on the inference side’s fully-supported dense path, which
-means a file this tool writes is served without a conversion step and
-without a new code path to keep working. Note that the rotation pairing
-follows from the architecture name: everything but the original
-<code>llama</code> name is read back with the NeoX pairing (index
-<code>i</code> against <code>i + dim/2</code>), and <code>rope</code> in
-<code>model.rs</code> applies exactly that.</p>
+<p><strong><code>qwen35moe</code></strong> is the same module with the
+parts around the sub-layers taken away. Its residual is one stream: the
+in-mix is an RMSNorm (<code>attn_norm</code>,
+<code>post_attention_norm</code>), the out-mix a plain add, and an
+output norm takes the place of the last in-mix. It has no indexer and no
+n-gram embedding, and the delta rule’s output gate is a SiLU rather than
+a sigmoid (<code>OutputGate</code>). <code>Config::arch</code> decides
+each of these; the token mixers, the experts and every product under
+them are the same code.</p>
+<p>The server runs both, with the same arithmetic, so a file this tool
+writes is served without a conversion step.
+<code>the_engine_serves_what_was_trained</code> holds it to that: it
+trains a tiny model of each, loads the written file with the engine, and
+compares the logits at every position.</p>
+<p><strong>The multi-token-prediction head</strong> is one more block
+behind either (<code>Config::mtp</code>, <code>MtpOffsets</code>).
+<code>mtp_forward</code> norms the token’s embedding and the model’s
+state one position earlier, joins them through <code>eh_proj</code>, and
+runs an ordinary full-attention block over the result;
+<code>mtp_backward</code> hands the gradient back to the state and the
+embedding, so the trunk learns from it. Position <code>p</code> reads
+token <code>p</code> and the state at <code>p - 1</code>, and its target
+is the model’s own at <code>p</code>. The state is what the server
+exports: the streams after the last block for <code>qwen4exp</code>, the
+residual after the output norm for <code>qwen35moe</code>. A
+<code>qwen4exp</code> head carries an indexer, trained to predict where
+its attention looks, while the attention itself reads every earlier
+position, as the server runs it.</p>
+<p>A head wired wrongly still gives right answers, since every draft is
+checked, so nothing downstream would show the mistake.
+<code>the_engine_runs_the_head_that_was_trained</code> is what does: it
+trains a tiny model of each with a head, drives the head with the
+server’s engine from the written file, and compares its logits at every
+position with the trainer’s.</p>
 <h2 id="forward-and-backward">Forward and backward</h2>
 <p>There is no autodiff framework here. Each operation’s backward is
-written beside its forward in <code>model.rs</code>, and the whole
-network is one flat <code>f32</code> buffer (<code>Layout</code>) rather
-than a tree of tensors — so the gradient, and both of AdamW’s moments,
-are arrays of exactly the same length, and none of them needs to know
-the architecture.</p>
-<p><strong>Activations are recomputed, not stored.</strong> The forward
-pass keeps only each block’s <em>input</em>, one
-<code>[tokens, hidden]</code> buffer per block; the backward pass
-re-runs <code>layer_forward</code> on that input to get the
-intermediates it needs. The cost is one extra forward pass. What it buys
-is an activation footprint that does not grow with the feed-forward
-width — with the width at four times the hidden size and three matrices
-through it, storing them would dominate everything else.</p>
-<p>The attention backward goes further and recomputes the probabilities
-too, because the alternative is a <code>[heads, tokens, tokens]</code>
-array that grows with the <em>square</em> of the sequence length and
-would be the largest thing in the process.</p>
+written beside its forward, in <code>model4.rs</code> and
+<code>model.rs</code>, and the whole network is one flat
+<code>f32</code> buffer (<code>Layout</code>) rather than a tree of
+tensors — so the gradient, and both of AdamW’s moments, are arrays of
+exactly the same length, and none of them needs to know the
+architecture.</p>
+<p><strong>Activations are kept while memory allows, and recomputed
+otherwise.</strong> The forward pass always keeps each block’s
+<em>input</em>, and keeps a block’s intermediates while the cache has
+room for them; for the other blocks the backward pass re-runs
+<code>layer_forward</code> on the input. Both give the same gradients
+bit for bit, so how much is kept decides only the speed.</p>
+<p>The room follows the machine. It starts at a quarter of the memory
+free at the start, and after each step moves by the step’s lowest point
+of free memory: it grows by half of what was left above the reserve, or
+shrinks by what was missing. A step that went below the reserve, or kept
+fewer blocks to stay above it, prints an
+<code>activations kept up to</code> line. When free memory falls below
+half the reserve inside a step, the backward drops every intermediate it
+still holds and recomputes them. <code>ORANGU_GGUF_CACHE_MIB</code> and
+<code>ORANGU_GGUF_RESERVE_MIB</code>, under <em>Devices</em>, set the
+ceiling and the reserve.</p>
+<p>The probabilities of attention over every earlier position are never
+kept, only recomputed in the backward, because the alternative is a
+<code>[heads, tokens, tokens]</code> array that grows with the
+<em>square</em> of the sequence length and would be the largest thing in
+the process. Where <code>qwen4exp</code>’s indexer selects the positions
+a query reads, the probabilities over that selection are kept with the
+block’s other intermediates.</p>
 <h3 id="the-test-that-matters">The test that matters</h3>
 <p><code>gradients_match_finite_differences</code> takes the
 largest-magnitude gradient entry in <em>every</em> parameter tensor and
@@ -313,8 +569,8 @@ converges to something worse, over days.</p>
 terms pulling in opposite directions: truncation, which falls with the
 square of the step, and the floating-point noise of subtracting two
 nearly equal losses, which grows as the step shrinks. At
-<code>1e-2</code> the truncation term alone put the embedding gradient
-5% out.</li>
+<code>1e-2</code> the truncation term alone is larger than the
+tolerance.</li>
 <li>The tolerance is absolute <em>plus</em> relative. The norms’
 gradients are genuinely tiny, and for those the noise floor —
 <code>f32::EPSILON * loss / step</code> — is the whole budget.</li>
@@ -329,7 +585,9 @@ constraint</h2>
 that a reader applies. <code>SPLIT_PATTERN</code> in
 <code>vocab.rs</code> is the generic pattern, and the file declares
 <code>tokenizer.ggml.pre = "gpt-2"</code>, which is what the reader
-resolves to that pattern.</p>
+resolves to that pattern. Both also leave the last character of a
+whitespace run for the word after it, so an indented line’s word takes a
+space with it.</p>
 <p>Getting this wrong does not fail loudly. It produces merges that the
 encoder can never reproduce, so every prompt tokenizes into sequences
 the model was not trained on, and the model appears merely bad. If the
@@ -357,25 +615,30 @@ rewritten, its <em>whole</em> pair multiset is subtracted and the new
 one added — doing it wholesale rather than per-occurrence is what keeps
 a repeated symbol (<code>aaa</code> merging <code>aa</code>) correct
 without a special case.</p>
-<h2 id="the-matmul-is-load-bound-not-bandwidth-bound">The matmul is
-load-bound, not bandwidth-bound</h2>
-<p>Worth knowing before optimizing it, because the two want opposite
-things.</p>
-<p>The kernel issues two loads for every fused multiply-add — a vector
-of weights and a vector of activations — and the core retires two loads
-and two FMAs a cycle. The loads are the ceiling; half the arithmetic
-capacity sits idle. So <code>tile</code> holds each weight vector across
-four token rows, which makes it ten loads for eight FMAs instead of
-sixteen, with two accumulators per row to keep enough dependency chains
-in flight. Four rows is measured: eight rows has a better ratio still
-and falls off a cliff on wider shapes, where it runs out of registers
-and chains together.</p>
-<p>The evidence that it is not bandwidth is in
-<code>bf16_versus_f32_matmul</code>: the weight matrix in
-<code>bf16</code> is half the bytes and takes the same time, and an 8 MB
-weight matrix runs at the same rate as a 256 KB one. Narrowing anything
-to save memory traffic is solving a problem this kernel does not
-have.</p>
+<h2 id="the-matrix-products">The matrix products</h2>
+<p>Most of training’s arithmetic is three products: the forward
+(<code>matmul</code>, <code>x · wᵀ</code>), the input’s gradient
+(<code>matmul_add_dx</code>, <code>dy · w</code>) and the weight’s
+gradient (<code>matmul_add_dw</code>, <code>dyᵀ · x</code>). A product
+goes to a GPU or an NPU when that is the better place for it (see
+<em>Devices</em>), and otherwise runs on the processor.</p>
+<p>The forward packs the weights into panels two vectors wide
+(<code>forward_packed</code>). A register tile holds several token rows,
+and each step of the inner loop loads one panel line that all of its
+rows use. That matters because a plain dot product needs two loads for
+every fused multiply-add, which makes the loads its ceiling rather than
+the arithmetic. A task takes a block of tokens by a few panels, sized so
+the panels stay in the second-level cache while every tile passes over
+them. Products narrower than a panel run as dot products over a few
+token rows at a time (<code>tile</code>).</p>
+<p>Attention and the delta rule work on pieces of larger buffers, with a
+stride between rows or columns. They go through
+<code>gemm::library</code>, which takes both operands as strided views
+and needs no copy first.</p>
+<p><code>bf16_versus_f32_matmul</code>, an ignored test, times a product
+against one whose weights take half the bytes. Run it before narrowing
+anything to save memory traffic: it says whether the bytes are what a
+product waits for.</p>
 <h2 id="reductions-run-in-a-fixed-order">Reductions run in a fixed
 order</h2>
 <p>A float sum is not associative, so a reduction whose grouping depends
@@ -387,17 +650,29 @@ partials by index rather than through <code>par_iter().sum()</code> or
 work-stealing left behind.</p>
 <p>This is not fastidiousness. The gradient norm scales every gradient
 through the clip, so a difference in its last bits is a difference in
-the weights on the next step, and compounding by the one after: the same
-seed used to give a different model on the same machine. The norm
+the weights on the next step, and compounding by the one after. The norm
 backward’s groups are a fixed 32 rows for the same reason — a
 thread-count dependent split would make the answer depend on the thread
 count.</p>
-<p>The test that this holds is external: train ten steps and hash the
-written GGUF, at one thread and at sixteen.</p>
+<p><code>the_same_seed_gives_the_same_weights_at_any_thread_count</code>
+trains a small model of each architecture on one thread and on eight and
+compares the weights bit for bit. A model that small has only one
+partial in its gradient norm, so the check for that one is external:
+train a few steps and hash the written GGUF, at one thread and at
+many.</p>
+<p><strong>This holds on the processor, not across devices.</strong> A
+GPU or an NPU rounds a product differently from the processor, and which
+of them takes a product or an expert can follow from measured times,
+which differ from run to run. Those differences start in the last bits
+and compound over the steps, so two runs of one seed on a machine with
+such a device can end with different weights.
+<code>ORANGU_GGUF_DEVICE=cpu</code> keeps every product on the processor
+when the answer has to be the same.</p>
 <h2 id="the-mixture-rules">The mixture rules</h2>
-<p><code>Q4_K_M</code> is not a file of <code>Q4_K</code> tensors, and
-<code>plan_tensor</code> in <code>quant.rs</code> is where that mixture
-is decided. Taking <code>Q4_K_M</code> as the example:</p>
+<p><code>Q4_K_M</code> is not a file of <code>Q4_K</code> tensors.
+<code>plan_tensors</code> in <code>quant.rs</code> decides every
+tensor’s type in file order, and its <code>mixture</code> holds the
+rules. Taking <code>Q4_K_M</code> on a dense model as the example:</p>
 <table>
 <colgroup>
 <col style="width: 50%" />
@@ -411,17 +686,19 @@ is decided. Taking <code>Q4_K_M</code> as the example:</p>
 </thead>
 <tbody>
 <tr>
-<td style="text-align: left;">any 1-D tensor (every norm)</td>
+<td style="text-align: left;">any 1-D tensor and every norm</td>
 <td style="text-align: left;"><code>F32</code>, in every file type</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>output.weight</code></td>
-<td style="text-align: left;"><code>Q6_K</code>, in every quantized file
-type</td>
+<td style="text-align: left;"><code>Q6_K</code>; <code>Q8_0</code> in a
+<code>Q8_0</code> file; <code>Q5_K</code> in <code>IQ3_XXS</code> and
+the lattice types below it</td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>token_embd.weight</code></td>
-<td style="text-align: left;">the file’s base type</td>
+<td style="text-align: left;">the file’s base type, or the output’s type
+when there is no separate <code>output.weight</code></td>
 </tr>
 <tr>
 <td style="text-align: left;"><code>attn_v</code> /
@@ -440,38 +717,54 @@ third block in the middle. Spending the extra bits there rather than
 spreading them evenly is what the M is; <code>_S</code> spends less and
 <code>_L</code> more, and <code>mixture</code> holds one arm per file
 type saying exactly where.</p>
-<p><code>plan_tensor</code> takes a <code>Model { layers, gqa }</code>
-rather than a layer count alone, because two of the rules key off
-grouped-query attention: when there are four or more query heads per
-key/value head the value projection is small enough that carrying it
-above the base type is nearly free, and the mixtures take that
-trade.</p>
+<p>The rules need more than a tensor’s name, so the planner is given a
+<code>Model</code>: the architecture, the layer and head counts, the
+number of experts, and whether an importance matrix is in use.
+Grouped-query attention is one reason: with four or more query heads to
+a key/value head the value projection is small enough that carrying it
+above the base type is nearly free, and several of the mixtures take
+that trade. Experts are another: they are not stored in layer order, so
+their layer comes from the name rather than from a running count.</p>
 <p>A block quantization needs its block to divide the row length, and a
-row that does not divide 256 cannot be a K-quant at all.
-<code>fit</code> demotes it — four bits and below to
-<code>IQ4_NL</code>, the one 32-wide type here; five and six to
-<code>F16</code>, because dropping them to four would give up the
-precision they were chosen for — and records what it demoted from, so
-the run <em>reports</em> the fallback rather than silently writing a
-different file than the name promises.</p>
+row that 256 does not divide cannot be a K-quant or a lattice type at
+all. <code>fallback</code> then picks the 32-wide type of about the same
+precision: a K-quant becomes one of the round-number types, a lattice
+type or <code>IQ4_XS</code> becomes <code>IQ4_NL</code>, and a row that
+32 does not divide either becomes <code>F16</code>. The plan records
+what it replaced, so the run <em>reports</em> the fallback rather than
+silently writing a different file than the name promises.</p>
+<h3 id="the-multi-token-prediction-block">The multi-token-prediction
+block</h3>
+<p><code>block_count</code> counts a head, so the rules that place a
+tensor by its block see the head as the last one. Two things are its
+own. <code>shards.rs</code> gives <code>groups</code> the head’s tensors
+(<code>MtpBlocks</code>) as belonging in the first shard, and every way
+of cutting a file goes through there. <code>imatrix::settle_head</code>
+writes a head tensor as <code>Q4_K</code> where its type needs
+importances and the matrix has none, which is every matrix measured by
+running the model.</p>
 <h3 id="the-types-that-are-refused">The types that are refused</h3>
-<p><code>Ftype::parse</code> distinguishes three kinds of no. A
-round-number quantization (<code>Q8_0</code> and its family) is refused
-because a K-quant of the same size is better. <code>IQ1_*</code>,
-<code>IQ2_*</code>, <code>IQ3_XXS</code>, <code>IQ3_S</code> and
-<code>Q2_K_S</code> are refused because at that width the codebook
-search needs an importance matrix to land anywhere useful, and nothing
-here measures one — writing them anyway produces a file that loads,
-serves, and answers badly, which is worse than not writing it.
-Everything else is refused as unknown, with the list of what is not.</p>
+<p><code>Ftype::parse</code> has two kinds of no. A round-number
+quantization other than <code>Q8_0</code> (<code>Q4_0</code>,
+<code>Q5_1</code> and their family) is refused as a file type, naming
+the format to use instead. Everything else it does not know is refused
+as unknown, with the list of what it does.</p>
+<p>A third refusal depends on the run rather than the name.
+<code>IQ1_*</code>, <code>IQ2_*</code>, <code>IQ3_XXS</code> and
+<code>Q2_K_S</code> need an importance matrix: at that width the search
+only lands anywhere useful when it is told which weights matter, and a
+file written without one loads, serves, and answers badly. A manifest
+that asks for one of them without a <code>calibration</code> text is
+refused before training starts (<code>Ftype::needs_importance</code>). A
+conversion is refused by <code>imatrix::require</code>, which names the
+first tensor that has no importances.</p>
 <p>Quantizing an already-quantized file is refused rather than
 supported. Rounding twice is worse than rounding once from the original,
 and a tool that quietly does the worse thing is a trap.</p>
 <h2 id="finding-out-where-the-time-goes">Finding out where the time
 goes</h2>
 <p>Two instruments, and they answer different questions. Using the wrong
-one is how a stage that costs a quarter of a training run stays
-invisible.</p>
+one is how an expensive stage stays invisible.</p>
 <h3
 id="flamegraph-which-code-the-cpus-are-in"><code>--flamegraph</code>:
 which code the CPUs are in</h3>
@@ -500,17 +793,221 @@ where the seconds go</h3>
 <p>prints a table after the run: seconds in each stage of a training
 step, its share of the run, and how many times it was entered. Each
 stage is timed on the calling thread, around its parallel region rather
-than inside it, so what it reports is elapsed time — and the total comes
-back within a few percent of the run.</p>
+than inside it, so what it reports is elapsed time. When several of a
+batch’s sequences run at once their stages overlap, and the shares add
+up to more than the run; <code>ORANGU_GGUF_SEQUENCES=1</code> runs them
+one at a time.</p>
 <p><strong>This is the one that finds a narrow stage.</strong> A
 profiler counts where the CPUs are, so a stage running on one thread
-while fifteen sit idle costs a sixteenth of the samples it costs in
-seconds. Both of the largest wins in this tool’s history were invisible
-to the flamegraph and obvious here: a kernel at 9.6% of samples and
-24.7% of the clock, and a serial loop at half a percent of samples and
-5.4% of the clock. Read the two together — the profiler says which code,
-the table says whether it is slow because it is <em>slow</em> or slow
-because it is <em>narrow</em>.</p>
+while the others sit idle takes few of the samples and much of the time.
+Read the two together — the profiler says which code, the table says
+whether it is slow because it is <em>slow</em> or slow because it is
+<em>narrow</em>.</p>
+<p>A conversion of a GGUF file prints one line instead, for each file
+written: how long the reader, the encoder and the writer each worked,
+and how long the encoder waited for the other two. The three overlap, so
+they add up to more than the conversion. The reader and the encoder
+share the cores, and the reader’s time includes waiting for them. The
+encoder waiting for the reader means the source’s disk sets the pace;
+waiting for the writer, the output’s.</p>
+<h3 id="conversion-in-slabs">Conversion in slabs</h3>
+<p><code>pipeline.rs</code> cuts each tensor into slabs of whole rows,
+64 MiB of <code>f32</code> each. A thread decodes the next slab while
+the current one is encoded, and <code>gguf_write::write_with</code>
+writes the encoded pieces from a thread of its own. The queues between
+them are bounded, so a conversion holds a few slabs however large the
+largest tensor is, and what has been read of the source is dropped from
+the process’s memory.</p>
+<p>Every type encodes a row on its own, so the bytes do not depend on
+where a tensor is cut. A row fitted to an importance matrix is told its
+place in the whole tensor, which decides the expert it belongs to.</p>
+<p>Two paths read whole tensors: a conversion divided over a channel’s
+nodes, which times whole tensors to decide what to divide, and
+<code>-q auto</code>, which measures each tensor at several types before
+it writes. A Hugging Face checkpoint is read as its tensors are mapped
+and shares only the writer thread.</p>
+<h3 id="devices">Devices</h3>
+<p>Training runs on every processor core and shares its matrix products
+with the accelerators the machine has:</p>
+<ul>
+<li><strong>A discrete graphics card</strong> takes the large products,
+and the routed experts of a mixture-of-experts layer are divided between
+it and the processor in proportion to the speed each side measures, or
+stay on the processor alone where that measures faster. The forward and
+the backward each choose for themselves: their first calls alternate
+between the two ways, and a call now and then tries the other way again.
+At the end of a run a line for the forward and one for the backward
+report how many of their calls were divided, the rate of whole calls
+either way, each side’s rate and the card’s share.</li>
+<li><strong>An integrated GPU</strong>, on a machine without a discrete
+card, takes the card’s place when it runs a product faster than the
+processor does. The GPU has three kinds of product kernel: one stages
+its operands through workgroup memory, one reads them directly a float
+at a time, and one reads them four floats at a time; the last two each
+come with a 32 and a 64 output tile per workgroup. The four-float kernel
+needs offsets, strides and depths that are multiples of four, and a
+product without them takes the fastest of the others. At the start one
+product is timed four times with each kernel, in turn, and on the
+processor, the best of each counting, and so is the fixed cost of one
+call. A line reports every rate, the call cost and the choice, and the
+fastest kernel is the one used. An integrated GPU slower than the
+processor, but at least a quarter of its rate, takes a share of the
+mixture-of-experts layers instead, divided as for a discrete card, while
+every other product stays on the processor. When no GPU comes up, a line
+names the adapters that were seen, or the error the integrated one
+gave.</li>
+<li><strong>A Rockchip NPU</strong> multiplies in fp16 with fp32 sums,
+each operand scaled by a power of two so small gradients keep their
+precision. Each product shape is timed on the NPU and on the processor,
+and from then on runs on whichever was faster.</li>
+<li><strong>A CIX (Zhouyi) NPU</strong> runs int8 graphs compiled with
+their weights fixed. Training’s weights change every step, so it is not
+used, and a line at the start says so.</li>
+</ul>
+<table>
+<colgroup>
+<col style="width: 50%" />
+<col style="width: 50%" />
+</colgroup>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Effect</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>ORANGU_GGUF_DEVICE=cpu</code></td>
+<td>Keep every product on the processor.</td>
+</tr>
+<tr>
+<td><code>ORANGU_GGUF_DEVICE=integrated</code></td>
+<td>Pass over a discrete card, so the integrated GPU is the one probed
+and used.</td>
+</tr>
+<tr>
+<td><code>ORANGU_GGUF_CARD_SHARE=0.4</code></td>
+<td>Give the card this fraction of the routed experts of every
+mixture-of-experts layer, instead of measuring. <code>0</code> measures:
+a training run times these layers divided between the card and the
+processor and on the processor alone, uses the faster way for the
+forward and for the backward, and tries the other now and then.</td>
+</tr>
+<tr>
+<td><code>ORANGU_GGUF_CARD_MIN_MFLOP</code></td>
+<td>Smallest product sent to the card, in MFLOP.</td>
+</tr>
+<tr>
+<td><code>ORANGU_GGUF_CARD_RESIDENT_MIB</code></td>
+<td>Card memory for weights kept between products.</td>
+</tr>
+<tr>
+<td><code>ORANGU_GGUF_CARD_SETS</code></td>
+<td>Sets of staging buffers the card’s products share; a product waits
+while all are in use. Each set grows to the largest product it has
+carried. The default is 2.</td>
+</tr>
+<tr>
+<td><code>ORANGU_GGUF_NPU_MIN_MFLOP</code></td>
+<td>Smallest product offered to the NPU, in MFLOP.</td>
+</tr>
+<tr>
+<td><code>ORANGU_NPU_WEIGHTS_GB</code></td>
+<td>NPU memory for product buffers, in GiB.</td>
+</tr>
+<tr>
+<td><code>ORANGU_GGUF_SEQUENCES</code></td>
+<td>How many of a batch’s sequences run at once, each with a gradient
+buffer of its own; <code>0</code> sizes it from the memory
+available.</td>
+</tr>
+<tr>
+<td><code>ORANGU_GGUF_CACHE_MIB</code></td>
+<td>The most memory for block intermediates kept from the forward pass
+for the backward, in MiB, shared by the sequences that run at once;
+blocks past it are recomputed. <code>0</code> recomputes every block. By
+default there is no ceiling: the cache starts at a quarter of the memory
+free at the start and follows what each step leaves above
+<code>ORANGU_GGUF_RESERVE_MIB</code>.</td>
+</tr>
+<tr>
+<td><code>ORANGU_GGUF_RESERVE_MIB</code></td>
+<td>Memory left free for the rest of the machine, in MiB. A block’s
+intermediates are kept only while the memory available stays above it
+after them; after each step the cache grows by half of what the step
+left above it, or shrinks by what it fell short. Below half of it within
+a step, the intermediates still held are dropped and recomputed. The
+default is an eighth of the machine’s memory, and at least 4096.</td>
+</tr>
+<tr>
+<td><code>ORANGU_GGUF_MAPPED_POOL_MIB</code></td>
+<td>Freed buffers of 2 MiB and more kept for reuse by any thread, in
+MiB. The default is half the machine’s memory; while free memory is
+below <code>ORANGU_GGUF_RESERVE_MIB</code> the pool is emptied and keeps
+nothing.</td>
+</tr>
+<tr>
+<td><code>ORANGU_GGUF_PREFAULT_BLOCKS</code></td>
+<td>How many blocks ahead of a sequence’s backward pass its gradient
+memory is made ready, on a thread of its own; <code>0</code> leaves that
+to the backward pass. The default is 2.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="sizes-by-name">Sizes by name</h2>
+<p><code>sizing::sized</code> goes over the widths, depths, expert
+widths, experts used and shared widths, works out how many experts each
+needs for the total, and keeps the shapes whose two counts are within
+<code>CLOSE</code> of the name. The count without experts is a straight
+line in the depth, so two layouts for each width give all of them.
+<code>unlikeness</code> ranks what is left: how near the counts are, the
+depth usual for the width, the share of a token’s parameters that are
+experts, and how many and how wide those are.</p>
+<p>The result is part of what a checkpoint is checked against, so a
+change to the search breaks <code>resume</code> for runs already
+started. <code>a_name_keeps_its_shape</code> pins a few for that reason.
+The search adds, multiplies and divides, and calls no library function
+whose rounding differs between systems.</p>
+<p><code>Config::counts</code> is the one definition of <em>active</em>:
+everything but the routed experts a token is not sent to, and no
+multi-token-prediction head. <code>inspect::counts</code> is the same
+over a file’s tensors.</p>
+<h2 id="moments-in-fewer-bytes">Moments in fewer bytes</h2>
+<p><code>moments.rs</code> keeps the moments as <code>bf16</code> or
+<code>8bit</code> in the same <code>Aligned</code> buffers, as bytes.
+The floats are stepped where they lie and never pass through it. The
+others go block by block: 64 values of both moments are read into
+<code>f32</code>, stepped, and written back. Blocks follow one another
+over the whole flat buffer whatever tensors they belong to, so weight
+decay is looked up by position.</p>
+<p>An <code>8bit</code> block is a shared exponent and a byte a value.
+The byte is the top of an <code>f32</code> with its exponent counted
+from the shared one, so coding is integer arithmetic on the float’s
+bits. Of the second moment it holds the root. A root that is not zero is
+never coded as zero, because the step divides by it. Rounding to the
+nearest would lose an update smaller than half a byte’s step every time,
+so the rounding takes a chance that is right on average: a hash of the
+step and the parameter’s position, which keeps a run the same on any
+number of threads and after it is resumed.</p>
+<h2 id="state-in-files">State in files</h2>
+<p>The weights, the gradient and the two moments are each an
+<code>Aligned::state</code>. It is a shared mapping of an unlinked file
+once <code>aligned::keep_state_in</code> has been called, and otherwise
+the buffer its caller names, so nothing that computes knows where they
+are. <code>state::settle</code> calls it for a manifest whose
+<code>state</code> is <code>disk</code>, and refuses a state that does
+not fit before the corpus is fetched. It does not move one to disk by
+itself: the load is heavy enough to take an external drive offline.</p>
+<p>Three things differ with the state in files. The optimizer goes
+through each tensor a window at a time and asks for the next one, so
+every core works where the disk is being read. A pass asks for a block’s
+weights while the block before it runs. And the gradient is not zeroed
+before a step that copies the first sequence’s over it. None of them
+changes a value: on the processor alone, the model is the same bit for
+bit.</p>
+<p>Per-sequence gradients stay in memory. Each is as long as the model
+but holds only the blocks not yet folded, and is mapped without
+reserving its whole length.</p>
 <h2 id="the-writers-invariant">The writer’s invariant</h2>
 <p>Every tensor’s data offset follows from the types and shapes alone,
 so the whole header can be written before any weight is encoded — which
@@ -520,37 +1017,44 @@ far match the offset the header recorded. A header that disagrees with
 the data by one padding byte produces a file that reads back as
 plausible noise, and that is a bad thing to find out about later.</p>
 <h2 id="the-checkpoint">The checkpoint</h2>
-<p><code>ORANGUCK</code>, a version, the step, the config, then the
-parameters and AdamW’s two moments. It is written to a temporary file
-and renamed into place, so an interrupted write cannot replace a
-complete checkpoint with half of one.</p>
-<p>Loading refuses a checkpoint whose config differs from the run’s in
-any field. Resuming into a mismatched architecture would produce weights
-that are numerically fine and completely meaningless.</p>
+<p><code>ORANGUCK</code>, which architecture it holds, the step, the
+config, then the parameters and AdamW’s two moments. The top byte of a
+moment’s count says how it is kept (<code>moments.rs</code>): zero for
+<code>f32</code>, so those are written like any other floats. The file
+is written to a temporary file and renamed into place, so an interrupted
+write cannot replace a complete checkpoint with half of one.</p>
+<p>Loading refuses a checkpoint of the other architecture, one with a
+multi-token-prediction head where the run has none or the other way
+round, or one whose config differs from the run’s in any field. Resuming
+into a mismatched architecture would produce weights that are
+numerically fine and completely meaningless.</p>
 <h2 id="extending-it">Extending it</h2>
 <ul>
-<li><strong>A new size</strong>: add a <code>Size</code> to
-<code>SIZES</code> in <code>model.rs</code>. The hidden width must be
-the head count times the head width, and the head count must divide by
-the key/value head count —
-<code>the_named_sizes_are_the_sizes_they_claim</code> checks both.
-<code>tiny</code> and <code>smoke</code> are not two names for the same
-idea: <code>tiny</code> is the shape the unit tests use, and
-<code>smoke</code> is the shape a change is <em>measured</em> on, which
-is why it has grouped attention and matrices past a last-level
+<li><strong>A new named size</strong>: add a <code>Size</code> to
+<code>SIZES</code> in <code>model4.rs</code>; both architectures take
+it. Any other size needs none, as <code>sizing.rs</code> finds it. The
+head count must divide by the key/value head count, and the hidden and
+both expert widths by 256 — <code>the_sizes_are_what_they_say</code>
+checks both. <code>tiny</code> and <code>smoke</code> are not two names
+for the same idea: <code>tiny</code> is the shape the unit tests use,
+and <code>smoke</code> is the shape a change is <em>measured</em> on,
+which is why it has grouped attention and matrices past a last-level
 cache.</li>
 <li><strong>A new weight format</strong>: add an <code>Ftype</code>
-variant, its <code>file_type</code> number, its per-tensor rule in
-<code>plan_tensor</code>, a block encoder, and its fallback in
-<code>fit</code>. The round-trip test’s tolerance should be set just
-above the error the encoder actually achieves, not loosely enough to
-hide a regression.</li>
-<li><strong>A new architecture</strong>: <code>Layout::new</code> and
-<code>layer_forward</code>/<code>layer_backward</code> are the three
-places that would need to agree, plus the metadata keys in
-<code>model_metadata</code>. The gradient test covers whatever
-<code>Layout</code> lists, so a new tensor is checked the moment it
-exists.</li>
+variant, its <code>file_type</code> number, its per-tensor rules in
+<code>mixture</code>, a block encoder, and its fallback in
+<code>fallback</code>. The round-trip test’s tolerance should be set
+just above the error the encoder actually achieves, not loosely enough
+to hide a regression.</li>
+<li><strong>A new architecture</strong>: a relative of these two is a
+variant of <code>Arch</code>, with a name, a checkpoint kind of its own
+and the parts it has in <code>Layout</code> and
+<code>file_metadata</code>; add it to the completion scripts. One that
+shares less is a module of its own behind <code>Network</code> in
+<code>train.rs</code>, which the loop and the checkpoint see it through.
+Give it a finite-difference test over everything its <code>Layout</code>
+lists, as both architectures have, so a new tensor is checked the moment
+it exists.</li>
 </ul>
   </main>
 </div>

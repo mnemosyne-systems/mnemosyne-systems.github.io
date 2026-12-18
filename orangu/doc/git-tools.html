@@ -51,7 +51,9 @@
         <li><a href="usage-tools.html">Usage Tools</a></li>
         <li><a href="workspaces.html">Workspaces</a></li>
         <li><a href="skills.html">Skills</a></li>
+        <li><a href="knowledge.html">Knowledge</a></li>
         <li><a href="extra.html">External Tools</a></li>
+        <li><a href="ide.html">IDE Integration</a></li>
       </ul>
     </div>
     <hr class="sidebar-divider" />
@@ -65,6 +67,7 @@
         <li><a href="image.html">Image Generation</a></li>
         <li><a href="video.html">Video Generation</a></li>
         <li><a href="audio.html">Speech Generation</a></li>
+        <li><a href="speech.html">Speech Recognition</a></li>
         <li><a href="workers.html">Workers</a></li>
         <li><a href="container.html">Container Image</a></li>
         <li><a href="http.html">HTTP Endpoints</a></li>
@@ -602,9 +605,17 @@ review it with <code>/diff Jubilee101/muse</code>.</p>
 add repository Jubilee101 muse</code></pre>
 <h2 id="merge">/merge</h2>
 <p>Merges a branch into the current branch.</p>
-<p>If <code>gh</code> is installed it uses
-<code>gh pr merge --merge</code>; otherwise it uses
-<code>git merge</code>.</p>
+<p>If the branch is not a local one and <code>gh</code> is installed it
+uses <code>gh pr merge</code> (<code>glab mr merge</code> on GitLab);
+otherwise it uses <code>git merge</code>.</p>
+<p>By default no merge commit is made (<code>merge_commit = off</code>
+in the <code>[orangu]</code> section of the configuration):
+<code>git merge --ff-only</code>, which refuses a branch that is not on
+top of the current one — rebase it first, then merge again — and
+<code>gh pr merge --rebase</code> (<code>glab mr merge --rebase</code>).
+With <code>merge_commit = on</code> it uses <code>git merge --ff</code>,
+making a merge commit when the branch cannot be fast-forwarded, and
+<code>gh pr merge --merge</code>.</p>
 <p>When the merge stops on conflicts, <code>/create_patch</code>
 resolves them: it hands the model every unmerged path, has it
 reconstruct the intended combined behavior, and stages the result. It
@@ -740,8 +751,27 @@ git init</code></pre>
 <code>--force</code> (or <code>-f</code>, or <code>force</code>) runs
 <code>git push -f origin &lt;branch&gt;</code> but is blocked on
 <code>main</code> and <code>master</code> to prevent accidental history
-rewrites. After a successful push it compares the branch against the
-base branch and, when the branch is behind the base or has more than one
+rewrites.</p>
+<p>Only a straight line of commits on top of the latest upstream work is
+pushed. Before pushing, the branch and its base branch are fetched from
+<code>origin</code> (when that fails — offline, or a branch
+<code>origin</code> does not have yet — the refs already known are
+used), and the push is refused when:</p>
+<ul>
+<li>the branch is behind its base branch (<code>origin/main</code>,
+<code>origin/master</code>, <code>main</code>, or <code>master</code>) —
+a feature branch must contain the latest commit of the base;</li>
+<li>the branch is behind its own branch on <code>origin</code> — someone
+pushed first (not checked by <code>--force</code>, which is meant to
+replace it);</li>
+<li>any commit it would publish is a merge commit — the error lists
+them, <code>&lt;hash&gt; &lt;subject&gt;</code> each.</li>
+</ul>
+<p>Each refusal says what to rebase onto. The merge-commit check is
+skipped with <code>merge_commit = on</code> in the <code>[orangu]</code>
+section of the configuration; the other two always apply.</p>
+<p>After a successful push it compares the branch against the base
+branch and, when the branch is behind the base or has more than one
 commit ahead, reports that the branch needs a <code>/rebase</code>
 and/or <code>/squash</code>.</p>
 <p><strong>Examples</strong></p>
@@ -760,7 +790,8 @@ otherwise it fetches the pull request directly from <code>origin</code>.
 After the checkout it compares the branch against the base branch and,
 when the branch is behind the base or has more than one commit ahead,
 reports that the pull request needs a <code>/rebase</code> and/or
-<code>/squash</code>.</p>
+<code>/squash</code>. When the branch carries more than one commit,
+those commits are listed too — short hash and subject, newest first.</p>
 <p><strong>Examples</strong></p>
 <pre class="text"><code>/pull 58</code></pre>
 <p>Natural-language forms:</p>
@@ -809,9 +840,66 @@ GitLab equivalent). Without the CLI installed it reports an error, since
 there is no plain Git equivalent. When the third argument is a quoted
 string it is used as the comment body directly. When it is a bare word
 it is treated as a filename relative to <code>~/.orangu/comments/</code>
-and the file contents become the body — Tab completion after
-<code>/comment &lt;number&gt;</code> (without a leading <code>"</code>)
-lists files in that directory.</p>
+and the file is used as a template for the body (see below) — Tab
+completion after <code>/comment &lt;number&gt;</code> (without a leading
+<code>"</code>) lists files in that directory.</p>
+<h3 id="comment-templates">Comment templates</h3>
+<p>A file in <code>~/.orangu/comments/</code> is a template: before it
+is posted, these placeholders are replaced with the values of the issue
+or request being commented on.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: left;">Placeholder</th>
+<th style="text-align: left;">Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>{number}</code></td>
+<td style="text-align: left;">The issue or pull/merge request
+number</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{title}</code></td>
+<td style="text-align: left;">Its title</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{author}</code></td>
+<td style="text-align: left;">The login of whoever opened it</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{branch}</code></td>
+<td style="text-align: left;">The pull/merge request’s branch (requests
+only)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{base}</code></td>
+<td style="text-align: left;">The branch it merges into (requests
+only)</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>{url}</code></td>
+<td style="text-align: left;">Its web address</td>
+</tr>
+</tbody>
+</table>
+<p>The values are read with <code>gh pr view</code> /
+<code>gh issue view</code> (<code>glab mr view</code> /
+<code>glab issue view</code> on GitLab), and only when the template uses
+a placeholder other than <code>{number}</code>. A template that uses a
+placeholder the number has no value for — <code>{branch}</code> on a
+plain issue, say — is refused with an error rather than posted with the
+placeholder in it. Any other text in braces is left as written, and a
+file without placeholders is posted as it is. With
+<code>/comment all</code>, each request gets the template filled in with
+its own values. Inline bodies and the review reports are never treated
+as templates.</p>
+<p>For example, a <code>please-rebase.md</code> of</p>
+<pre class="text"><code>Thanks @{author}! {branch} no longer rebases cleanly onto {base}.
+Could you rebase #{number} and push it again?</code></pre>
+<p>is posted on request 231 as
+<code>Thanks @alice! pr-231 no longer rebases cleanly onto main. …</code>.</p>
 <h3 id="commenting-on-every-open-pull-request">Commenting on every open
 pull request</h3>
 <p><code>/comment all &lt;file&gt;</code> (also written
@@ -868,15 +956,15 @@ available keywords.</p>
 <pre class="text"><code>/comment 48 with review
 /comment 48 with auto review</code></pre>
 <p>The same template on every open pull request:</p>
-<pre class="text"><code>/comment all rebase-needed.md</code></pre>
+<pre class="text"><code>/comment all please-rebase.md</code></pre>
 <p>Natural-language forms:</p>
 <pre class="text"><code>add comment on 51 &quot;My comment&quot;
 add comment to 51 &quot;My comment&quot;
 comment on 51 &quot;My comment&quot;
 comment on 48 with review
 comment on 48 with auto review
-comment on all rebase-needed.md
-add comment on all rebase-needed.md</code></pre>
+comment on all please-rebase.md
+add comment on all please-rebase.md</code></pre>
 <h2 id="close">/close</h2>
 <p>Closes a GitHub/GitLab issue or pull request. Requires the
 <code>gh</code> or <code>glab</code> CLI.</p>

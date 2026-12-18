@@ -14,7 +14,7 @@
 # ORANGU_REF picks the ref fetched from GitHub — use it to publish the manual as
 # it stood at a release rather than whatever main happens to hold:
 #
-#     ORANGU_REF=2.0.0 ./generate.sh
+#     ORANGU_REF=2.1.0 ./generate.sh
 #
 # Requirements: pandoc, python3, and (unless ORANGU_SRC is set) gh + base64.
 #
@@ -49,7 +49,9 @@ git-tools|manual/en/42-git_tools|Git Tools
 usage-tools|manual/en/43-usage_tools|Usage Tools
 workspaces|manual/en/31-workspaces|Workspaces
 skills|manual/en/32-skills|Skills
+knowledge|manual/en/33-knowledge|Knowledge
 extra|manual/en/72-extra|External Tools
+ide|manual/en/54-ide|IDE Integration
 coordinator|manual/en/44-coordinator|Coordinator
 workflows|manual/en/45-workflows|Workflow Files
 server|manual/en/46-server|Inference Server
@@ -57,8 +59,9 @@ gguf|manual/en/47-gguf|Building a Model
 image|manual/en/48-image|Image Generation
 video|manual/en/49-video|Video Generation
 audio|manual/en/50-audio|Speech Generation
-workers|manual/en/51-workers|Workers
-container|manual/en/52-container|Container Image
+speech|manual/en/51-speech|Speech Recognition
+workers|manual/en/52-workers|Workers
+container|manual/en/53-container|Container Image
 http|manual/en/80-http|HTTP Endpoints
 local-llm|manual/en/73-openai|Serving Models per Role
 compression|manual/en/75-compression|Compression
