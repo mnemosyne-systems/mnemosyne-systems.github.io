@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Workflows — cisys</title>
+  <link rel="icon" href="../favicon.ico" />
+  <link rel="stylesheet" href="doc.css" />
+  <style>
+    .doc-content img { max-width: min(100%, 760px); height: auto; display: block; border: 1px solid var(--border); border-radius: 8px; margin: 1.5rem 0; }
+    .doc-content figure { margin: 1.5rem 0; }
+    .doc-content figcaption { font-size: 0.8rem; color: var(--text-3); margin-top: 0.5rem; }
+  </style>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('cisys-theme') || 'light');</script>
+</head>
+<body>
+
+<nav class="doc-nav">
+  <a class="doc-nav-logo" href="../index.html">
+    <img src="logo/logo-32.png" alt="" width="20" height="20" style="vertical-align:-5px;margin-right:.45rem" />CISYS
+  </a>
+  <ul class="doc-nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../features.html">Features</a></li>
+    <li><a href="introduction.html">Docs</a></li>
+    <li><a href="../releases.html">Releases</a></li>
+    <li><a href="https://mnemosyne-systems.ai/products/cisys/" target="_blank">Support</a></li>
+  </ul>
+  <div class="doc-nav-right">
+    <a href="https://github.com/mnemosyne-systems/cisys" target="_blank">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+      GitHub
+    </a>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+      <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</nav>
+
+<div class="doc-shell">
+  <aside class="doc-sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Overview</div>
+      <ul>
+        <li><a href="introduction.html">Introduction</a></li>
+        <li><a href="getting-started.html">Getting Started</a></li>
+        <li><a href="roles.html">Roles</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Projects &amp; Builds</div>
+      <ul>
+        <li><a href="projects.html">Projects</a></li>
+        <li><a href="builds.html">Builds</a></li>
+        <li><a href="workflows.html" class="active">Workflows</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Knowledge &amp; Reporting</div>
+      <ul>
+        <li><a href="reports.html">Reports</a></li>
+        <li><a href="articles.html">Articles</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Administration</div>
+      <ul>
+        <li><a href="users.html">Users</a></li>
+        <li><a href="branding.html">Branding</a></li>
+        <li><a href="security.html">Security</a></li>
+        <li><a href="audit.html">Audit Log</a></li>
+        <li><a href="installing.html">Installing</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Development</div>
+      <ul>
+        <li><a href="architecture.html">Architecture</a></li>
+        <li><a href="building.html">Building</a></li>
+      </ul>
+    </div>
+    <hr class="sidebar-divider" />
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">On this page</div>
+      <ul>
+      <li><a href="#workflows" id="toc-workflows">Workflows</a>
+      <ul>
+      <li><a href="#the-workflow-file" id="toc-the-workflow-file">The
+      workflow file</a>
+      <ul>
+      <li><a href="#environment"
+      id="toc-environment">Environment</a></li>
+      <li><a href="#secrets" id="toc-secrets">Secrets</a></li>
+      <li><a href="#dependencies"
+      id="toc-dependencies">Dependencies</a></li>
+      <li><a href="#the-container-image"
+      id="toc-the-container-image">The container image</a></li>
+      <li><a href="#tools-in-every-build-image"
+      id="toc-tools-in-every-build-image">Tools in every build
+      image</a></li>
+      <li><a href="#artifacts" id="toc-artifacts">Artifacts</a></li>
+      </ul></li>
+      <li><a href="#how-a-workflow-is-built"
+      id="toc-how-a-workflow-is-built">How a workflow is built</a>
+      <ul>
+      <li><a href="#steps-and-shells" id="toc-steps-and-shells">Steps
+      and shells</a></li>
+      <li><a href="#network-for-steps"
+      id="toc-network-for-steps">Network for steps</a></li>
+      </ul></li>
+      <li><a href="#private-repositories"
+      id="toc-private-repositories">Private repositories</a></li>
+      <li><a href="#build-reports" id="toc-build-reports">Build
+      reports</a>
+      <ul>
+      <li><a href="#settings-reports" id="toc-settings-reports">Settings
+      &gt; Reports</a></li>
+      </ul></li>
+      <li><a href="#on-the-build-page" id="toc-on-the-build-page">On the
+      build page</a></li>
+      <li><a href="#limits" id="toc-limits">Limits</a></li>
+      </ul></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="doc-content">
+<h1 id="workflows">Workflows</h1>
+<p>A <strong>workflow</strong> describes how a branch is built and
+tested. It lives in the repository at
+<code>.cisys/workflows/ci.yml</code>, so every branch carries its own
+workflow and a change to the workflow is reviewed like any other
+change.</p>
+<p>Selecting <strong>Build</strong> next to a branch on a project page
+runs that branch’s workflow. Project members, project leads and admins
+see the button.</p>
+<h2 id="the-workflow-file">The workflow file</h2>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">name</span><span class="kw">:</span><span class="at"> main</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">container</span><span class="kw">:</span><span class="at"> alpine:3.23</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">environment</span><span class="kw">:</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> MODE</span></span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">value</span><span class="kw">:</span><span class="at"> test</span></span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a><span class="fu">dependencies</span><span class="kw">:</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> JSON processor</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">value</span><span class="kw">:</span><span class="at"> jq</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-13"><a href="#cb1-13" aria-hidden="true" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
+<span id="cb1-14"><a href="#cb1-14" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">job</span><span class="kw">:</span><span class="at"> Test</span></span>
+<span id="cb1-15"><a href="#cb1-15" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">environment</span><span class="kw">:</span></span>
+<span id="cb1-16"><a href="#cb1-16" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> DATABASE_PORT</span></span>
+<span id="cb1-17"><a href="#cb1-17" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">value</span><span class="kw">:</span><span class="at"> </span><span class="dv">6432</span></span>
+<span id="cb1-18"><a href="#cb1-18" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">steps</span><span class="kw">:</span></span>
+<span id="cb1-19"><a href="#cb1-19" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Start</span></span>
+<span id="cb1-20"><a href="#cb1-20" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">run</span><span class="kw">:</span><span class="at"> make platform-start</span></span>
+<span id="cb1-21"><a href="#cb1-21" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Wait for 9180</span></span>
+<span id="cb1-22"><a href="#cb1-22" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">wait</span><span class="kw">:</span><span class="at"> </span><span class="dv">9180</span></span>
+<span id="cb1-23"><a href="#cb1-23" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Test</span></span>
+<span id="cb1-24"><a href="#cb1-24" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">run</span><span class="kw">:</span><span class="at"> make test</span></span>
+<span id="cb1-25"><a href="#cb1-25" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Stop</span></span>
+<span id="cb1-26"><a href="#cb1-26" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">run</span><span class="kw">:</span><span class="at"> make platform-stop</span></span></code></pre></div>
+<p>The workflow does not name a repository or a branch. The build uses
+the project’s repository and the branch you selected.</p>
+<p>The file must be a regular file, not a symbolic link and not under a
+linked directory, in UTF-8 without NUL characters. Only the first YAML
+document is read; anything after a <code>---</code> line is ignored. A
+branch without the file fails with
+<code>The branch has no .cisys/workflows/ci.yml</code>. A workflow whose
+generated Dockerfile would exceed 200,000 characters fails with
+<code>The workflow is too large to run</code>.</p>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 41%" />
+<col style="width: 37%" />
+</colgroup>
+<thead>
+<tr>
+<th>Key</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>name</code></td>
+<td>yes</td>
+<td>The workflow name, shown in the build log.</td>
+</tr>
+<tr>
+<td><code>container</code></td>
+<td>yes</td>
+<td>The container image the build starts from, for example
+<code>alpine:3.23</code>.</td>
+</tr>
+<tr>
+<td><code>environment</code></td>
+<td>no</td>
+<td>Environment variables for every step, as a list of <code>name</code>
+and <code>value</code> (or <code>secret</code>, see
+<strong>Secrets</strong>).</td>
+</tr>
+<tr>
+<td><code>dependencies</code></td>
+<td>no</td>
+<td>Packages to install before the checkout, as a list of
+<code>name</code> and <code>value</code>. Top level only.</td>
+</tr>
+<tr>
+<td><code>jobs</code></td>
+<td>yes</td>
+<td>One or more jobs, run in order.</td>
+</tr>
+<tr>
+<td><code>jobs[].job</code></td>
+<td>yes</td>
+<td>The job name.</td>
+</tr>
+<tr>
+<td><code>jobs[].environment</code></td>
+<td>no</td>
+<td>Environment variables for this job’s steps.</td>
+</tr>
+<tr>
+<td><code>jobs[].steps</code></td>
+<td>yes</td>
+<td>One or more steps, run in order.</td>
+</tr>
+<tr>
+<td><code>steps[].name</code></td>
+<td>yes</td>
+<td>The step name.</td>
+</tr>
+<tr>
+<td><code>steps[].environment</code></td>
+<td>no</td>
+<td>Environment variables for this <code>run</code> step only.</td>
+</tr>
+<tr>
+<td><code>steps[].run</code></td>
+<td>one of <code>run</code> or <code>wait</code></td>
+<td>A shell command, at most 4000 characters.</td>
+</tr>
+<tr>
+<td><code>steps[].wait</code></td>
+<td>one of <code>run</code> or <code>wait</code></td>
+<td>A TCP port (1–65535). The step waits until a process listens on
+it.</td>
+</tr>
+<tr>
+<td><code>artifacts</code></td>
+<td>no</td>
+<td>Files to keep from the build, see <strong>Artifacts</strong>.</td>
+</tr>
+<tr>
+<td><code>reports</code></td>
+<td>no</td>
+<td>Reports to run, see <strong>Build reports</strong>.</td>
+</tr>
+</tbody>
+</table>
+<p>Each step has exactly one of <code>run</code> and
+<code>wait</code>.</p>
+<p>The workflow is checked before anything runs. Unknown or duplicate
+keys, missing keys, wrong types and values out of range fail the build.
+The log names the problem and, where it can, the line. Names are at most
+200 characters and the file at most 64 KiB.</p>
+<h3 id="environment">Environment</h3>
+<p>Environment variables are set with <code>environment</code>, a list
+of entries with a <code>name</code> and a <code>value</code>. It can
+appear at three levels, and each level is scoped to what it belongs
+to:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">environment</span><span class="kw">:</span><span class="co">              # every step of every job</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> LEVEL</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">value</span><span class="kw">:</span><span class="at"> workflow</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> GREETING</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">value</span><span class="kw">:</span><span class="at"> </span><span class="st">&quot;it&#39;s $HOME&quot;</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">job</span><span class="kw">:</span><span class="at"> Test</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">environment</span><span class="kw">:</span><span class="co">          # every step of this job</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> LEVEL</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">value</span><span class="kw">:</span><span class="at"> job</span></span>
+<span id="cb2-12"><a href="#cb2-12" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">steps</span><span class="kw">:</span></span>
+<span id="cb2-13"><a href="#cb2-13" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Start</span></span>
+<span id="cb2-14"><a href="#cb2-14" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">run</span><span class="kw">:</span><span class="at"> make platform-start</span><span class="co">      # LEVEL=job</span></span>
+<span id="cb2-15"><a href="#cb2-15" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Verbose test</span></span>
+<span id="cb2-16"><a href="#cb2-16" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">environment</span><span class="kw">:</span><span class="co">      # this step only</span></span>
+<span id="cb2-17"><a href="#cb2-17" aria-hidden="true" tabindex="-1"></a><span class="at">          </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> LEVEL</span></span>
+<span id="cb2-18"><a href="#cb2-18" aria-hidden="true" tabindex="-1"></a><span class="at">            </span><span class="fu">value</span><span class="kw">:</span><span class="at"> step</span></span>
+<span id="cb2-19"><a href="#cb2-19" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">run</span><span class="kw">:</span><span class="at"> make test</span><span class="co">                # LEVEL=step</span></span>
+<span id="cb2-20"><a href="#cb2-20" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Stop</span></span>
+<span id="cb2-21"><a href="#cb2-21" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">run</span><span class="kw">:</span><span class="at"> make platform-stop</span><span class="co">       # LEVEL=job again</span></span>
+<span id="cb2-22"><a href="#cb2-22" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">job</span><span class="kw">:</span><span class="at"> Report</span></span>
+<span id="cb2-23"><a href="#cb2-23" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">steps</span><span class="kw">:</span></span>
+<span id="cb2-24"><a href="#cb2-24" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Report</span></span>
+<span id="cb2-25"><a href="#cb2-25" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">run</span><span class="kw">:</span><span class="at"> make report</span><span class="co">              # LEVEL=workflow</span></span></code></pre></div>
+<ul>
+<li>A job’s variables are added to the workflow’s, and a step’s to its
+job’s. Where a name appears at more than one level, the innermost
+wins.</li>
+<li>A variable is unset when its scope ends. A step’s variables are gone
+in the next step, and a job’s in the next job. A name the inner level
+replaced has its outer value again, as <code>LEVEL</code> above shows.
+This also holds within a job that has a <code>wait</code> step. A
+<code>wait</code> step cannot have <code>environment</code>.</li>
+<li>A step cannot pass variables on: <code>export</code> in a
+<code>run</code> command lasts only for that command. The variables are
+kept in <code>/etc/cisys-environment</code>, which root writes before
+the checkout and which the steps can only read.</li>
+<li><code>name</code> is letters, digits and <code>_</code>, not
+starting with a digit, at most 200 characters, and appears once per
+list.</li>
+<li><code>value</code> is taken literally: <code>$HOME</code>, backticks
+and quotes are not expanded. Numbers and
+<code>true</code>/<code>false</code> become their text, so
+<code>6432</code> is <code>"6432"</code>. A value is at most 4000
+characters; write <code>""</code> for an empty value. Lists and nested
+blocks are rejected.</li>
+<li>A variable can replace one the image sets, such as <code>PATH</code>
+or <code>HOME</code>.</li>
+<li>Installing the tools and cloning the branch do not see these
+variables. They apply to the steps only.</li>
+<li>The workflow file is stored with each build and shown on the build
+page, so never put secret values in <code>environment</code>; use
+<code>secret</code> instead.</li>
+</ul>
+<h3 id="secrets">Secrets</h3>
+<p>A project’s admins and LEADs store secrets on the
+<strong>Secrets</strong> tab of <strong>Project settings</strong>.
+Values are encrypted with the master key and can be replaced or removed,
+never read back. An <code>environment</code> entry reads one with
+<code>secret</code> instead of <code>value</code>:</p>
+<div class="sourceCode" id="cb3"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">environment</span><span class="kw">:</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> NPM_TOKEN</span></span>
+<span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">secret</span><span class="kw">:</span><span class="at"> NPM_TOKEN</span></span></code></pre></div>
+<ul>
+<li>The value reaches the steps through a Podman secret mount. It is not
+written into the Dockerfile, a layer, the image, the build arguments or
+the build page.</li>
+<li>Every occurrence of a value, and of each of its lines, is stored as
+<code>***</code> in the build log. Values must be at least 4 characters,
+and lines of a multi-line value shorter than 4 characters are not
+masked. Reports and artifacts are not masked.</li>
+<li>A build fails when the project has no secret of that name.</li>
+<li>Pull request builds do not get secrets: the variable is empty.</li>
+<li>A project has at most 100 secrets; a name is at most 100 characters
+and a value 4 to 32,768 characters.</li>
+<li>Docker builds cannot use secrets.</li>
+<li>When a LEAD changes the repository URL, the project’s secrets are
+deleted.</li>
+</ul>
+<h3 id="dependencies">Dependencies</h3>
+<p><code>dependencies</code> installs packages into the container, as a
+list of entries with a <code>name</code> and a <code>value</code>.
+<code>value</code> is the package; <code>name</code> describes it in the
+log. Unlike <code>environment</code>, <code>dependencies</code> is a
+top-level key only; jobs and steps cannot have it:</p>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">container</span><span class="kw">:</span><span class="at"> debian:13-slim</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">dependencies</span><span class="kw">:</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> JSON processor</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">value</span><span class="kw">:</span><span class="at"> jq</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Java</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">value</span><span class="kw">:</span><span class="at"> openjdk-25-jdk-headless</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">job</span><span class="kw">:</span><span class="at"> Build</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">steps</span><span class="kw">:</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Compile</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="at">        </span><span class="fu">run</span><span class="kw">:</span><span class="at"> make</span></span></code></pre></div>
+<p>The build finds out what the container is and installs with its
+package manager: <code>apk</code> (Alpine), <code>apt-get</code>
+(Debian, Ubuntu), <code>dnf</code> (Fedora), <code>microdnf</code> or
+<code>yum</code> (Red Hat Enterprise Linux, UBI, CentOS) or
+<code>zypper</code> (openSUSE). The log shows the container and the
+package manager, then one line per dependency and the version it was
+installed at:</p>
+<pre><code>==&gt; Container: Debian GNU/Linux 13 (trixie), package manager: apt-get
+==&gt; Dependency: JSON processor (jq) with apt-get
+==&gt; Installed: jq 1.7.1-6+deb13u4</code></pre>
+<ul>
+<li><code>value</code> is the package name in the container’s
+distribution, so it depends on <code>container</code>: Java is
+<code>openjdk25</code> on Alpine, <code>openjdk-25-jdk-headless</code>
+on Debian and <code>java-25-openjdk-devel</code> on Fedora. A version
+can be given as the package manager writes it, for example
+<code>git=1:2.47.3-0+deb13u1</code> for <code>apt-get</code>.</li>
+<li><code>value</code> is one package: letters, digits and
+<code>+ . _ : = ~ @ -</code>, starting with a letter or digit, at most
+200 characters. Options such as <code>-y</code>, spaces and shell
+characters are rejected.</li>
+<li><code>name</code> is required, at most 200 characters, and appears
+once in the list.</li>
+<li>Packages are installed as root, with network access. The steps
+themselves still run as <code>65534:65534</code> without network, except
+through the proxy described under <strong>Network for
+steps</strong>.</li>
+<li>All dependencies are installed together, in one step, before the
+checkout is copied in, so every job and step can use them.
+<code>dependencies</code> on a job or a step is rejected.</li>
+<li>A package that does not exist, or a container without a supported
+package manager, fails the build with
+<code>==&gt; Could not install …</code> or
+<code>==&gt; Cannot install dependencies …</code>.</li>
+<li>The package manager’s own output is kept out of the log unless the
+installation fails; then it is shown before
+<code>==&gt; Could not install …</code>. Notes that packages print after
+installing, such as Alpine’s Podman note about <code>/etc/subuid</code>
+and cgroups, therefore do not appear.</li>
+<li>Dependencies are always up to date. The package manager reads fresh
+package metadata on every build, never what the image cached, and
+installs the newest version. A package the image already has is
+upgraded. The log shows the version each one ended up at, for example
+<code>==&gt; Installed: jq 1.7.1-6+deb13u4</code>. To stay on one
+version, give it in <code>value</code>.</li>
+<li>Packages are downloaded on every build. A <code>container</code>
+image that already has them starts faster.</li>
+</ul>
+<h3 id="the-container-image">The container image</h3>
+<p><code>container</code> names an image that is already on the build
+host. Admins pull images and allow them on the <strong>Images</strong>
+page. The build never pulls an image itself.</p>
+<p>The image can be named in several ways. With
+<code>docker.io/library/alpine:3.23</code> (ID
+<code>164b5c6a230f</code>) as the only local Alpine image, all of these
+name it:</p>
+<table>
+<colgroup>
+<col style="width: 47%" />
+<col style="width: 52%" />
+</colgroup>
+<thead>
+<tr>
+<th><code>container</code></th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>alpine</code></td>
+<td>The official image on Docker Hub, any tag</td>
+</tr>
+<tr>
+<td><code>alpine:3.23</code></td>
+<td>The official image with that tag</td>
+</tr>
+<tr>
+<td><code>docker.io/library/alpine</code></td>
+<td>The full repository name, any tag</td>
+</tr>
+<tr>
+<td><code>docker.io/library/alpine:3.23</code></td>
+<td>The full name, as the <strong>Images</strong> page lists it</td>
+</tr>
+<tr>
+<td><code>164b5c6a230f</code></td>
+<td>The image ID, or a prefix of it of at least 12 characters</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A name without a registry, such as <code>alpine</code> or
+<code>valkey/valkey</code>, means Docker Hub. An image from another
+registry is written in full, for example
+<code>quay.io/fedora/fedora:43</code>.</li>
+<li>A name without a tag is fine when one image of that repository is
+present. If several are present, <code>latest</code> is used if present;
+otherwise the build fails and lists the tags to choose from.</li>
+<li>Digest references (<code>alpine@sha256:…</code>) are not supported;
+use the image ID.</li>
+<li>The image must be allowed on the <strong>Images</strong> page under
+any of its names; the workflow may name it differently.</li>
+<li>A missing image fails the build with
+<code>Image … is not available on the build host</code>, and one that is
+not allowed with <code>Image … is not allowed</code>.</li>
+</ul>
+<p>The build starts from exactly the image ID it found, so it uses that
+image even if a tag is moved during the build. With Podman the ID is
+tagged <code>localhost/cisys-build-&lt;build&gt;-base</code> for this
+build only, and the Dockerfile’s first line says which ID the tag points
+to; with Docker the Dockerfile starts <code>FROM</code> the ID.</p>
+<h3 id="tools-in-every-build-image">Tools in every build image</h3>
+<p>Every build image contains <code>git</code>, <code>make</code>,
+<code>podman</code> and <code>podman-compose</code>. The build installs
+those the base image lacks, as root, with the image’s package manager:
+<code>apk</code>, <code>apt-get</code>, <code>dnf</code>,
+<code>microdnf</code>, <code>yum</code> or <code>zypper</code>. The
+package names are the command names. The build fails if a tool cannot be
+installed, for example on an image without a supported package manager
+(such as a distroless image), or where the distribution does not package
+one of them. On Red Hat Enterprise Linux and UBI images, for instance,
+<code>podman-compose</code> is only in EPEL.</p>
+<p>The base image also needs <code>sh</code>. Installing the tools
+downloads packages on every build. A base image that already contains
+them starts faster.</p>
+<p><code>podman</code> and <code>podman-compose</code> are installed,
+but containers cannot yet be started from a step: steps run as the
+unprivileged user <code>65534:65534</code>, with no subordinate UID
+range, no direct network, and inside the build’s own container
+storage.</p>
+<h3 id="artifacts">Artifacts</h3>
+<p><code>artifacts</code> lists files and directories to keep after the
+build, for passed and failed builds alike:</p>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">artifacts</span><span class="kw">:</span></span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Test results</span></span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">path</span><span class="kw">:</span><span class="at"> target/surefire-reports</span></span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Jars</span></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">path</span><span class="kw">:</span><span class="at"> target/*.jar</span></span></code></pre></div>
+<table>
+<colgroup>
+<col style="width: 20%" />
+<col style="width: 41%" />
+<col style="width: 37%" />
+</colgroup>
+<thead>
+<tr>
+<th>Key</th>
+<th>Required</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>artifacts</code></td>
+<td>no</td>
+<td>Top level only. At most 20 entries.</td>
+</tr>
+<tr>
+<td><code>artifacts[].name</code></td>
+<td>yes</td>
+<td>At most 200 characters, once in the list.</td>
+</tr>
+<tr>
+<td><code>artifacts[].path</code></td>
+<td>yes</td>
+<td>A file or directory relative to <code>/workspace</code>. A directory
+is kept with everything below it. <code>*</code> is allowed in the last
+part only and, as in the shell, does not match a leading dot.</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li><code>path</code> is letters, digits and <code>. _ + @ -</code>,
+separated by <code>/</code>, with no <code>..</code>, <code>.</code> or
+empty parts, not starting with <code>/</code> or <code>-</code>, at most
+1000 characters.</li>
+<li>The paths are collected when a step fails, before the build stops,
+and after the last step, before its files are removed. The step’s exit
+code and the build’s status do not change. A build that is cancelled or
+times out keeps no artifacts.</li>
+<li>A path that does not exist is a log line,
+<code>==&gt; Artifact not found: …</code>, not a failure.</li>
+<li>The build installs <code>tar</code> with the other tools, and the
+steps’ files are archived as <code>65534:65534</code>. Symbolic links
+are kept as links in the archive and then skipped
+(<code>==&gt; Artifact skipped: … (symbolic link)</code>), so nothing
+outside <code>/workspace</code> is read through one. Hard links, devices
+and other special files are skipped as well.</li>
+<li>The log ends with <code>==&gt; Artifacts: N files, M MiB</code>. A
+build stores at most the artifact limits, 100 MiB and 1000 files by
+default, which admins change under <strong>Settings</strong> →
+<strong>General</strong>; beyond that the rest is left out, the log
+shows <code>==&gt; Artifacts truncated at …</code>, and the build page
+says so.</li>
+<li>Artifacts are listed on the build page, each with its size and a
+download button, plus <strong>Download all</strong> as a ZIP file.
+Downloading needs a signed-in user who can see the build, also on a
+public project. Files are always downloaded, never shown in the
+browser.</li>
+<li>Artifacts are kept with their build and deleted with it by retention
+or when the project is deleted; a pinned build keeps them.</li>
+<li>Artifacts work with Podman only. With Docker, a build whose workflow
+has <code>artifacts</code> fails with
+<code>Artifacts are not supported with docker</code>.</li>
+<li>The build mounts a directory at <code>/run/cisys-artifacts</code>
+for the archive. Steps can write there too; what is stored is checked
+the same way, but the space a step uses there while the build runs is
+not limited.</li>
+</ul>
+<h2 id="how-a-workflow-is-built">How a workflow is built</h2>
+<p>A build turns the workflow into a Containerfile and builds an image
+from it with Podman (or Docker):</p>
+<ol type="1">
+<li><strong>Read.</strong> The backend fetches the branch and records
+its commit ID. It reads <code>.cisys/workflows/ci.yml</code> and stores
+the text with the build, then validates it.</li>
+<li><strong>Base.</strong> <code>container</code> is looked up among the
+local images, and the image starts from its ID (see <strong>The
+container image</strong>). Nothing is pulled. The build log then shows
+the generated Dockerfile, as it was written, under
+<code>==&gt; Dockerfile:</code> and the command that builds it under
+<code>==&gt; Command:</code>, so a failing step can be read against
+exactly what ran. With Podman every <code>RUN</code> is a quoted heredoc
+(<code>RUN &lt;&lt;'CISYS'</code> … <code>CISYS</code>), so the file
+reads as the shell it runs: the tool installation, the dependencies
+(passed as <code>set -- 'name' 'package' …</code>), the environment file
+and each step. Nothing in it is expanded by the builder. If a line of a
+step equals the delimiter, that <code>RUN</code> uses
+<code>CISYS_1</code> instead. Docker’s legacy builder has no heredocs,
+so with Docker each <code>RUN</code> is in the JSON exec form, and the
+preparation image’s <code>Dockerfile.prepare</code> is shown first.
+Neither contains a secret: the backend clones the branch itself.</li>
+<li><strong>Tools and dependencies.</strong> <code>git</code>,
+<code>make</code>, <code>podman</code> and <code>podman-compose</code>
+are installed as root if the image lacks them, then the workflow’s
+<code>dependencies</code>. This step has network access.</li>
+<li><strong>Checkout.</strong> The checkout from step 1 is copied into
+<code>/workspace</code>, owned by the unprivileged user
+<code>65534:65534</code>, so the image builds exactly the recorded
+commit, within the checkout limits. A build started by hand is
+<strong>on the branch being tested</strong>; automatic, scheduled and
+pull request builds check out the exact commit, with a detached
+<code>HEAD</code>. The checkout keeps its <code>.git</code> directory
+but is shallow, one commit deep, so <code>git status</code>,
+<code>git log -1</code> and <code>git rev-parse HEAD</code> work and
+older history is not there. <code>HOME</code> is <code>/tmp</code>.</li>
+<li><strong>Steps.</strong> The jobs and steps run in order as
+<code>65534:65534</code>, in <code>/workspace</code>, <strong>without
+network</strong> (except through the egress proxy, see <strong>Network
+for steps</strong>), with the workflow’s, the job’s and the step’s
+<code>environment</code> variables set. The log marks every job and step
+with <code>==&gt; Job:</code> and <code>==&gt; Step:</code> lines.</li>
+<li><strong>Result.</strong> The first failing step stops the build. The
+log shows <code>==&gt; Step failed:</code> with the step name and exit
+code, and the build records that exit code and the status
+<code>FAILED</code>. When every step succeeds, the build is
+<code>PASSED</code>.</li>
+<li><strong>Cleanup.</strong> The last step removes the files the steps
+wrote under <code>/workspace</code>, <code>/tmp</code> and
+<code>/var/tmp</code>
+(<code>==&gt; Removing the files the steps wrote</code>), and the images
+are removed when the build ends. The log, the workflow text, the commit
+ID and the base image digest are kept.</li>
+</ol>
+<p>The whole image build has the build timeout, ten minutes by default.
+After that it is stopped and reported as timed out. Admins set the
+timeout under <strong>Settings</strong> → <strong>Builds</strong>; see
+<strong>Builds</strong>.</p>
+<h3 id="steps-and-shells">Steps and shells</h3>
+<ul>
+<li>Each <code>run</code> step runs in a new <code>sh -c</code>, so a
+<code>cd</code> or a variable set in a step does not carry over to the
+next step; use <code>environment</code> for variables every step needs.
+Files written to <code>/workspace</code> or <code>/tmp</code> do carry
+over.</li>
+<li>In a job <strong>without</strong> <code>wait</code> steps, each step
+is its own <code>RUN</code>, a shell of its own. A process started in
+the background ends when its step ends.</li>
+<li>A job <strong>with</strong> a <code>wait</code> step runs as one
+<code>RUN</code>. A service started in the background by one step, such
+as <code>make platform-start</code>, therefore keeps running for the
+later steps of that job and stops when the job ends.</li>
+<li>A <code>wait</code> step checks the kernel’s listening sockets
+(<code>/proc/net/tcp</code> and <code>/proc/net/tcp6</code>) once a
+second, for up to five minutes, so it needs only <code>sh</code> and
+<code>grep</code>. If the port is not listening by then, the step
+fails.</li>
+</ul>
+<h3 id="network-for-steps">Network for steps</h3>
+<p>By default, steps cannot reach the network. A step that downloads
+dependencies, such as <code>mvn package</code> or
+<code>npm install</code> without a local cache, fails. Either use a base
+image that already has them, or have an admin allow the registries under
+<strong>Settings &gt; Network</strong>.</p>
+<p>That page lists the allowed hosts like the <strong>Projects</strong>
+page lists projects: each host has a name, and admins add, edit and
+remove hosts one at a time. <strong>Templates</strong> add every host a
+well-known registry needs in one click: npm, Yarn, Maven Central,
+Gradle, PyPI, crates.io, Go modules, RubyGems and GitHub. A template
+skips hosts that are already on the list.</p>
+<p>Once the list has hosts, every step gets a proxy for HTTPS:</p>
+<ul>
+<li>The step itself still has no network. The only way out is a socket
+to the backend’s egress proxy. Each step starts <code>socat</code> on
+<code>127.0.0.1:3128</code> to forward to it, and the build installs
+<code>socat</code> along with the other tools.</li>
+<li>The build log shows what the network allows and what was used:
+<code>==&gt; Network: HTTPS through the proxy to …</code> lists the
+allowed hosts and ports when the build starts,
+<code>==&gt; Network connected: host:port (address)</code> appears once
+for each destination a step reached, and
+<code>==&gt; Network denied: host:port (reason)</code> for each refusal.
+A tool that ignores the proxy never reaches it; it fails with an unknown
+host instead, as the step has no DNS.</li>
+<li>Each step first checks that it can reach the socket. If it cannot,
+the step fails with
+<code>==&gt; Network proxy unreachable: /run/cisys/proxy.sock: …</code>
+and the reason, rather than with errors from <code>npm</code> or
+Maven.</li>
+<li>On SELinux hosts, such as Fedora and Red Hat Enterprise Linux, a
+container may not connect to a socket that the backend serves. Builds
+with network therefore run without SELinux labels
+(<code>--security-opt=label=disable</code>). They are still rootless,
+without privileges, as <code>65534:65534</code> and without network of
+their own. Builds without network keep their labels.</li>
+<li><code>ALL_PROXY</code>, <code>HTTP_PROXY</code>,
+<code>FTP_PROXY</code> and <code>NO_PROXY</code> (in both cases) are
+cleared, and <code>HTTPS_PROXY</code> and <code>https_proxy</code> are
+set to <code>http://127.0.0.1:3128</code>, so <code>npm</code>,
+<code>pip</code>, <code>cargo</code>, <code>curl</code> and Git over
+HTTPS use the proxy. Java tools such as Maven and Gradle get
+<code>-Dhttps.proxyHost=127.0.0.1 -Dhttps.proxyPort=3128</code> through
+<code>JAVA_TOOL_OPTIONS</code>, plus
+<code>-Daether.connector.http.useSystemProperties=true</code>, without
+which Maven ignores the proxy and fails with
+<code>Unknown host repo.maven.apache.org</code>. Maven Central is
+<code>repo.maven.apache.org</code>; add it under
+<strong>Settings</strong> → <strong>Network</strong>.</li>
+<li>Only HTTPS goes through, on port 443 unless the server sets other
+ports in <code>cisys.build.network.ports</code>. Plain HTTP, SSH and
+other ports are refused. A refused connection is shown in the log as
+<code>==&gt; Network denied: host:port (reason)</code>.</li>
+<li>The proxy allows hosts on the list only, or every public host with
+<code>*</code>. It never connects to loopback, private, link-local or
+metadata addresses (such as <code>169.254.169.254</code>), the backend
+host’s own addresses, or the database and Keycloak hosts, even when a
+listed name resolves to one of them.</li>
+<li>This works with Podman only. With Docker, a build fails with
+<code>Network access is not supported with docker</code> while the list
+has hosts.</li>
+</ul>
+<table>
+<colgroup>
+<col style="width: 46%" />
+<col style="width: 53%" />
+</colgroup>
+<thead>
+<tr>
+<th>Entry</th>
+<th>Allows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>registry.npmjs.org</code></td>
+<td>That host only</td>
+</tr>
+<tr>
+<td><code>*.maven.org</code></td>
+<td>Every subdomain of <code>maven.org</code>, but not
+<code>maven.org</code> itself</td>
+</tr>
+<tr>
+<td><code>151.101.0.0/16</code></td>
+<td>Public addresses in the range, when a step connects to an address
+directly</td>
+</tr>
+<tr>
+<td><code>*</code> or <code>all</code></td>
+<td>Every public host (the <strong>All public hosts</strong>
+template)</td>
+</tr>
+</tbody>
+</table>
+<p>Private, loopback and link-local addresses and ranges cannot be
+entered. An empty list means no network.</p>
+<p><code>*</code> is still not unrestricted networking: protected
+addresses, the backend and its services stay unreachable, and only the
+allowed ports go through. But a step can then send data to any public
+host, so prefer naming the registries a build needs.</p>
+<h2 id="private-repositories">Private repositories</h2>
+<p>A private repository is fetched with the credential an admin set on
+the project, or with the token of the project’s team. The backend uses
+it for its own fetch only. The image build does not receive it, so it is
+not written into a layer, the Containerfile, the build arguments or the
+log, and steps cannot read it. See <strong>Private Git
+repositories</strong> in the <strong>Builds</strong> chapter.</p>
+<p>Never put secrets in a workflow file, because each build stores the
+file and shows it on the build page.</p>
+<h2 id="build-reports">Build reports</h2>
+<p>A workflow can ask for reports, which run after the jobs against the
+build’s checkout. A report never changes the build’s status: a report
+that fails or times out is noted in the build log and the build keeps
+its result. Each report is a tab on the build page, labelled with its
+<code>name</code>, which must be unique in the workflow. Reports run for
+passed, failed and timed-out builds, but not for cancelled ones, and
+they read the backend’s checkout, so files the steps wrote are not
+visible to them. A report that runs a program, such as
+<code>orangu</code>, is stopped after 10 minutes, only its first 1 MiB
+of output is kept, and a non-zero exit fails the report. A stored report
+is cut at 16 MiB, and its tab says so. A workflow has at most 20
+reports; a type is a lowercase name of at most 50 characters
+(<code>[a-z][a-z0-9-]*</code>), and option values are text of at most
+4000 characters. A type that is not set up is skipped, with
+<code>Report … skipped</code> in the build log.</p>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode yaml"><code class="sourceCode yaml"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">reports</span><span class="kw">:</span></span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">list</span><span class="kw">:</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> List</span></span>
+<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">orangu</span><span class="kw">:</span></span>
+<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="kw">-</span><span class="at"> </span><span class="fu">name</span><span class="kw">:</span><span class="at"> Review</span></span>
+<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">prompt</span><span class="kw">:</span><span class="at"> /auto_review</span></span></code></pre></div>
+<ul>
+<li><code>list</code> lists the workflow’s dependencies and the files of
+the checkout.</li>
+<li><code>orangu</code> runs <code>orangu -p "&lt;prompt&gt;"</code> in
+the checkout and keeps what it prints, such as the review of
+<code>/auto_review</code>. <code>prompt</code> is required. The program
+runs on the cisys host, not in the build container, with no input. It
+runs only when an admin has set up the type under
+<strong>Settings</strong> → <strong>Reports</strong>, and never for a
+pull request build.</li>
+</ul>
+<p>A report program gets only these environment variables of cisys:
+<code>PATH</code>, <code>HOME</code>, <code>USER</code>,
+<code>LANG</code>, <code>LC_ALL</code> and <code>TMPDIR</code>. The
+rest, such as database passwords and tokens, are left out. This only
+filters the environment: the program still runs as the OS user of cisys
+and can read whatever that user can, including the files under
+<code>HOME</code>.</p>
+<h3 id="settings-reports">Settings &gt; Reports</h3>
+<p>Admins set up report types under <strong>Settings</strong> →
+<strong>Reports</strong>: the type (the key under <code>reports</code>),
+the installed Java class that runs it, and its variables, one
+<code>key=value</code> per line. The <code>orangu</code> class takes
+<code>path</code>, the path to the orangu executable; without it
+<code>orangu</code> is looked up on the <code>PATH</code> of cisys. The
+path is set here and cannot be set from a workflow. A type without a
+setting uses the built-in class of the same name, except a type that
+runs a program on the host, such as <code>orangu</code>, which is
+skipped.</p>
+<table>
+<colgroup>
+<col style="width: 37%" />
+<col style="width: 25%" />
+<col style="width: 37%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Method</th>
+<th style="text-align: left;">Path</th>
+<th style="text-align: left;">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">GET</td>
+<td style="text-align: left;"><code>/api/report-plugins</code></td>
+<td style="text-align: left;">The configured types and the installed
+classes</td>
+</tr>
+<tr>
+<td style="text-align: left;">PUT</td>
+<td
+style="text-align: left;"><code>/api/report-plugins/{type}</code></td>
+<td style="text-align: left;">Sets the class and variables of a
+type</td>
+</tr>
+<tr>
+<td style="text-align: left;">DELETE</td>
+<td
+style="text-align: left;"><code>/api/report-plugins/{type}</code></td>
+<td style="text-align: left;">Removes the setting of a type</td>
+</tr>
+</tbody>
+</table>
+<p>All three are for admins. A class that is not an installed report
+type answers <code>400</code>.</p>
+<h2 id="on-the-build-page">On the build page</h2>
+<p>The build page shows the workflow file the build read, under
+<strong>Workflow</strong>, and the Dockerfile the build generated from
+it, under <strong>Dockerfile</strong> (with Docker, the preparation file
+comes first). A queued build shows <em>Not read yet</em> and <em>Not
+generated yet</em>. A build that failed before it got that far shows
+<em>None</em>. Entries with more than one line show only their first
+line; the arrow in front of it unfolds the rest. <strong>Image</strong>
+shows the full name of the base image the build found, for example
+<code>docker.io/library/alpine:3.23</code>, followed by its digest in
+parentheses when known.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>One workflow file per branch, at a fixed path. Builds start from the
+web UI, from new commits and pull requests (<strong>Settings</strong> →
+<strong>Builds</strong>), and from a project’s schedules; the settings
+and schedules, not the workflow file, decide when builds run and which
+branches are watched.</li>
+<li>All jobs run one after another in a single image build. Jobs do not
+run in parallel and have no separate images.</li>
+<li>Steps reach the network only through the HTTPS proxy, for the hosts
+an admin allowed, and there are no per-step timeouts or per-step caches.
+A project can keep one cache directory between builds, at
+<code>$HOME/.cisys/&lt;project&gt;</code>; it is saved only when every
+step passed, and never by a pull request build. See
+<strong>Cache</strong> in the <strong>Projects</strong> chapter.</li>
+<li>Build containers have memory, CPU and process limits, and checkouts
+have size and file limits; see <strong>Builds</strong>.</li>
+<li><code>dependencies</code> names one package per entry for the
+container’s distribution; there is no per-distribution choice of package
+names in a single workflow.</li>
+</ul>
+    <div class="doc-footer-nav">
+      <a class="prev" href="builds.html">Builds</a>
+      <a class="next" href="reports.html">Reports</a>
+    </div>
+  </main>
+</div>
+
+<footer class="doc-site-footer">
+  <span>EPL&nbsp;v2.0 · <a href="https://mnemosyne-systems.ai/" target="_blank">mnemosyne systems</a></span>
+  <span>Generated with pandoc from the <a href="https://github.com/mnemosyne-systems/cisys/tree/main/docs/manual/en" target="_blank">cisys manual</a></span>
+</footer>
+
+<script>
+  (function() {
+    var btn = document.getElementById('theme-toggle');
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('cisys-theme', t);
+      btn.querySelector('.icon-sun').style.display = t === 'dark' ? 'block' : 'none';
+      btn.querySelector('.icon-moon').style.display = t === 'light' ? 'block' : 'none';
+    }
+    applyTheme(localStorage.getItem('cisys-theme') || 'light');
+    btn.addEventListener('click', function() {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+  })();
+</script>
+</body>
+</html>

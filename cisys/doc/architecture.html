@@ -1,0 +1,388 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Architecture — cisys</title>
+  <link rel="icon" href="../favicon.ico" />
+  <link rel="stylesheet" href="doc.css" />
+  <style>
+    .doc-content img { max-width: min(100%, 760px); height: auto; display: block; border: 1px solid var(--border); border-radius: 8px; margin: 1.5rem 0; }
+    .doc-content figure { margin: 1.5rem 0; }
+    .doc-content figcaption { font-size: 0.8rem; color: var(--text-3); margin-top: 0.5rem; }
+  </style>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('cisys-theme') || 'light');</script>
+</head>
+<body>
+
+<nav class="doc-nav">
+  <a class="doc-nav-logo" href="../index.html">
+    <img src="logo/logo-32.png" alt="" width="20" height="20" style="vertical-align:-5px;margin-right:.45rem" />CISYS
+  </a>
+  <ul class="doc-nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../features.html">Features</a></li>
+    <li><a href="introduction.html">Docs</a></li>
+    <li><a href="../releases.html">Releases</a></li>
+    <li><a href="https://mnemosyne-systems.ai/products/cisys/" target="_blank">Support</a></li>
+  </ul>
+  <div class="doc-nav-right">
+    <a href="https://github.com/mnemosyne-systems/cisys" target="_blank">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+      GitHub
+    </a>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+      <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</nav>
+
+<div class="doc-shell">
+  <aside class="doc-sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Overview</div>
+      <ul>
+        <li><a href="introduction.html">Introduction</a></li>
+        <li><a href="getting-started.html">Getting Started</a></li>
+        <li><a href="roles.html">Roles</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Projects &amp; Builds</div>
+      <ul>
+        <li><a href="projects.html">Projects</a></li>
+        <li><a href="builds.html">Builds</a></li>
+        <li><a href="workflows.html">Workflows</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Knowledge &amp; Reporting</div>
+      <ul>
+        <li><a href="reports.html">Reports</a></li>
+        <li><a href="articles.html">Articles</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Administration</div>
+      <ul>
+        <li><a href="users.html">Users</a></li>
+        <li><a href="branding.html">Branding</a></li>
+        <li><a href="security.html">Security</a></li>
+        <li><a href="audit.html">Audit Log</a></li>
+        <li><a href="installing.html">Installing</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Development</div>
+      <ul>
+        <li><a href="architecture.html" class="active">Architecture</a></li>
+        <li><a href="building.html">Building</a></li>
+      </ul>
+    </div>
+    <hr class="sidebar-divider" />
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">On this page</div>
+      <ul>
+      <li><a href="#architecture" id="toc-architecture">Architecture</a>
+      <ul>
+      <li><a href="#backend" id="toc-backend">Backend</a></li>
+      <li><a href="#frontend" id="toc-frontend">Frontend</a></li>
+      <li><a href="#entity-model" id="toc-entity-model">Entity
+      Model</a></li>
+      </ul></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="doc-content">
+<h1 id="architecture">Architecture</h1>
+<h2 id="backend">Backend</h2>
+<p><a
+href="https://github.com/mnemosyne-systems/cisys"><strong>cisys</strong></a>
+is built on <a
+href="https://en.wikipedia.org/wiki/Java_(programming_language)">Java</a>
+25 and <a href="https://quarkus.io/">Quarkus</a> 4.0 using <a
+href="https://www.postgresql.org/">PostgreSQL</a> as the database.</p>
+<p>The sources are in
+<code>src/backend/main/java/ai/mnemosyne/cisys</code>.</p>
+<ul>
+<li>The data model uses JPA entities backed by <a
+href="https://quarkus.io/guides/hibernate-orm-panache">Hibernate ORM
+Panache</a>:
+<ul>
+<li>projects and access: <code>Project</code>,
+<code>ProjectMember</code>, <code>Team</code>, <code>TeamMember</code>,
+<code>ProjectBranch</code>, <code>ProjectPullRequest</code>,
+<code>ProjectSecret</code></li>
+<li>builds: <code>Build</code>, <code>BuildComment</code>,
+<code>BuildReport</code>, <code>BuildSchedule</code></li>
+<li>webhooks and notifications: <code>ProjectWebhook</code>,
+<code>WebhookDelivery</code>, <code>NotificationPreference</code>,
+<code>NotificationDelivery</code></li>
+<li>administration: <code>Settings</code>, <code>Branding</code>,
+<code>AllowedImage</code>, <code>NetworkHost</code>,
+<code>ReportPlugin</code>, <code>AuditEvent</code>,
+<code>Article</code></li>
+</ul></li>
+<li>HTTP endpoints use JAX-RS via <a
+href="https://quarkus.io/guides/rest">Quarkus REST</a>:
+<ul>
+<li>projects: <code>ProjectResource</code> (<code>/api/session</code>,
+<code>/api/projects</code>), <code>ProjectTeamResource</code>
+(<code>/api/projects/{projectId}/team</code>),
+<code>BranchResource</code>
+(<code>/api/projects/{projectId}/branches</code>),
+<code>ProjectSecretResource</code>
+(<code>/api/projects/{id}/secrets</code>), <code>WebhookResource</code>
+(<code>/api/projects/{projectId}/webhooks</code>) and
+<code>BuildScheduleResource</code>
+(<code>/api/projects/{id}/schedules</code>)</li>
+<li>builds: <code>BuildResource</code>
+(<code>/api/projects/{projectId}/builds</code>),
+<code>BuildCommentResource</code>
+(<code>/api/projects/{projectId}/builds/{buildId}/comments</code>) and
+<code>BuildQueueResource</code> (<code>/api/queue</code>)</li>
+<li>project pages, also for visitors who are not signed in:
+<code>ProjectPageResource</code>
+(<code>/api/project-pages/{name}</code>),
+<code>ProjectBranchResource</code> (<code>.../branches</code>),
+<code>ProjectCommitResource</code> (<code>.../commits</code>) and
+<code>BadgeResource</code> (<code>/api/badge</code>)</li>
+<li>front and home pages: <code>StatsResource</code>
+(<code>/api/stats/public</code>) and <code>PublicResource</code>
+(<code>/api/public/projects</code>, <code>/api/public/builds</code>) for
+the public front page; <code>HomeResource</code>
+(<code>/api/home</code>) for the signed-in home page, with
+<code>/admin</code> for the admins’ tiles and <code>/stats</code>,
+<code>/projects</code> and <code>/builds</code> over the caller’s own
+projects. <code>PublicResource</code> and <code>HomeResource</code>
+share <code>FrontPageData</code>. <code>BuildInfoResource</code>
+(<code>/api/build-info</code>, admins only) returns the version and
+commit from <code>git.properties</code></li>
+<li>people: <code>UserResource</code> (<code>/api/users</code>),
+<code>TeamResource</code> (<code>/api/teams</code>) and
+<code>NotificationPreferenceResource</code>
+(<code>/api/profile/notifications</code>)</li>
+<li>administration: <code>SettingsResource</code>
+(<code>/api/settings</code>, with one sub-path per tab such as
+<code>/general</code>, <code>/retention</code>, <code>/builds</code>,
+<code>/checkout</code>, <code>/artifacts</code>,
+<code>/performance</code>, <code>/polling</code>,
+<code>/pull-requests</code> and <code>/schedules</code>),
+<code>BrandingResource</code> (<code>/api/branding</code>),
+<code>ImageResource</code> (<code>/api/images</code>),
+<code>NetworkHostResource</code> (<code>/api/network-hosts</code>),
+<code>ReportPluginResource</code> (<code>/api/report-plugins</code>),
+<code>AuditResource</code> (<code>/api/audit</code>),
+<code>BuildStatisticsResource</code> (<code>/api/reports/builds</code>)
+and <code>ArticleResource</code> (<code>/api/articles</code>)</li>
+</ul></li>
+<li><code>@Scheduled</code> jobs do the timed work:
+<code>CommitPoller</code> discovers new commits and pull requests and
+queues builds, <code>ScheduledBuilds</code> fires build schedules,
+<code>BuildRetention</code> removes expired builds, and
+<code>WebhookDispatcher</code> and <code>NotificationDispatcher</code>
+deliver webhooks and notifications. There is no inbound push
+endpoint.</li>
+<li><code>ProjectCommitResource</code> reads branch history from the
+project’s bare mirror under the same per-project mirror lock as the
+poller. It groups builds by revision and falls back to build-derived
+history when the mirror directory or branch is absent, including for a
+private project without a configured credential. It exposes at most the
+newest 5000 commits and reports <code>HISTORY_LIMIT</code> only when
+older history exists beyond that window; <code>skip</code> ranges from 0
+to 5000, <code>limit</code> from 1 to 100, and the page size is 50. A
+busy mirror is 503 with <code>Retry-After</code>; a genuine mirror read
+failure is 502.</li>
+<li><code>BuildLogs</code> stores each build log as one PostgreSQL large
+object, using JDBC and the pgjdbc <code>LargeObjectManager</code>
+directly rather than Hibernate. Output is appended while the build runs
+and streamed back from
+<code>/api/projects/{projectId}/builds/{buildId}/log</code>, about 1 MB
+per short transaction, so a log is never held in memory whole. cisys
+supports PostgreSQL only.</li>
+<li><code>BuildRunner</code> fetches repositories with <a
+href="https://www.eclipse.org/jgit/">JGit</a> and runs builds through
+the Docker or Podman command line. It claims <code>QUEUED</code> builds
+in request order, up to the concurrency limit set under Settings or in
+configuration. Each dispatcher tick also stops the running builds whose
+cancellation was requested.</li>
+<li><code>EgressProxy</code> is a per-build HTTPS <code>CONNECT</code>
+proxy on a Unix socket. Podman mounts the socket directory into each
+step, which still runs with <code>--network=none</code>;
+<code>socat</code> in the step forwards <code>127.0.0.1:3128</code> to
+it. The proxy allows only the hosts set under Settings → Network
+(<code>NetworkHost</code> rows, checked as a
+<code>NetworkAllowlist</code>; <code>*</code> means every public host)
+on the configured ports, and never protected addresses.
+<code>NetworkTemplate</code> lists the hosts of well-known
+registries.</li>
+<li><code>BuildRetention</code> is a <a
+href="https://quarkus.io/guides/scheduler">scheduled</a> job that
+deletes each project’s expired, unpinned builds in batches with one SQL
+statement per batch; the <code>lo_manage</code> trigger removes their
+logs.</li>
+<li>Authentication uses <a
+href="https://quarkus.io/guides/security-oidc-bearer-token-authentication">Quarkus
+OIDC</a> in <code>service</code> mode with Keycloak realm roles.</li>
+<li>Health and metrics come from the <a
+href="https://quarkus.io/guides/smallrye-health">SmallRye Health</a> and
+<a href="https://quarkus.io/guides/telemetry-micrometer">Micrometer</a>
+extensions, exposed as <code>/health</code>, <code>/health/live</code>,
+<code>/health/ready</code> and <code>/metrics</code> on the management
+interface (port <code>9000</code>). They are plain HTTP routes, not
+Jakarta REST resources, so they are not covered by the authentication of
+the API. The management interface has no authentication by default. The
+readiness check includes the database connection and comes from the
+datasource extension.</li>
+</ul>
+<p>Quarkus configuration is in
+<code>src/backend/main/resources/application.properties</code>. The
+schema is managed by <a
+href="https://quarkus.io/guides/flyway">Flyway</a> migrations in
+<code>src/backend/main/resources/db/migration</code>, applied at
+startup; Hibernate only validates it. Databases created before
+migrations existed are adopted automatically. Until the 1.0 release the
+whole schema is one repeatable migration, <code>R__schema.sql</code>,
+which is changed in place and must stay idempotent; Flyway reruns it
+whenever it changes. The migration carries only schema DDL; team data is
+never repaired by it. Introducing direct project membership requires a
+database reset for databases created before this change: run
+<code>make reset</code>, which deletes the local PostgreSQL and Keycloak
+data volumes, including projects, builds and users. New projects
+automatically assign their creator the LEAD role at creation time;
+existing membership data is not migrated or repaired. Databases created
+after the change are not affected, and not every future upgrade requires
+a reset. The reusable Teams feature needs no reset:
+<code>R__schema.sql</code> adds its tables and the project’s
+<code>teamid</code> column to existing databases.</p>
+<h2 id="frontend">Frontend</h2>
+<p>The frontend is in <code>src/frontend</code>. It is a <a
+href="https://react.dev/">React</a> application bundled with <a
+href="https://vite.dev/">Vite</a> and styled with <a
+href="https://tailwindcss.com/">Tailwind CSS</a> and <a
+href="https://ui.shadcn.com/">shadcn/ui</a> components. The entry point
+is <code>src/main.jsx</code>.</p>
+<p>Authentication uses <a
+href="https://www.keycloak.org/securing-apps/javascript-adapter">keycloak-js</a>
+with PKCE. The API and Keycloak addresses are read at runtime from
+<code>window.cisysConfig</code>, which <code>/config.js</code> sets, so
+a built bundle can move to another host without a rebuild; without it
+the frontend uses <code>http://localhost:9080/api</code> and
+<code>http://localhost:9180</code> for development.</p>
+<p>The <code>src/components</code> directory and
+<code>src/lib/utils.ts</code> were copied from <a
+href="https://github.com/mnemosyne-systems/billetsys">BilletSys</a>
+under the Eclipse Public License 2.0. Most ticket-specific components
+are reference code and require their original supporting modules before
+use.</p>
+<h2 id="entity-model">Entity Model</h2>
+<pre class="mermaid"><code>erDiagram
+    PROJECT {
+        BIGINT id PK
+        STRING name
+        STRING repository_url
+        BOOLEAN private_repository
+        STRING owner_subject
+        BIGINT build_counter
+    }
+
+    BUILD {
+        BIGINT id PK
+        BIGINT project_id
+        BIGINT number
+        STRING requested_by
+        STRING status
+        STRING revision
+        STRING branch
+        STRING image
+        STRING workflow
+        STRING image_digest
+        INTEGER exit_code
+        BOOLEAN log_truncated
+        BOOLEAN pinned
+        BOOLEAN cancel_requested
+        OID log_oid
+        TIMESTAMP started_at
+        TIMESTAMP finished_at
+    }
+
+    BRANDING {
+        BIGINT id PK
+        STRING name
+        STRING header_color
+        STRING heading_color
+        STRING button_color
+        TEXT logo
+        TEXT background
+    }
+
+    SETTINGS {
+        BIGINT id PK
+        INTEGER retention_days
+        INTEGER retention_max_builds
+        INTEGER max_concurrent_builds
+        INTEGER max_queued_builds
+        INTEGER max_checkout_mib
+        INTEGER max_checkout_files
+        INTEGER max_build_memory_mib
+        INTEGER max_build_cpus
+        INTEGER max_build_pids
+        STRING article_editors
+    }
+
+    BUILD_COMMENT {
+        BIGINT id PK
+        BIGINT build_id FK
+        STRING author_subject
+        STRING body
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    ARTICLE {
+        BIGINT id PK
+        STRING title
+        STRING body
+        STRING author_subject
+        TIMESTAMP created_at
+        TIMESTAMP updated_at
+    }
+
+    PROJECT ||--o{ BUILD : has
+    BUILD ||--o{ BUILD_COMMENT : has</code></pre>
+<p>Users and roles are stored in Keycloak and managed from the Users
+page through the Keycloak Admin REST API; <code>owner_subject</code>,
+<code>requested_by</code> and <code>projectmember.subject</code> hold
+the Keycloak subject. <code>projectmember.role</code> decides what a
+member can do in the project.</p>
+    <div class="doc-footer-nav">
+      <a class="prev" href="installing.html">Installing</a>
+      <a class="next" href="building.html">Building</a>
+    </div>
+  </main>
+</div>
+
+<footer class="doc-site-footer">
+  <span>EPL&nbsp;v2.0 · <a href="https://mnemosyne-systems.ai/" target="_blank">mnemosyne systems</a></span>
+  <span>Generated with pandoc from the <a href="https://github.com/mnemosyne-systems/cisys/tree/main/docs/manual/en" target="_blank">cisys manual</a></span>
+</footer>
+
+<script>
+  (function() {
+    var btn = document.getElementById('theme-toggle');
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('cisys-theme', t);
+      btn.querySelector('.icon-sun').style.display = t === 'dark' ? 'block' : 'none';
+      btn.querySelector('.icon-moon').style.display = t === 'light' ? 'block' : 'none';
+    }
+    applyTheme(localStorage.getItem('cisys-theme') || 'light');
+    btn.addEventListener('click', function() {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Audit Log — cisys</title>
+  <link rel="icon" href="../favicon.ico" />
+  <link rel="stylesheet" href="doc.css" />
+  <style>
+    .doc-content img { max-width: min(100%, 760px); height: auto; display: block; border: 1px solid var(--border); border-radius: 8px; margin: 1.5rem 0; }
+    .doc-content figure { margin: 1.5rem 0; }
+    .doc-content figcaption { font-size: 0.8rem; color: var(--text-3); margin-top: 0.5rem; }
+  </style>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('cisys-theme') || 'light');</script>
+</head>
+<body>
+
+<nav class="doc-nav">
+  <a class="doc-nav-logo" href="../index.html">
+    <img src="logo/logo-32.png" alt="" width="20" height="20" style="vertical-align:-5px;margin-right:.45rem" />CISYS
+  </a>
+  <ul class="doc-nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../features.html">Features</a></li>
+    <li><a href="introduction.html">Docs</a></li>
+    <li><a href="../releases.html">Releases</a></li>
+    <li><a href="https://mnemosyne-systems.ai/products/cisys/" target="_blank">Support</a></li>
+  </ul>
+  <div class="doc-nav-right">
+    <a href="https://github.com/mnemosyne-systems/cisys" target="_blank">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+      GitHub
+    </a>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+      <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</nav>
+
+<div class="doc-shell">
+  <aside class="doc-sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Overview</div>
+      <ul>
+        <li><a href="introduction.html">Introduction</a></li>
+        <li><a href="getting-started.html">Getting Started</a></li>
+        <li><a href="roles.html">Roles</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Projects &amp; Builds</div>
+      <ul>
+        <li><a href="projects.html">Projects</a></li>
+        <li><a href="builds.html">Builds</a></li>
+        <li><a href="workflows.html">Workflows</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Knowledge &amp; Reporting</div>
+      <ul>
+        <li><a href="reports.html">Reports</a></li>
+        <li><a href="articles.html">Articles</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Administration</div>
+      <ul>
+        <li><a href="users.html">Users</a></li>
+        <li><a href="branding.html">Branding</a></li>
+        <li><a href="security.html">Security</a></li>
+        <li><a href="audit.html" class="active">Audit Log</a></li>
+        <li><a href="installing.html">Installing</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Development</div>
+      <ul>
+        <li><a href="architecture.html">Architecture</a></li>
+        <li><a href="building.html">Building</a></li>
+      </ul>
+    </div>
+    <hr class="sidebar-divider" />
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">On this page</div>
+      <ul>
+      <li><a href="#audit-log" id="toc-audit-log">Audit log</a>
+      <ul>
+      <li><a href="#what-is-recorded" id="toc-what-is-recorded">What is
+      recorded</a></li>
+      <li><a href="#event-catalog" id="toc-event-catalog">Event
+      catalog</a></li>
+      <li><a href="#outcomes-and-refused-calls"
+      id="toc-outcomes-and-refused-calls">Outcomes and refused
+      calls</a></li>
+      <li><a href="#redaction-and-data-that-is-never-stored"
+      id="toc-redaction-and-data-that-is-never-stored">Redaction and
+      data that is never stored</a></li>
+      <li><a href="#transactions-and-external-systems"
+      id="toc-transactions-and-external-systems">Transactions and
+      external systems</a></li>
+      <li><a href="#retention-growth-and-integrity"
+      id="toc-retention-growth-and-integrity">Retention, growth and
+      integrity</a></li>
+      <li><a href="#reading-the-log" id="toc-reading-the-log">Reading
+      the log</a></li>
+      </ul></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="doc-content">
+<h1 id="audit-log">Audit log</h1>
+<p>Cisys records administrative, ownership, security-sensitive and
+privileged build actions in an append-only audit log. Open it with the
+<strong>Audit</strong> tile on the administrators’ home page. Only users
+with the global <code>admin</code> realm role can read it; the tile is
+shown to no one else, but the backend enforces the same rule on every
+request.</p>
+<p>The log answers <strong>who did what, to which object, when, and
+whether it succeeded</strong>. It does not replace the build history or
+the application logs.</p>
+<h2 id="what-is-recorded">What is recorded</h2>
+<p>Every event stores a snapshot of the actor, the project and the
+target, so the entry remains readable after the project or user is
+deleted:</p>
+<ul>
+<li>The time, the stable action code and the outcome
+(<code>SUCCESS</code>, <code>DENIED</code> or
+<code>FAILURE</code>).</li>
+<li>The actor’s Keycloak subject (<code>sub</code>), user name and roles
+at the time.</li>
+<li>The project id and name, when the action belongs to a project.</li>
+<li>The target type, id and a display name.</li>
+<li>A short summary and a small JSON object with allowlisted
+details.</li>
+<li>The request method, path, caller-supplied <code>X-Request-Id</code>
+header and response status, when available.</li>
+</ul>
+<h2 id="event-catalog">Event catalog</h2>
+<table>
+<colgroup>
+<col style="width: 45%" />
+<col style="width: 54%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Action code</th>
+<th style="text-align: left;">Recorded when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>project.create</code></td>
+<td style="text-align: left;">A project is created. A team chosen at
+creation is recorded as the <code>teamId</code> detail of this event; it
+does not emit <code>project.team.update</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>project.update</code></td>
+<td style="text-align: left;">A project’s name, repository URL or
+private flag changes. Details name the changed fields.</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>project.credential.update</code></td>
+<td style="text-align: left;">A project’s Git credential reference is
+set, changed or cleared. Only whether it was cleared is stored
+(<code>{"cleared": true}</code> or <code>{"cleared": false}</code>); the
+reference and its value are never recorded.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>project.delete</code></td>
+<td style="text-align: left;">A project is deleted.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>project.member.add</code></td>
+<td style="text-align: left;">A user is assigned to a project, including
+the creator’s initial <code>LEAD</code> row.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>project.member.role</code></td>
+<td style="text-align: left;">A project member’s role changes between
+<code>MEMBER</code> and <code>LEAD</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>project.member.remove</code></td>
+<td style="text-align: left;">A user is removed from a project,
+including when the user is deleted.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>project.team.update</code></td>
+<td style="text-align: left;">A project’s team is attached, changed or
+cleared, and once per project when its attached team is deleted. Details
+record the team id before the change as <code>teamBefore</code>; a
+cleared team has no <code>teamAfter</code>, because details with no
+value are not stored.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>team.create</code></td>
+<td style="text-align: left;">A team is created, including the creator’s
+initial <code>LEAD</code> membership as a separate
+<code>team.member.add</code> event.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>team.update</code></td>
+<td style="text-align: left;">A team is renamed. Details record the name
+before and after.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>team.delete</code></td>
+<td style="text-align: left;">A team is deleted; every project it was
+attached to gets a <code>project.team.update</code> event.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>team.member.add</code></td>
+<td style="text-align: left;">A user is added to a team.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>team.member.role</code></td>
+<td style="text-align: left;">A team member’s role changes between
+<code>MEMBER</code> and <code>LEAD</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>team.member.remove</code></td>
+<td style="text-align: left;">A user is removed from a team, including
+when the user is deleted.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>team.token.update</code></td>
+<td style="text-align: left;">A team’s repository token is set, rotated
+or cleared. Only whether it is set (<code>{"set": true}</code> or
+<code>{"set": false}</code>) is stored; the token itself is never
+recorded.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>project.webhook.create</code></td>
+<td style="text-align: left;">A webhook is added to a project. The
+target type is <code>WEBHOOK</code>. Details hold the host and the
+chosen events; the URL path, query and secret are never recorded.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>project.webhook.update</code></td>
+<td style="text-align: left;">A webhook’s URL or events change. Details
+name the changed fields.</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>project.webhook.secret.rotate</code></td>
+<td style="text-align: left;">A webhook’s signing secret is
+replaced.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>project.webhook.delete</code></td>
+<td style="text-align: left;">A webhook is removed, together with its
+delivery history.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>project.secrets.update</code></td>
+<td style="text-align: left;">A project’s secrets change. Details hold
+the names added, changed and removed, never the values.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>project.schedule.create</code></td>
+<td style="text-align: left;">A build schedule is added. The target type
+is <code>BUILD_SCHEDULE</code>; details hold the branch, cron expression
+and time zone.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>project.schedule.update</code></td>
+<td style="text-align: left;">A build schedule changes.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>project.schedule.pause</code></td>
+<td style="text-align: left;">A build schedule is paused.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>project.schedule.resume</code></td>
+<td style="text-align: left;">A build schedule is resumed.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>project.schedule.delete</code></td>
+<td style="text-align: left;">A build schedule is removed.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>user.create</code></td>
+<td style="text-align: left;">A user is created in Keycloak and assigned
+projects.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>user.update</code></td>
+<td style="text-align: left;">A user’s profile, role, enabled flag or
+project assignments change.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>user.password.reset</code></td>
+<td style="text-align: left;">An administrator or scoped lead resets a
+user’s temporary password.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>user.delete</code></td>
+<td style="text-align: left;">A user is deleted.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>settings.general.update</code></td>
+<td style="text-align: left;">The article editor policy changes.</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>settings.retention.update</code></td>
+<td style="text-align: left;">Build retention limits change.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>settings.builds.update</code></td>
+<td style="text-align: left;">Concurrency, queue and timeout settings
+change.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>settings.checkout.update</code></td>
+<td style="text-align: left;">Checkout size and file limits change.</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>settings.artifacts.update</code></td>
+<td style="text-align: left;">Artifact size and file limits change.</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>settings.performance.update</code></td>
+<td style="text-align: left;">Build memory, CPU and process limits
+change.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>settings.polling.update</code></td>
+<td style="text-align: left;">Automatic-build settings change.</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>settings.pullrequests.update</code></td>
+<td style="text-align: left;">Pull request builds are enabled or
+disabled.</td>
+</tr>
+<tr>
+<td
+style="text-align: left;"><code>settings.schedules.update</code></td>
+<td style="text-align: left;">Scheduled builds are turned on or off.
+Details hold <code>enabledBefore</code> and
+<code>enabledAfter</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>report.plugin.set</code></td>
+<td style="text-align: left;">A report type is set up under
+<strong>Settings</strong> → <strong>Reports</strong>. The target type is
+<code>REPORT_PLUGIN</code>; details hold the type and class.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>report.plugin.delete</code></td>
+<td style="text-align: left;">A report type is removed.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>branding.update</code></td>
+<td style="text-align: left;">Branding changes. Details name the changed
+fields; logo and background bytes are never stored.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>image.allowlist.update</code></td>
+<td style="text-align: left;">The allowed build images change.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>image.pull</code></td>
+<td style="text-align: left;">An administrator pulls an image into the
+local runtime.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>image.remove</code></td>
+<td style="text-align: left;">An administrator removes an image.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>network.host.create</code></td>
+<td style="text-align: left;">An administrator allows a network
+host.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>network.host.update</code></td>
+<td style="text-align: left;">An allowed host’s name or host name
+changes.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>network.host.delete</code></td>
+<td style="text-align: left;">An allowed host is removed.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>network.template.add</code></td>
+<td style="text-align: left;">A network template is applied. The target
+type is <code>NETWORK_TEMPLATE</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>article.create</code></td>
+<td style="text-align: left;">An article is created.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>article.update</code></td>
+<td style="text-align: left;">An article’s title or body changes.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>article.delete</code></td>
+<td style="text-align: left;">An article is deleted.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>build.start</code></td>
+<td style="text-align: left;">A manual build is queued.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>build.rerun</code></td>
+<td style="text-align: left;">A finished build (passed, failed or
+cancelled) is rerun.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>build.pin</code></td>
+<td style="text-align: left;">A build is pinned.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>build.unpin</code></td>
+<td style="text-align: left;">A build is unpinned.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>build.cancel</code></td>
+<td style="text-align: left;">A queued or running build is
+cancelled.</td>
+</tr>
+</tbody>
+</table>
+<p>Comments (create, edit and delete), notification preferences,
+automatic, pull request and scheduled builds, webhook deliveries,
+anonymous reads, failed sign-ins and ordinary read requests are
+intentionally not audited. Failed sign-ins happen in Keycloak and are
+available from its own event log.</p>
+<h2 id="outcomes-and-refused-calls">Outcomes and refused calls</h2>
+<p><code>SUCCESS</code> events are written by the action itself with the
+exact target details.</p>
+<p>A mapped failure is written from the HTTP response and keeps the
+original response unchanged:</p>
+<table>
+<colgroup>
+<col style="width: 34%" />
+<col style="width: 30%" />
+<col style="width: 34%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Response</th>
+<th style="text-align: left;">Outcome</th>
+<th style="text-align: left;">Examples</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>403 Forbidden</code></td>
+<td style="text-align: left;"><code>DENIED</code></td>
+<td style="text-align: left;">A member tries to create a project or pin
+a build.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>409 Conflict</code></td>
+<td style="text-align: left;"><code>FAILURE</code></td>
+<td style="text-align: left;">A duplicate name, a host that is already
+allowed, or removing the last project <code>LEAD</code>.</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>502 Bad Gateway</code></td>
+<td style="text-align: left;"><code>FAILURE</code></td>
+<td style="text-align: left;">An external image or build-runner
+operation fails.</td>
+</tr>
+</tbody>
+</table>
+<p><code>400</code>, <code>401</code>, <code>404</code> and
+<code>429</code> are not recorded. They are validation, authentication,
+concealment or throttling responses, and recording them would either log
+malformed input or reveal whether a target exists. An unauthenticated
+caller is never recorded.</p>
+<p>The same action code distinguishes success from refusal through the
+outcome, so filtering <code>project.create</code> and
+<code>DENIED</code> shows attempted unauthorized creations.</p>
+<h2 id="redaction-and-data-that-is-never-stored">Redaction and data that
+is never stored</h2>
+<p>The audit log must never become a second copy of secrets or build
+output. The backend drops details whose key names a password, token,
+secret, authorization, cookie, request or response body, log, command,
+script, workflow, Dockerfile, image data, logo or background. Values
+that look like a JWT or a <code>data:</code> URL are replaced with
+<code>[redacted]</code>, long strings are truncated and collections are
+capped. Callers must still avoid passing sensitive data in the first
+place.</p>
+<p>Specifically, the audit log never stores:</p>
+<ul>
+<li>passwords or temporary passwords;</li>
+<li>access or refresh tokens, client secrets or credential values;</li>
+<li>credential references (<code>CISYS_GIT_*</code>); only whether a
+credential was cleared is stored;</li>
+<li>request or response bodies;</li>
+<li>build logs or workflow contents;</li>
+<li>base64 images or branding bytes;</li>
+<li>sensitive headers such as <code>Authorization</code> or
+<code>Cookie</code>.</li>
+</ul>
+<p>The credential reference (<code>CISYS_GIT_*</code>) is never stored
+in the audit log. A credential change records only whether the reference
+was cleared, never the reference or its value.</p>
+<h2 id="transactions-and-external-systems">Transactions and external
+systems</h2>
+<p>Database-only actions write their audit event in the same transaction
+as the change. If the audit insert fails, the change is rolled back: for
+these actions the log and the data can never disagree.</p>
+<p>Some effects happen outside the database: Keycloak user operations,
+container image pulls and removals, build submission and cancellation.
+Their success event is written after the external call succeeds, in its
+own transaction. An audit write failure is logged but does not turn the
+successful operation into an error. This is deliberate, because failing
+the response would not undo the external effect; the trade-off is a
+small, documented window in which a successful external action has no
+audit entry. Retry or reconcile from the external system (Keycloak
+events, the container runtime or the build history) if that matters.</p>
+<p>Denied and failed events are also best-effort and never replace the
+original response.</p>
+<h2 id="retention-growth-and-integrity">Retention, growth and
+integrity</h2>
+<p>There is <strong>no automatic audit retention or deletion</strong>.
+Every recorded action adds a row, so the table grows with administrative
+activity, build starts and reruns, and user changes. Database details
+are indexed by time, actor, action, project, outcome and target.</p>
+<p>Expected scale is modest: a busy instance where people start 100
+builds per day by hand writes roughly 36,000 build rows a year, and
+administrative, user, project and settings changes add a few thousand
+more. A small team usually stays in the tens of thousands of rows; a
+large installation with many builds and frequent reruns can reach low
+millions per year. Search uses case-insensitive
+<code>LIKE '%term%'</code>, which cannot use a B-tree index, so very
+large tables make search slower. Keep the table at a size operators are
+comfortable searching by archiving old rows, and narrow a search with
+the action, actor, project, outcome or date filters.</p>
+<p>Operators should:</p>
+<ul>
+<li>monitor table and index size, and the database backup size;</li>
+<li>include <code>auditevent</code> in backups;</li>
+<li>archive or delete old rows with an operator-owned SQL policy if
+required, after checking the organisation’s retention requirements.</li>
+</ul>
+<p>Manual retention is deliberately not automated. A safe sequence is to
+export the rows first, then delete them in bounded batches so a large
+delete does not lock the table for long:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">-- 1. Archive a copy outside the database, for example with pg_dump or COPY.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="kw">COPY</span> (<span class="kw">SELECT</span> <span class="op">*</span> <span class="kw">FROM</span> auditevent <span class="kw">WHERE</span> occurredat <span class="op">&lt;</span> now() <span class="op">-</span> <span class="dt">interval</span> <span class="st">&#39;1 year&#39;</span>)</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a>  <span class="kw">TO</span> <span class="st">&#39;/var/backups/auditevent-old.csv&#39;</span> <span class="kw">WITH</span> (FORMAT csv, <span class="kw">HEADER</span> <span class="kw">true</span>);</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="co">-- 2. Delete in batches; repeat until no rows are returned.</span></span>
+<span id="cb1-6"><a href="#cb1-6" aria-hidden="true" tabindex="-1"></a><span class="kw">DELETE</span> <span class="kw">FROM</span> auditevent</span>
+<span id="cb1-7"><a href="#cb1-7" aria-hidden="true" tabindex="-1"></a> <span class="kw">WHERE</span> <span class="kw">id</span> <span class="kw">IN</span> (</span>
+<span id="cb1-8"><a href="#cb1-8" aria-hidden="true" tabindex="-1"></a>   <span class="kw">SELECT</span> <span class="kw">id</span> <span class="kw">FROM</span> auditevent</span>
+<span id="cb1-9"><a href="#cb1-9" aria-hidden="true" tabindex="-1"></a>    <span class="kw">WHERE</span> occurredat <span class="op">&lt;</span> now() <span class="op">-</span> <span class="dt">interval</span> <span class="st">&#39;1 year&#39;</span></span>
+<span id="cb1-10"><a href="#cb1-10" aria-hidden="true" tabindex="-1"></a>    <span class="kw">ORDER</span> <span class="kw">BY</span> <span class="kw">id</span></span>
+<span id="cb1-11"><a href="#cb1-11" aria-hidden="true" tabindex="-1"></a>    <span class="kw">LIMIT</span> <span class="dv">10000</span></span>
+<span id="cb1-12"><a href="#cb1-12" aria-hidden="true" tabindex="-1"></a> );</span></code></pre></div>
+<p>Verify the archive before deleting, and keep the deleted rows for as
+long as the organisation’s audit policy requires. <code>VACUUM</code>
+(or autovacuum) reclaims the space afterwards.</p>
+<p>Rows are append-only from the application’s point of view: the API
+exposes no write, update or delete endpoint, and the application never
+modifies an existing event. This is an application-level guarantee, not
+tamper-proof storage. A database administrator can still change rows;
+use database permissions, backups and, where required, external log
+shipping or a write-once archive if audit evidence must be resistant to
+insiders.</p>
+<h2 id="reading-the-log">Reading the log</h2>
+<p>The <strong>Audit</strong> page lists events newest first. Use the
+search box (summary, action, actor, project and target names), the
+action field, and the outcome, target type, from and to filters. A
+search term must be at least 2 characters; blank search is ignored.
+Select an event to see its full redacted details and request metadata.
+The list shows 25, 50 (the default) or 100 events a page and shows the
+total number of matching events.</p>
+<p>The API is admin-only:</p>
+<table>
+<colgroup>
+<col style="width: 37%" />
+<col style="width: 25%" />
+<col style="width: 37%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Method</th>
+<th style="text-align: left;">Path</th>
+<th style="text-align: left;">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;"><code>GET</code></td>
+<td
+style="text-align: left;"><code>/api/audit?search=&amp;action=&amp;actor=&amp;outcome=&amp;project=&amp;targetType=&amp;target=&amp;from=&amp;to=&amp;first=&amp;max=</code></td>
+<td style="text-align: left;">One page of events and the total</td>
+</tr>
+<tr>
+<td style="text-align: left;"><code>GET</code></td>
+<td style="text-align: left;"><code>/api/audit/{id}</code></td>
+<td style="text-align: left;">One event with its details</td>
+</tr>
+</tbody>
+</table>
+<p><code>first</code> defaults to <code>0</code> and must be zero or
+more; <code>max</code> defaults to <code>50</code> and must be between
+<code>1</code> and <code>200</code>. Values outside those ranges, or
+values that are not numbers, are rejected with <code>400</code> instead
+of being clamped. A <code>search</code> term must be at least 2
+characters. <code>from</code> and <code>to</code> are ISO-8601 instants
+and bound <code>occurredAt</code>. <code>action</code>,
+<code>outcome</code> and <code>targetType</code> are matched against the
+action code and enum names. A caller without the <code>admin</code> role
+receives <code>403</code>.</p>
+    <div class="doc-footer-nav">
+      <a class="prev" href="security.html">Security</a>
+      <a class="next" href="installing.html">Installing</a>
+    </div>
+  </main>
+</div>
+
+<footer class="doc-site-footer">
+  <span>EPL&nbsp;v2.0 · <a href="https://mnemosyne-systems.ai/" target="_blank">mnemosyne systems</a></span>
+  <span>Generated with pandoc from the <a href="https://github.com/mnemosyne-systems/cisys/tree/main/docs/manual/en" target="_blank">cisys manual</a></span>
+</footer>
+
+<script>
+  (function() {
+    var btn = document.getElementById('theme-toggle');
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('cisys-theme', t);
+      btn.querySelector('.icon-sun').style.display = t === 'dark' ? 'block' : 'none';
+      btn.querySelector('.icon-moon').style.display = t === 'light' ? 'block' : 'none';
+    }
+    applyTheme(localStorage.getItem('cisys-theme') || 'light');
+    btn.addEventListener('click', function() {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Users — cisys</title>
+  <link rel="icon" href="../favicon.ico" />
+  <link rel="stylesheet" href="doc.css" />
+  <style>
+    .doc-content img { max-width: min(100%, 760px); height: auto; display: block; border: 1px solid var(--border); border-radius: 8px; margin: 1.5rem 0; }
+    .doc-content figure { margin: 1.5rem 0; }
+    .doc-content figcaption { font-size: 0.8rem; color: var(--text-3); margin-top: 0.5rem; }
+  </style>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('cisys-theme') || 'light');</script>
+</head>
+<body>
+
+<nav class="doc-nav">
+  <a class="doc-nav-logo" href="../index.html">
+    <img src="logo/logo-32.png" alt="" width="20" height="20" style="vertical-align:-5px;margin-right:.45rem" />CISYS
+  </a>
+  <ul class="doc-nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../features.html">Features</a></li>
+    <li><a href="introduction.html">Docs</a></li>
+    <li><a href="../releases.html">Releases</a></li>
+    <li><a href="https://mnemosyne-systems.ai/products/cisys/" target="_blank">Support</a></li>
+  </ul>
+  <div class="doc-nav-right">
+    <a href="https://github.com/mnemosyne-systems/cisys" target="_blank">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+      GitHub
+    </a>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+      <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</nav>
+
+<div class="doc-shell">
+  <aside class="doc-sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Overview</div>
+      <ul>
+        <li><a href="introduction.html">Introduction</a></li>
+        <li><a href="getting-started.html">Getting Started</a></li>
+        <li><a href="roles.html">Roles</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Projects &amp; Builds</div>
+      <ul>
+        <li><a href="projects.html">Projects</a></li>
+        <li><a href="builds.html">Builds</a></li>
+        <li><a href="workflows.html">Workflows</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Knowledge &amp; Reporting</div>
+      <ul>
+        <li><a href="reports.html">Reports</a></li>
+        <li><a href="articles.html">Articles</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Administration</div>
+      <ul>
+        <li><a href="users.html" class="active">Users</a></li>
+        <li><a href="branding.html">Branding</a></li>
+        <li><a href="security.html">Security</a></li>
+        <li><a href="audit.html">Audit Log</a></li>
+        <li><a href="installing.html">Installing</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Development</div>
+      <ul>
+        <li><a href="architecture.html">Architecture</a></li>
+        <li><a href="building.html">Building</a></li>
+      </ul>
+    </div>
+    <hr class="sidebar-divider" />
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">On this page</div>
+      <ul>
+      <li><a href="#users" id="toc-users">Users</a>
+      <ul>
+      <li><a href="#admins" id="toc-admins">Admins</a></li>
+      <li><a href="#leads" id="toc-leads">Leads</a></li>
+      <li><a href="#members" id="toc-members">Members</a></li>
+      <li><a href="#large-organizations"
+      id="toc-large-organizations">Large organizations</a></li>
+      <li><a href="#temporary-passwords"
+      id="toc-temporary-passwords">Temporary passwords</a></li>
+      <li><a href="#keycloak" id="toc-keycloak">Keycloak</a></li>
+      </ul></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="doc-content">
+<h1 id="users">Users</h1>
+<p>The <strong>Users</strong> page manages the people who use <a
+href="https://github.com/mnemosyne-systems/cisys"><strong>cisys</strong></a>
+and the projects they are assigned to. Leads open it with
+<strong>Users</strong> in the header, admins with the
+<strong>Users</strong> tile on the Administration page. A member who is
+a <code>LEAD</code> of a team sees <strong>Teams</strong> in the header
+instead, which opens only the Teams section. Users, passwords and roles
+are stored in Keycloak; cisys keeps only the projects each user is
+assigned to and their team memberships.</p>
+<p>Team membership is managed separately on the <strong>Teams</strong>
+section under <strong>Users</strong>. Use that page to add, remove, or
+change team members and their roles.</p>
+<h2 id="admins">Admins</h2>
+<p>Admins see every user and can</p>
+<ul>
+<li>create a user with any role and a temporary password, then assign
+projects with <strong>Edit user</strong></li>
+<li>change a user’s email, names, role, projects and whether the account
+is enabled</li>
+<li>set a temporary password</li>
+<li>delete a user</li>
+</ul>
+<p>Admins cannot remove their own admin role, disable themselves or
+delete themselves.</p>
+<h2 id="leads">Leads</h2>
+<p>A lead’s projects are the projects where they are <code>LEAD</code>,
+directly or through the project’s team. Leads see the users assigned to
+their projects and can</p>
+<ul>
+<li>create a member, assigned to at least one of their projects</li>
+<li>assign a member to, or remove a member from, their projects;
+searching also finds members of other projects</li>
+<li>set a temporary password for a member when every project the member
+can reach is one the lead leads</li>
+</ul>
+<p>Leads cannot create leads or admins, change roles, names, email or
+the enabled flag, or delete users, and see only their own projects in
+each user’s assignments.</p>
+<h2 id="members">Members</h2>
+<p>Members have no access to the Users section. A member who is a team
+<code>LEAD</code> sees only the Teams section.</p>
+<h2 id="large-organizations">Large organizations</h2>
+<p>The list is a table with the user name, name, email, role and
+projects of each user, 50 to a page. It can be searched by username,
+email or name and filtered by project; admins can also filter by role. A
+user can be assigned to several projects at once. Users added to a
+project from this page get the <code>MEMBER</code> role; make someone
+<code>LEAD</code> on the project’s <strong>Team</strong> tab. A user
+name cannot be changed.</p>
+<p>Deleting a user first removes their project and team memberships, so
+a user who is the last <code>LEAD</code> of a project or team cannot be
+deleted (<code>HTTP 409</code>).</p>
+<h2 id="temporary-passwords">Temporary passwords</h2>
+<p>A new user, or one whose password was set from the Users page, must
+choose a new password when signing in next. Keycloak’s password policy
+applies.</p>
+<h2 id="keycloak">Keycloak</h2>
+<p>The backend uses the <code>cisys-backend</code> service account,
+which needs the realm-management roles <code>manage-users</code>,
+<code>view-users</code> and <code>view-realm</code>.
+<code>contrib/keycloak/realm.json</code> grants them, but it is only
+imported into a new realm: grant them in the Keycloak admin console for
+an existing realm, or run <code>make reset</code>.</p>
+    <div class="doc-footer-nav">
+      <a class="prev" href="articles.html">Articles</a>
+      <a class="next" href="branding.html">Branding</a>
+    </div>
+  </main>
+</div>
+
+<footer class="doc-site-footer">
+  <span>EPL&nbsp;v2.0 · <a href="https://mnemosyne-systems.ai/" target="_blank">mnemosyne systems</a></span>
+  <span>Generated with pandoc from the <a href="https://github.com/mnemosyne-systems/cisys/tree/main/docs/manual/en" target="_blank">cisys manual</a></span>
+</footer>
+
+<script>
+  (function() {
+    var btn = document.getElementById('theme-toggle');
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('cisys-theme', t);
+      btn.querySelector('.icon-sun').style.display = t === 'dark' ? 'block' : 'none';
+      btn.querySelector('.icon-moon').style.display = t === 'light' ? 'block' : 'none';
+    }
+    applyTheme(localStorage.getItem('cisys-theme') || 'light');
+    btn.addEventListener('click', function() {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+  })();
+</script>
+</body>
+</html>

@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Getting Started — cisys</title>
+  <link rel="icon" href="../favicon.ico" />
+  <link rel="stylesheet" href="doc.css" />
+  <style>
+    .doc-content img { max-width: min(100%, 760px); height: auto; display: block; border: 1px solid var(--border); border-radius: 8px; margin: 1.5rem 0; }
+    .doc-content figure { margin: 1.5rem 0; }
+    .doc-content figcaption { font-size: 0.8rem; color: var(--text-3); margin-top: 0.5rem; }
+  </style>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('cisys-theme') || 'light');</script>
+</head>
+<body>
+
+<nav class="doc-nav">
+  <a class="doc-nav-logo" href="../index.html">
+    <img src="logo/logo-32.png" alt="" width="20" height="20" style="vertical-align:-5px;margin-right:.45rem" />CISYS
+  </a>
+  <ul class="doc-nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../features.html">Features</a></li>
+    <li><a href="introduction.html">Docs</a></li>
+    <li><a href="../releases.html">Releases</a></li>
+    <li><a href="https://mnemosyne-systems.ai/products/cisys/" target="_blank">Support</a></li>
+  </ul>
+  <div class="doc-nav-right">
+    <a href="https://github.com/mnemosyne-systems/cisys" target="_blank">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+      GitHub
+    </a>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+      <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</nav>
+
+<div class="doc-shell">
+  <aside class="doc-sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Overview</div>
+      <ul>
+        <li><a href="introduction.html">Introduction</a></li>
+        <li><a href="getting-started.html" class="active">Getting Started</a></li>
+        <li><a href="roles.html">Roles</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Projects &amp; Builds</div>
+      <ul>
+        <li><a href="projects.html">Projects</a></li>
+        <li><a href="builds.html">Builds</a></li>
+        <li><a href="workflows.html">Workflows</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Knowledge &amp; Reporting</div>
+      <ul>
+        <li><a href="reports.html">Reports</a></li>
+        <li><a href="articles.html">Articles</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Administration</div>
+      <ul>
+        <li><a href="users.html">Users</a></li>
+        <li><a href="branding.html">Branding</a></li>
+        <li><a href="security.html">Security</a></li>
+        <li><a href="audit.html">Audit Log</a></li>
+        <li><a href="installing.html">Installing</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Development</div>
+      <ul>
+        <li><a href="architecture.html">Architecture</a></li>
+        <li><a href="building.html">Building</a></li>
+      </ul>
+    </div>
+    <hr class="sidebar-divider" />
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">On this page</div>
+      <ul>
+      <li><a href="#getting-started" id="toc-getting-started">Getting
+      started</a>
+      <ul>
+      <li><a href="#requirements"
+      id="toc-requirements">Requirements</a></li>
+      <li><a href="#get-the-source-code"
+      id="toc-get-the-source-code">Get the source code</a></li>
+      <li><a href="#start-postgresql-and-keycloak"
+      id="toc-start-postgresql-and-keycloak">Start PostgreSQL and
+      Keycloak</a></li>
+      <li><a href="#start-the-application"
+      id="toc-start-the-application">Start the application</a></li>
+      <li><a href="#first-login" id="toc-first-login">First
+      login</a></li>
+      <li><a href="#windows" id="toc-windows">Windows</a></li>
+      </ul></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="doc-content">
+<h1 id="getting-started">Getting started</h1>
+<p>This chapter describes how to prepare a local development setup for
+<a
+href="https://github.com/mnemosyne-systems/cisys"><strong>cisys</strong></a>
+and how to start the application in development mode.</p>
+<h2 id="requirements">Requirements</h2>
+<p>Before you begin, make sure the following tools are available:</p>
+<ul>
+<li><a href="https://openjdk.org/">Java</a> 25 or newer</li>
+<li><a href="https://maven.apache.org/">Maven</a></li>
+<li><a href="https://nodejs.org/">Node.js 24 and npm</a></li>
+<li><a href="https://docs.docker.com/compose/">Docker Compose</a> or <a
+href="https://podman.io/">Podman</a> with Compose</li>
+<li><a href="https://git-scm.com/">Git</a></li>
+</ul>
+<p>Container images and dependencies must be downloadable. This setup is
+for a trusted local machine only.</p>
+<h2 id="get-the-source-code">Get the source code</h2>
+<p>Clone the repository and enter the project directory:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/mnemosyne-systems/cisys.git</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> cisys</span></code></pre></div>
+<h2 id="start-postgresql-and-keycloak">Start PostgreSQL and
+Keycloak</h2>
+<p>Start PostgreSQL and Keycloak:</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> platform-start</span></code></pre></div>
+<p>Wait for Keycloak to become available at <a
+href="http://localhost:9180" class="uri">http://localhost:9180</a>.</p>
+<p>The default local configuration expects a PostgreSQL database named
+<code>cisys</code> with user <code>cisys</code> and password
+<code>cisys</code>. These defaults can be changed through the
+<code>DB_URL</code>, <code>DB_USER</code> and <code>DB_PASSWORD</code>
+environment variables.</p>
+<p>The Keycloak realm is imported on the first startup only; existing
+Keycloak data is not overwritten. To recreate the local development
+data, run <code>make reset</code>. This deletes the local databases.</p>
+<p>Introducing direct project membership requires a database reset for
+databases created before this change: run <code>make reset</code>, which
+deletes the local PostgreSQL and Keycloak data volumes, including
+projects, builds and users. New projects automatically assign their
+creator the LEAD role at creation time; existing membership data is not
+migrated or repaired. Databases created after the change are not
+affected, and not every future upgrade requires a reset. The reusable
+Teams feature needs no reset: <code>R__schema.sql</code> adds its tables
+and the project’s <code>teamid</code> column to existing databases.</p>
+<h2 id="start-the-application">Start the application</h2>
+<p>Start the application:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> run</span></code></pre></div>
+<p>Open <a href="http://localhost:6173"
+class="uri">http://localhost:6173</a>.</p>
+<h2 id="first-login">First login</h2>
+<p>The development realm contains the following accounts:</p>
+<ul>
+<li>Member: <code>member</code> / <code>member</code>. Lands on a home
+page with statistics, their own projects (public and private) and the
+latest builds in them. Can view public projects and the private projects
+they are assigned to, read build logs, and start, re-run and comment on
+builds in their projects. Cannot create projects, and edits only the
+projects where they hold a <code>LEAD</code> row.</li>
+<li>Lead: <code>lead</code> / <code>lead</code>. Everything a member can
+do, plus: create projects; manage any project they are a lead of (edit
+it, switch it between public and private, start, pin and cancel its
+builds, and manage its members); manage the teams they are a
+<code>LEAD</code> of; see the users in their projects under
+<strong>Users</strong>; and build cross-project
+<strong>Reports</strong>.</li>
+<li>Admin: <code>admin</code> / <code>admin</code>. Manages the
+instance. Lands on the <strong>Administration</strong> page with tiles
+for Projects, Images, Users, Audit, Queue, Reports, Settings, Articles
+and Manual. Can see and manage every project, user and team, create
+teams, delete projects, manage build images, branding and settings, and
+read the audit log and build queue. Only admins see the
+<strong>Manual</strong> and the server version and commit in the
+footer.</li>
+</ul>
+<p>See <strong>Roles</strong> for the full rules.</p>
+<p>The Keycloak admin console is at <a
+href="http://localhost:9180/admin"
+class="uri">http://localhost:9180/admin</a> with <code>admin</code> /
+<code>admin</code>.</p>
+<figure>
+<img src="images/home-admin.png" style="width:100.0%"
+alt="Administration, the Admin home page" />
+<figcaption aria-hidden="true">Administration, the Admin home
+page</figcaption>
+</figure>
+<h2 id="windows">Windows</h2>
+<p>Install Docker Desktop with its WSL 2 backend and Ubuntu. Put the
+project in your Ubuntu home directory, install Java, Maven, Node.js 24
+and npm inside Ubuntu, and follow the steps above from an Ubuntu
+terminal.</p>
+    <div class="doc-footer-nav">
+      <a class="prev" href="introduction.html">Introduction</a>
+      <a class="next" href="roles.html">Roles</a>
+    </div>
+  </main>
+</div>
+
+<footer class="doc-site-footer">
+  <span>EPL&nbsp;v2.0 · <a href="https://mnemosyne-systems.ai/" target="_blank">mnemosyne systems</a></span>
+  <span>Generated with pandoc from the <a href="https://github.com/mnemosyne-systems/cisys/tree/main/docs/manual/en" target="_blank">cisys manual</a></span>
+</footer>
+
+<script>
+  (function() {
+    var btn = document.getElementById('theme-toggle');
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('cisys-theme', t);
+      btn.querySelector('.icon-sun').style.display = t === 'dark' ? 'block' : 'none';
+      btn.querySelector('.icon-moon').style.display = t === 'light' ? 'block' : 'none';
+    }
+    applyTheme(localStorage.getItem('cisys-theme') || 'light');
+    btn.addEventListener('click', function() {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+  })();
+</script>
+</body>
+</html>

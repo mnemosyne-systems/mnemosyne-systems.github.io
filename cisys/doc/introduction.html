@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Introduction — cisys</title>
+  <link rel="icon" href="../favicon.ico" />
+  <link rel="stylesheet" href="doc.css" />
+  <style>
+    .doc-content img { max-width: min(100%, 760px); height: auto; display: block; border: 1px solid var(--border); border-radius: 8px; margin: 1.5rem 0; }
+    .doc-content figure { margin: 1.5rem 0; }
+    .doc-content figcaption { font-size: 0.8rem; color: var(--text-3); margin-top: 0.5rem; }
+  </style>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('cisys-theme') || 'light');</script>
+</head>
+<body>
+
+<nav class="doc-nav">
+  <a class="doc-nav-logo" href="../index.html">
+    <img src="logo/logo-32.png" alt="" width="20" height="20" style="vertical-align:-5px;margin-right:.45rem" />CISYS
+  </a>
+  <ul class="doc-nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../features.html">Features</a></li>
+    <li><a href="introduction.html">Docs</a></li>
+    <li><a href="../releases.html">Releases</a></li>
+    <li><a href="https://mnemosyne-systems.ai/products/cisys/" target="_blank">Support</a></li>
+  </ul>
+  <div class="doc-nav-right">
+    <a href="https://github.com/mnemosyne-systems/cisys" target="_blank">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+      GitHub
+    </a>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+      <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</nav>
+
+<div class="doc-shell">
+  <aside class="doc-sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Overview</div>
+      <ul>
+        <li><a href="introduction.html" class="active">Introduction</a></li>
+        <li><a href="getting-started.html">Getting Started</a></li>
+        <li><a href="roles.html">Roles</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Projects &amp; Builds</div>
+      <ul>
+        <li><a href="projects.html">Projects</a></li>
+        <li><a href="builds.html">Builds</a></li>
+        <li><a href="workflows.html">Workflows</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Knowledge &amp; Reporting</div>
+      <ul>
+        <li><a href="reports.html">Reports</a></li>
+        <li><a href="articles.html">Articles</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Administration</div>
+      <ul>
+        <li><a href="users.html">Users</a></li>
+        <li><a href="branding.html">Branding</a></li>
+        <li><a href="security.html">Security</a></li>
+        <li><a href="audit.html">Audit Log</a></li>
+        <li><a href="installing.html">Installing</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Development</div>
+      <ul>
+        <li><a href="architecture.html">Architecture</a></li>
+        <li><a href="building.html">Building</a></li>
+      </ul>
+    </div>
+    <hr class="sidebar-divider" />
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">On this page</div>
+      <ul>
+      <li><a href="#introduction" id="toc-introduction">Introduction</a>
+      <ul>
+      <li><a href="#features" id="toc-features">Features</a></li>
+      <li><a href="#roles" id="toc-roles">Roles</a></li>
+      <li><a href="#project-handling" id="toc-project-handling">Project
+      handling</a></li>
+      <li><a href="#build-handling" id="toc-build-handling">Build
+      handling</a></li>
+      </ul></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="doc-content">
+<h1 id="introduction">Introduction</h1>
+<p><a
+href="https://github.com/mnemosyne-systems/cisys"><strong>cisys</strong></a>
+is a modern continuous integration (CI) system for local installations
+and multi-user servers. It registers Git projects and runs builds for
+them in disposable containers, started by hand, by new commits, by pull
+requests or on a schedule.</p>
+<p>It provides sign-in through Keycloak, three roles, project
+registration with public and private visibility, manual Linux builds
+with stored logs, and configurable branding.</p>
+<figure>
+<img src="images/keycloak-login.png" style="width:100.0%"
+alt="Keycloak sign-in page" />
+<figcaption aria-hidden="true">Keycloak sign-in page</figcaption>
+</figure>
+<h2 id="features">Features</h2>
+<ul>
+<li>Keycloak Single Sign-On (SSO) authentication with 3 roles (Member,
+Lead, Admin)</li>
+<li>Persistent project registration with public and private
+projects</li>
+<li>Linux builds of a branch, started by hand, by new commits, by pull
+requests or on a schedule, run in a container through Docker or
+Podman</li>
+<li>Build history with status, commit ID, timing and output</li>
+<li>Private Git access through environment-variable credential
+references</li>
+<li>Branding (name, colors, logo and background image)</li>
+<li>Light and dark mode</li>
+<li>Public front page for visitors who are not signed in: statistics,
+the public projects and their latest builds</li>
+<li>Home page for signed-in users: the same layout over their own
+projects, private ones included</li>
+<li>Administration home page with one tile per area for admins</li>
+</ul>
+<h2 id="roles">Roles</h2>
+<ul>
+<li><strong>Members</strong> can view public projects and the projects
+they belong to, and start, re-run and comment on builds there.</li>
+<li><strong>Leads</strong> can additionally create projects, manage the
+projects they lead and use the build reports.</li>
+<li><strong>Admins</strong> can see every project, change the branding,
+and use credential references for private Git.</li>
+</ul>
+<h2 id="project-handling">Project handling</h2>
+<p>Each project keeps</p>
+<ul>
+<li>A name and an HTTPS repository URL</li>
+<li>A private flag, which controls project and build-log visibility</li>
+<li>Its direct members, each a Keycloak subject with a
+<code>MEMBER</code> or <code>LEAD</code> role, and an optional team</li>
+</ul>
+<h2 id="build-handling">Build handling</h2>
+<p>Each build keeps</p>
+<ul>
+<li>The requester and the status (<code>QUEUED</code>,
+<code>RUNNING</code>, <code>PASSED</code>, <code>FAILED</code>,
+<code>CANCELLED</code>)</li>
+<li>The commit ID that was built</li>
+<li>Start and finish times</li>
+<li>The requested branch, the workflow file it ran, the image, the image
+digest and the container exit code</li>
+<li>The complete output, stored as a PostgreSQL large object</li>
+</ul>
+  </main>
+</div>
+
+<footer class="doc-site-footer">
+  <span>EPL&nbsp;v2.0 · <a href="https://mnemosyne-systems.ai/" target="_blank">mnemosyne systems</a></span>
+  <span>Generated with pandoc from the <a href="https://github.com/mnemosyne-systems/cisys/tree/main/docs/manual/en" target="_blank">cisys manual</a></span>
+</footer>
+
+<script>
+  (function() {
+    var btn = document.getElementById('theme-toggle');
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('cisys-theme', t);
+      btn.querySelector('.icon-sun').style.display = t === 'dark' ? 'block' : 'none';
+      btn.querySelector('.icon-moon').style.display = t === 'light' ? 'block' : 'none';
+    }
+    applyTheme(localStorage.getItem('cisys-theme') || 'light');
+    btn.addEventListener('click', function() {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+  })();
+</script>
+</body>
+</html>

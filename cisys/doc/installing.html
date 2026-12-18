@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Installing — cisys</title>
+  <link rel="icon" href="../favicon.ico" />
+  <link rel="stylesheet" href="doc.css" />
+  <style>
+    .doc-content img { max-width: min(100%, 760px); height: auto; display: block; border: 1px solid var(--border); border-radius: 8px; margin: 1.5rem 0; }
+    .doc-content figure { margin: 1.5rem 0; }
+    .doc-content figcaption { font-size: 0.8rem; color: var(--text-3); margin-top: 0.5rem; }
+  </style>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('cisys-theme') || 'light');</script>
+</head>
+<body>
+
+<nav class="doc-nav">
+  <a class="doc-nav-logo" href="../index.html">
+    <img src="logo/logo-32.png" alt="" width="20" height="20" style="vertical-align:-5px;margin-right:.45rem" />CISYS
+  </a>
+  <ul class="doc-nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../features.html">Features</a></li>
+    <li><a href="introduction.html">Docs</a></li>
+    <li><a href="../releases.html">Releases</a></li>
+    <li><a href="https://mnemosyne-systems.ai/products/cisys/" target="_blank">Support</a></li>
+  </ul>
+  <div class="doc-nav-right">
+    <a href="https://github.com/mnemosyne-systems/cisys" target="_blank">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+      GitHub
+    </a>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+      <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</nav>
+
+<div class="doc-shell">
+  <aside class="doc-sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Overview</div>
+      <ul>
+        <li><a href="introduction.html">Introduction</a></li>
+        <li><a href="getting-started.html">Getting Started</a></li>
+        <li><a href="roles.html">Roles</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Projects &amp; Builds</div>
+      <ul>
+        <li><a href="projects.html">Projects</a></li>
+        <li><a href="builds.html">Builds</a></li>
+        <li><a href="workflows.html">Workflows</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Knowledge &amp; Reporting</div>
+      <ul>
+        <li><a href="reports.html">Reports</a></li>
+        <li><a href="articles.html">Articles</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Administration</div>
+      <ul>
+        <li><a href="users.html">Users</a></li>
+        <li><a href="branding.html">Branding</a></li>
+        <li><a href="security.html">Security</a></li>
+        <li><a href="audit.html">Audit Log</a></li>
+        <li><a href="installing.html" class="active">Installing</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Development</div>
+      <ul>
+        <li><a href="architecture.html">Architecture</a></li>
+        <li><a href="building.html">Building</a></li>
+      </ul>
+    </div>
+    <hr class="sidebar-divider" />
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">On this page</div>
+      <ul>
+      <li><a href="#installing" id="toc-installing">Installing</a>
+      <ul>
+      <li><a href="#requirements"
+      id="toc-requirements">Requirements</a></li>
+      <li><a href="#build" id="toc-build">Build</a></li>
+      <li><a href="#the-cisys-user" id="toc-the-cisys-user">The cisys
+      user</a></li>
+      <li><a href="#configuration"
+      id="toc-configuration">Configuration</a></li>
+      <li><a href="#start" id="toc-start">Start</a></li>
+      <li><a href="#upgrade" id="toc-upgrade">Upgrade</a></li>
+      <li><a href="#backup" id="toc-backup">Backup</a></li>
+      <li><a href="#hardening" id="toc-hardening">Hardening</a></li>
+      </ul></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="doc-content">
+<h1 id="installing">Installing</h1>
+<p>This is the supported way to run <a
+href="https://github.com/mnemosyne-systems/cisys/"><strong>cisys</strong></a>
+on one Linux host. The files are in <code>deploy/</code>.</p>
+<ul>
+<li>The backend runs on the host as a systemd user service of a
+dedicated <code>cisys</code> user, with rootless Podman for the
+builds.</li>
+<li>PostgreSQL, <a href="https://www.keycloak.org/">Keycloak</a> in
+production mode and Caddy run from <code>deploy/compose.yaml</code>, as
+root.</li>
+<li>Caddy terminates TLS and serves everything on one origin: the
+frontend at <code>/</code>, the backend at <code>/api</code> and
+Keycloak at <code>/auth</code>.</li>
+</ul>
+<p>The builds still run repository code on this host, so only build
+trusted repositories. See the <strong>Security</strong> chapter.</p>
+<h2 id="requirements">Requirements</h2>
+<ul>
+<li>A Linux host with systemd, JDK 25 as <code>/usr/bin/java</code>,
+Podman, <code>podman-compose</code>, Maven, Node.js 24 and Git</li>
+<li>A Git checkout of cisys: the version and commit that admins see in
+the footer are read from it at build time</li>
+<li>A DNS name for the host, with ports 80 and 443 reachable for the
+certificate</li>
+</ul>
+<h2 id="build">Build</h2>
+<p>From a checkout of the repository, for example in
+<code>/opt/cisys/src</code>:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> package</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> mkdir <span class="at">-p</span> /opt/cisys</span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> rm <span class="at">-rf</span> /opt/cisys/quarkus-app deploy/frontend</span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> cp <span class="at">-r</span> target/quarkus-app /opt/cisys/</span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> <span class="at">-r</span> src/frontend/dist deploy/frontend</span></code></pre></div>
+<h2 id="the-cisys-user">The cisys user</h2>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> useradd <span class="at">--system</span> <span class="at">--create-home</span> cisys</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> loginctl enable-linger cisys</span></code></pre></div>
+<p>Lingering keeps the user’s systemd manager running, which the service
+and the build cgroups need. The user needs subordinate ids for rootless
+Podman; check <code>/etc/subuid</code> and <code>/etc/subgid</code>.</p>
+<p>Create the master key as that user:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> <span class="at">-iu</span> cisys java <span class="at">-cp</span> <span class="st">&#39;/opt/cisys/quarkus-app/app/*&#39;</span> ai.mnemosyne.cisys.CisysAdmin master-key <span class="at">-g</span></span></code></pre></div>
+<h2 id="configuration">Configuration</h2>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">cp</span> deploy/.env.example deploy/.env</span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="fu">chmod</span> 600 deploy/.env</span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> install <span class="at">-d</span> /etc/cisys</span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> install <span class="at">-m</span> 640 <span class="at">-g</span> cisys deploy/cisys.env.example /etc/cisys/cisys.env</span></code></pre></div>
+<p>Fill in <code>deploy/.env</code>, creating each secret with
+<code>openssl rand -base64 32</code>. In
+<code>/etc/cisys/cisys.env</code>, use the same <code>DB_PASSWORD</code>
+and <code>KEYCLOAK_ADMIN_CLIENT_SECRET</code>, and replace
+<code>ci.example.com</code> with <code>CISYS_DOMAIN</code>. Two settings
+there must match Caddy:</p>
+<ul>
+<li><code>QUARKUS_HTTP_PORT</code> is <code>8080</code>, the port the
+<code>Caddyfile</code> proxies <code>/api</code> to. Change both
+together.</li>
+<li><code>QUARKUS_HTTP_HOST_VALIDATION_ALLOWED_HOSTS</code> is the
+domain. Caddy passes the browser’s <code>Host</code> header on, and the
+backend answers <code>400</code> to any other host.</li>
+</ul>
+<h2 id="start">Start</h2>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> deploy/up.sh</span></code></pre></div>
+<p><code>up.sh</code> exits with an error naming each service that is
+not running. <code>compose.yaml</code> sets <code>CISYS_API_URL</code>
+to <code>https://&lt;domain&gt;</code> for Keycloak, so the sign-in
+pages load the branding through Caddy.</p>
+<p>Keycloak imports the realm on the first start only. Change the realm
+later in the Keycloak admin console at
+<code>https://&lt;domain&gt;/auth/admin</code>, with the
+<code>KC_BOOTSTRAP_ADMIN_*</code> account. Caddy answers
+<code>403</code> there unless the request comes from a private network,
+such as the LAN or a VPN; change the <code>@admin</code> matcher in the
+<code>Caddyfile</code> to allow other addresses.</p>
+<p>Then install and start the backend:</p>
+<div class="sourceCode" id="cb6"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> <span class="at">-u</span> cisys mkdir <span class="at">-p</span> ~cisys/.config/systemd/user</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> install <span class="at">-o</span> cisys <span class="at">-g</span> cisys deploy/cisys.service ~cisys/.config/systemd/user/cisys.service</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl <span class="at">--user</span> <span class="at">-M</span> cisys@ daemon-reload</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> systemctl <span class="at">--user</span> <span class="at">-M</span> cisys@ enable <span class="at">--now</span> cisys</span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="ex">curl</span> <span class="at">-fsS</span> <span class="at">--retry</span> 10 <span class="at">--retry-delay</span> 3 <span class="at">-o</span> /dev/null <span class="at">-w</span> <span class="st">&#39;%{http_code}\n&#39;</span> https://<span class="op">&lt;</span>domain<span class="op">&gt;</span>/api/stats/public</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> journalctl _SYSTEMD_USER_UNIT=cisys.service <span class="at">-f</span></span></code></pre></div>
+<p>The <code>curl</code> checks that Caddy reaches the backend; it
+prints <code>200</code>.</p>
+<p>Open <code>https://&lt;domain&gt;</code>, sign in as
+<code>admin</code> with <code>CISYS_ADMIN_PASSWORD</code> and choose a
+new password. Add more users from the <strong>Users</strong> page.</p>
+<h2 id="upgrade">Upgrade</h2>
+<ol type="1">
+<li>Back up the databases (see below).</li>
+<li>Pull the new version and run <code>make package</code>.</li>
+<li>Repeat the copy commands under <strong>Build</strong>.</li>
+<li>Run
+<code>cd deploy &amp;&amp; sudo podman-compose restart caddy</code>.
+Caddy keeps serving the directory it mounted at start, which the copy
+replaced.</li>
+<li>Run <code>sudo systemctl --user -M cisys@ restart cisys</code>.
+Flyway migrates the database at startup.</li>
+</ol>
+<p>A new PostgreSQL major version (the compose file uses PostgreSQL 19)
+does not start on the data of the previous one. Dump both databases with
+the old image first (see <strong>Backup</strong>), remove the old data
+from the <code>postgres</code> volume, start the new image, and restore
+both dumps with <code>pg_restore</code> before starting cisys.</p>
+<h2 id="backup">Backup</h2>
+<div class="sourceCode" id="cb7"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> deploy</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> podman-compose exec <span class="at">-T</span> postgres pg_dump <span class="at">-U</span> cisys <span class="at">-Fc</span> cisys <span class="op">&gt;</span> cisys.dump</span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> podman-compose exec <span class="at">-T</span> postgres pg_dump <span class="at">-U</span> cisys <span class="at">-Fc</span> keycloak <span class="op">&gt;</span> keycloak.dump</span></code></pre></div>
+<p>Build logs and artifacts are stored in the <code>cisys</code>
+database. Also keep <code>~cisys/.cisys/master.key</code>,
+<code>deploy/.env</code> and <code>/etc/cisys/cisys.env</code>.</p>
+<h2 id="hardening">Hardening</h2>
+<ul>
+<li>The API (port <code>8080</code>) and the management interface
+(<code>/health</code>, <code>/metrics</code> on port <code>9000</code>)
+listen on <code>127.0.0.1</code> only.</li>
+<li>The Keycloak admin console at <code>/auth/admin</code> is reachable
+from private networks only; see <strong>Start</strong>.</li>
+<li>Builds cannot reach the host’s own addresses through the egress
+proxy. If the public address of the domain is not on the host itself,
+for example behind NAT, do not allow the domain under <strong>Settings
+&gt; Network</strong>.</li>
+</ul>
+    <div class="doc-footer-nav">
+      <a class="prev" href="audit.html">Audit Log</a>
+      <a class="next" href="architecture.html">Architecture</a>
+    </div>
+  </main>
+</div>
+
+<footer class="doc-site-footer">
+  <span>EPL&nbsp;v2.0 · <a href="https://mnemosyne-systems.ai/" target="_blank">mnemosyne systems</a></span>
+  <span>Generated with pandoc from the <a href="https://github.com/mnemosyne-systems/cisys/tree/main/docs/manual/en" target="_blank">cisys manual</a></span>
+</footer>
+
+<script>
+  (function() {
+    var btn = document.getElementById('theme-toggle');
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('cisys-theme', t);
+      btn.querySelector('.icon-sun').style.display = t === 'dark' ? 'block' : 'none';
+      btn.querySelector('.icon-moon').style.display = t === 'light' ? 'block' : 'none';
+    }
+    applyTheme(localStorage.getItem('cisys-theme') || 'light');
+    btn.addEventListener('click', function() {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+  })();
+</script>
+</body>
+</html>

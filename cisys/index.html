@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cisys — Modern Continuous Integration System</title>
+  <meta name="description" content="cisys is a modern, open-source continuous integration system for local installations and multi-user servers. It registers Git projects and runs builds for them in disposable containers." />
+  <link rel="icon" href="favicon.ico" />
+  <link rel="stylesheet" href="style.css" />
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('cisys-theme') || 'light');</script>
+</head>
+<body>
+
+<!-- ─── Nav ─────────────────────────────────── -->
+<nav>
+  <a class="nav-logo" href="index.html"><img src="logo.svg" alt="" width="22" height="22" style="vertical-align:-6px;margin-right:.5rem" />CISYS</a>
+  <ul class="nav-center">
+    <li><a href="features.html">Features</a></li>
+    <li><a href="install.html">Install</a></li>
+    <li><a href="doc/introduction.html">Docs</a></li>
+    <li><a href="releases.html">Releases</a></li>
+    <li><a href="https://mnemosyne-systems.ai/products/cisys/" target="_blank">Support</a></li>
+  </ul>
+  <div class="nav-right">
+    <a class="btn-nav-ghost btn-nav-github" href="https://github.com/mnemosyne-systems/cisys" target="_blank" aria-label="GitHub"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+      <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</nav>
+
+<main>
+
+  <!-- ─── Hero ─────────────────────────────── -->
+  <section class="hero">
+    <div class="hero-left">
+      <h1 class="hero-title">
+        Continuous integration<br>on <em>your</em> own servers.
+      </h1>
+      <p class="hero-subtitle">
+        cisys is an open-source continuous integration system for local installations and multi-user servers. Register a Git project and cisys builds it in disposable containers — started by hand, by new commits, by pull requests or on a schedule.
+      </p>
+      <div class="hero-cta">
+        <a href="doc/getting-started.html" class="btn-primary">
+          Get started
+          <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+        </a>
+        <a href="features.html" class="btn-secondary">Explore features</a>
+      </div>
+    </div>
+    <div class="hero-right">
+      <img class="hero-logo" src="logo.svg" alt="cisys logo" />
+    </div>
+  </section>
+
+  <!-- ─── Install strip ─────────────────────── -->
+  <div class="install-strip">
+    <div class="install-pill">
+      <span class="prompt">$</span>
+      <span class="cmd">git clone https://github.com/mnemosyne-systems/cisys.git &amp;&amp; cd cisys &amp;&amp; make platform-start &amp;&amp; make run</span>
+      <button class="copy-btn" onclick="navigator.clipboard.writeText('git clone https://github.com/mnemosyne-systems/cisys.git && cd cisys && make platform-start && make run');this.textContent='Copied';setTimeout(()=>this.textContent='Copy',2000)">Copy</button>
+    </div>
+  </div>
+
+  <!-- ─── What is cisys ────────────────────── -->
+  <section class="section reveal">
+    <div class="container">
+      <div class="split">
+        <div>
+          <span class="section-label">Why cisys</span>
+          <div class="sep"></div>
+          <h2 class="section-title">Your code, your builds,<br>your hardware.</h2>
+          <p class="section-body">
+            cisys needs no push hook and no provider API. It reads your repositories with plain Git, runs every build in a fresh container on your own host, and keeps the full history — status, commit, timing and output — in PostgreSQL.
+          </p>
+          <div class="feature-list">
+            <a href="doc/workflows.html">
+              <div class="feature-item">
+                <span class="feature-dash"></span>
+                <div>
+                  <h4>Workflows in the repository</h4>
+                  <p>Each branch carries its own <code>.cisys/workflows/ci.yml</code>, so a change to the build is reviewed like any other change.</p>
+                </div>
+              </div>
+            </a>
+            <a href="doc/builds.html">
+              <div class="feature-item">
+                <span class="feature-dash"></span>
+                <div>
+                  <h4>Disposable containers</h4>
+                  <p>Every build runs in its own image with Podman or Docker, without network by default and within memory, CPU and process limits.</p>
+                </div>
+              </div>
+            </a>
+            <a href="doc/builds.html#automatic-builds">
+              <div class="feature-item">
+                <span class="feature-dash"></span>
+                <div>
+                  <h4>Builds on every trigger</h4>
+                  <p>Start a build by hand, or let cisys poll for new commits, GitHub pull requests and GitLab merge requests, or follow a cron schedule.</p>
+                </div>
+              </div>
+            </a>
+            <a href="doc/security.html">
+              <div class="feature-item">
+                <span class="feature-dash"></span>
+                <div>
+                  <h4>Scoped and secure</h4>
+                  <p>Keycloak sign-in, public and private projects, encrypted secrets and tokens, and an append-only audit log.</p>
+                </div>
+              </div>
+            </a>
+          </div>
+        </div>
+
+        <div class="code-window" style="padding:0;overflow:hidden;">
+          <div class="code-window-bar">
+            <span class="dot dot-r"></span>
+            <span class="dot dot-y"></span>
+            <span class="dot dot-g"></span>
+          </div>
+          <img src="doc/images/builds.png" alt="A project page with its builds in cisys" style="display:block;width:100%;" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Roles ──────────────────────────────── -->
+  <style>
+    .role-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-top: 2.5rem; }
+    .role-card { background: var(--bg-2); border: 1px solid var(--border); border-radius: 8px; padding: 1.5rem 1.6rem; text-decoration: none; transition: border-color .15s, background .15s; display:block; }
+    .role-card:hover { border-color: var(--amber-line); background: var(--bg-3); }
+    .role-card .badge { display:inline-flex; align-items:center; padding: .32rem .7rem; border-radius: 6px; background: var(--amber-soft); color: var(--amber); border: 1px solid var(--amber-line); font-weight: 700; font-size: .8rem; letter-spacing: .01em; margin-bottom: .9rem; }
+    .role-card p { font-size: .83rem; color: var(--text-2); line-height: 1.6; }
+    @media (max-width: 760px) { .role-cards { grid-template-columns: 1fr; } }
+  </style>
+  <section class="section reveal">
+    <div class="container">
+      <div style="margin-bottom: 1rem;">
+        <span class="section-label">Roles</span>
+        <div class="sep"></div>
+        <h2 class="section-title">Three roles,<br>one build server.</h2>
+        <p class="section-body" style="max-width: 640px;">
+          Keycloak realm roles decide what you can do on the instance; project and team memberships decide what you can do inside a project. A team <code>LEAD</code> supplies project <code>LEAD</code> access, and a project always keeps at least one direct lead.
+        </p>
+      </div>
+      <div class="role-cards">
+        <a class="role-card" href="doc/roles.html#member"><span class="badge">Member</span><p>View public projects and the projects they belong to, read build logs, and start, re-run and comment on builds there.</p></a>
+        <a class="role-card" href="doc/roles.html#lead"><span class="badge">Lead</span><p>Create projects and run the ones they lead: settings, visibility, members, secrets, webhooks, schedules, pinned builds and reports.</p></a>
+        <a class="role-card" href="doc/roles.html#admin"><span class="badge">Admin</span><p>Manage the instance: every project, user and team, build images, branding, settings, the build queue and the audit log.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Features ───────────────────────────── -->
+  <section class="section reveal">
+    <div class="container">
+      <div style="margin-bottom: 3rem;">
+        <span class="section-label">Features</span>
+        <div class="sep"></div>
+        <h2 class="section-title">Everything a build server needs.</h2>
+      </div>
+      <div class="doc-grid-home">
+        <a href="doc/projects.html" class="doc-cell">
+          <span class="doc-cell-label">Projects</span>
+          <h3>Public &amp; private projects</h3>
+          <p>Register a Git repository, share a public project page with branches, builds and commits, or keep it private to its team.</p>
+        </a>
+        <a href="doc/builds.html" class="doc-cell">
+          <span class="doc-cell-label">Builds</span>
+          <h3>Full build history</h3>
+          <p>Status, commit ID, timing, image digest, exit code and the complete log for every build, with re-runs, pins and comments.</p>
+        </a>
+        <a href="doc/workflows.html" class="doc-cell">
+          <span class="doc-cell-label">Workflows</span>
+          <h3>Jobs, secrets &amp; artifacts</h3>
+          <p>Jobs and steps in YAML, encrypted secrets masked in the log, kept artifacts, and report tabs on the build page.</p>
+        </a>
+        <a href="doc/projects.html#webhooks" class="doc-cell">
+          <span class="doc-cell-label">Notifications</span>
+          <h3>Webhooks &amp; email</h3>
+          <p>Signed webhooks for finished, failed and fixed builds, plus opt-in email for your builds and comments.</p>
+        </a>
+        <a href="doc/reports.html" class="doc-cell">
+          <span class="doc-cell-label">Insight</span>
+          <h3>Reports &amp; trends</h3>
+          <p>Success rate, durations, queue wait and flaky revisions across projects, with charts and PDF export.</p>
+        </a>
+        <a href="doc/branding.html" class="doc-cell">
+          <span class="doc-cell-label">Branding</span>
+          <h3>Make it yours</h3>
+          <p>Name, colors, logo and background image — applied to the app and the Keycloak sign-in pages, in light and dark mode.</p>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Stats ─────────────────────────────── -->
+  <section class="section-sm reveal">
+    <div class="container">
+      <div class="stats-row">
+        <div class="stat-cell">
+          <span class="stat-number">3</span>
+          <span class="stat-label">Signed-in roles</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-number">EPL&nbsp;2.0</span>
+          <span class="stat-label">Open-source license</span>
+        </div>
+        <div class="stat-cell">
+          <span class="stat-number">0.1</span>
+          <span class="stat-label">Latest release</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── What's new ──────────────────────────── -->
+  <style>
+    .release-card { background: var(--bg-2); border: 1px solid var(--border); border-radius: 8px; padding: 1.75rem 2rem; }
+    .release-head { display: flex; align-items: center; flex-wrap: wrap; gap: 0.6rem; margin-bottom: 1.25rem; padding-bottom: 1.25rem; border-bottom: 1px solid var(--border); }
+    .release-ver { font-family: 'JetBrains Mono', monospace; font-size: 1.5rem; font-weight: 700; color: var(--text); letter-spacing: -0.02em; }
+    .release-badge { font-size: 0.62rem; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--amber); background: var(--amber-soft); border: 1px solid var(--amber-line); border-radius: 4px; padding: 0.25rem 0.5rem; }
+    .release-date { font-size: 0.82rem; color: var(--text-3); }
+    .release-list { list-style: none; display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem 2rem; }
+    .release-list li { font-size: 0.85rem; color: var(--text-2); line-height: 1.6; padding-left: 1rem; position: relative; }
+    .release-list li::before { content: ''; position: absolute; left: 0; top: 0.6em; width: 5px; height: 5px; border-radius: 50%; background: var(--amber); }
+    .release-list strong { color: var(--text); font-weight: 600; }
+    .release-all { display: inline-flex; align-items: center; gap: 0.4rem; margin-top: 1.5rem; font-size: 0.85rem; font-weight: 600; color: var(--amber); text-decoration: none; transition: gap 0.15s; }
+    .release-all:hover { gap: 0.7rem; }
+    @media (max-width: 700px) { .release-list { grid-template-columns: 1fr; } }
+  </style>
+  <section class="section reveal" id="whats-new">
+    <div class="container">
+      <div style="margin-bottom: 2.5rem;">
+        <span class="section-label">What's new</span>
+        <div class="sep"></div>
+        <h2 class="section-title">The latest release.</h2>
+      </div>
+      <div class="release-card">
+        <div class="release-head">
+          <span class="release-ver">cisys 0.1.0</span>
+          <span class="release-badge">Latest</span>
+          <span class="release-date">The initial release</span>
+        </div>
+        <ul class="release-list">
+          <li><strong>Keycloak sign-in</strong> — Single Sign-On with Member, Lead and Admin roles.</li>
+          <li><strong>Projects</strong> — Persistent registration of public and private Git projects.</li>
+          <li><strong>Container builds</strong> — Linux builds of a branch in a container with Docker or Podman.</li>
+          <li><strong>Build history</strong> — Status, commit ID, timing and output for every build.</li>
+          <li><strong>Private Git access</strong> — Credentials through environment-variable references.</li>
+          <li><strong>Branding &amp; themes</strong> — Name, colors, logo, background image, light and dark mode.</li>
+        </ul>
+      </div>
+      <a href="releases.html" class="release-all">See all releases →</a>
+    </div>
+  </section>
+
+  <!-- ─── Tech stack ───────────────────────── -->
+  <section class="section reveal">
+    <div class="container">
+      <div class="split reverse">
+        <div class="code-window">
+          <div class="code-window-bar">
+            <span class="dot dot-r"></span>
+            <span class="dot dot-y"></span>
+            <span class="dot dot-g"></span>
+          </div>
+          <div class="code-window-body">
+            <div><span class="c-d"># .cisys/workflows/ci.yml</span></div>
+            <div><span class="c-a">name:</span> <span class="c-w">main</span></div>
+            <div><span class="c-a">container:</span> <span class="c-w">alpine:3.23</span></div>
+            <div>&nbsp;</div>
+            <div><span class="c-a">dependencies:</span></div>
+            <div>&nbsp;&nbsp;- <span class="c-a">name:</span> <span class="c-w">JSON processor</span></div>
+            <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="c-a">value:</span> <span class="c-w">jq</span></div>
+            <div>&nbsp;</div>
+            <div><span class="c-a">jobs:</span></div>
+            <div>&nbsp;&nbsp;- <span class="c-a">job:</span> <span class="c-w">Test</span></div>
+            <div>&nbsp;&nbsp;&nbsp;&nbsp;<span class="c-a">steps:</span></div>
+            <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;- <span class="c-a">name:</span> <span class="c-w">Test</span></div>
+            <div>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="c-a">run:</span> <span class="c-t">make test</span></div>
+          </div>
+        </div>
+        <div>
+          <span class="section-label">Built on a modern stack</span>
+          <div class="sep"></div>
+          <h2 class="section-title">Quarkus, PostgreSQL,<br>JGit &amp; React.</h2>
+          <p class="section-body">
+            A Quarkus backend on Java 25 stores projects, builds and logs in PostgreSQL and reads repositories with JGit. The React frontend is built with Vite, shadcn/ui and Tailwind CSS. Builds run with Podman 5 or Docker.
+          </p>
+          <div class="feature-list">
+            <a href="doc/architecture.html">
+              <div class="feature-item"><span class="feature-dash"></span><div><h4>Quarkus on Java 25</h4><p>REST endpoints, scheduled pollers and a build runner in one backend, with Keycloak for identity.</p></div></div>
+            </a>
+            <a href="doc/building.html">
+              <div class="feature-item"><span class="feature-dash"></span><div><h4>Two <code>make</code> targets to run</h4><p><code>make platform-start</code> starts PostgreSQL and Keycloak; <code>make run</code> starts the backend and the frontend.</p></div></div>
+            </a>
+            <a href="doc/installing.html">
+              <div class="feature-item"><span class="feature-dash"></span><div><h4>Ready for a server</h4><p>A systemd user service with rootless Podman, and PostgreSQL, Keycloak and Caddy with TLS on one origin.</p></div></div>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Documentation grid ───────────────── -->
+  <section class="section reveal">
+    <div class="container">
+      <div style="margin-bottom: 3rem;">
+        <span class="section-label">Documentation</span>
+        <div class="sep"></div>
+        <h2 class="section-title">The complete manual.</h2>
+      </div>
+      <div class="doc-grid-home">
+        <a href="doc/introduction.html" class="doc-cell"><span class="doc-cell-label">Guide</span><h3>Introduction</h3><p>What cisys is, its features, roles, and how projects and builds are kept.</p></a>
+        <a href="doc/getting-started.html" class="doc-cell"><span class="doc-cell-label">Guide</span><h3>Getting Started</h3><p>Start PostgreSQL and Keycloak, run the app in dev mode, and sign in.</p></a>
+        <a href="doc/roles.html" class="doc-cell"><span class="doc-cell-label">Reference</span><h3>Roles</h3><p>Member, Lead and Admin, project and team access, and the access summary.</p></a>
+        <a href="doc/builds.html" class="doc-cell"><span class="doc-cell-label">Reference</span><h3>Builds</h3><p>How a build runs, the queue, automatic, scheduled and pull request builds.</p></a>
+        <a href="doc/workflows.html" class="doc-cell"><span class="doc-cell-label">Reference</span><h3>Workflows</h3><p>The workflow file, secrets, dependencies, artifacts, network and reports.</p></a>
+        <a href="doc/installing.html" class="doc-cell"><span class="doc-cell-label">Operations</span><h3>Installing</h3><p>Run cisys on one Linux host with systemd, rootless Podman and Caddy.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Support band ────────────────────────── -->
+  <section class="section">
+    <div class="container">
+      <div class="support-grid reveal">
+        <div class="support-card">
+          <span class="section-label">Open source</span>
+          <div class="sep"></div>
+          <h2 class="support-card-title">Free to use,<br>free to modify.</h2>
+          <p class="support-card-body">
+            cisys is released under the Eclipse Public License v2.0. Use it, fork it, contribute back — no subscriptions and no vendor lock-in.
+          </p>
+          <div class="support-card-actions">
+            <a href="https://github.com/mnemosyne-systems/cisys" target="_blank" class="btn-primary">View on GitHub</a>
+          </div>
+        </div>
+        <div class="support-card support-card-commercial">
+          <span class="section-label">Commercial support</span>
+          <div class="sep"></div>
+          <h2 class="support-card-title">Running cisys ?</h2>
+          <p class="support-card-body">
+            mnemosyne systems offers support contracts for companies that depend on cisys. Direct access to the maintainers, priority response and development.
+          </p>
+          <div class="support-card-actions">
+            <a href="mailto:sales@mnemosyne-systems.ai" class="support-email">sales@mnemosyne-systems.ai</a>
+            <a href="https://mnemosyne-systems.ai/products/cisys/" target="_blank" class="btn-primary">Learn more</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <a class="footer-brand" href="index.html">CISYS</a>
+  <ul class="footer-links">
+    <li><a href="doc/introduction.html">Introduction</a></li>
+    <li><a href="doc/getting-started.html">Getting Started</a></li>
+    <li><a href="doc/roles.html">Roles</a></li>
+    <li><a href="doc/builds.html">Builds</a></li>
+    <li><a href="https://github.com/mnemosyne-systems/cisys" target="_blank">GitHub</a></li>
+    <li><a href="https://mnemosyne-systems.ai/products/cisys/" target="_blank">Commercial Support</a></li>
+  </ul>
+  <span class="footer-copy">EPL v2.0 · <a href="https://mnemosyne-systems.ai/" target="_blank">mnemosyne systems</a></span>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('theme-toggle');
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('cisys-theme', t);
+      btn.querySelector('.icon-sun').style.display = t === 'dark' ? 'block' : 'none';
+      btn.querySelector('.icon-moon').style.display = t === 'light' ? 'block' : 'none';
+    }
+    applyTheme(localStorage.getItem('cisys-theme') || 'light');
+    btn.addEventListener('click', function() {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+  })();
+</script>
+<script src="border-glow.js"></script>
+
+</body>
+</html>

@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>mnemosyne systems — intelligent open source for PostgreSQL &amp; developers</title>
-  <meta name="description" content="mnemosyne systems builds intelligent open source solutions for PostgreSQL — orangu, a private, Git-centric AI coding assistant that runs entirely on your machine, and billetsys, a modern support ticket system for every role." />
+  <meta name="description" content="mnemosyne systems builds intelligent open source solutions for PostgreSQL — orangu, a private, Git-centric AI coding assistant that runs entirely on your machine, billetsys, a modern support ticket system for every role, and cisys, a modern continuous integration system that builds your Git projects in disposable containers." />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Text:wght@400;500;600;700&family=Red+Hat+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -31,6 +31,10 @@
       --crimson-hover:#91001a;
       --crimson-soft: rgba(176,0,32,0.08);
       --crimson-line: rgba(176,0,32,0.30);
+      --green:        #176a4a;  /* cisys brand */
+      --green-hover:  #0f4a33;
+      --green-soft:   rgba(23,106,74,0.08);
+      --green-line:   rgba(23,106,74,0.30);
       --gutter:     clamp(1.25rem, 4vw, 4rem);
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -105,6 +109,10 @@
     .btn-billetsys:hover { background: var(--crimson-hover); }
     .btn-billetsys-ghost { background: var(--bg); color: var(--crimson); border-color: var(--crimson-line); }
     .btn-billetsys-ghost:hover { border-color: var(--crimson); background: var(--crimson-soft); }
+    .btn-cisys { background: var(--green); color: #fff; }
+    .btn-cisys:hover { background: var(--green-hover); }
+    .btn-cisys-ghost { background: var(--bg); color: var(--green); border-color: var(--green-line); }
+    .btn-cisys-ghost:hover { border-color: var(--green); background: var(--green-soft); }
     .btn svg { width: 14px; height: 14px; }
 
     /* ─── Sections ────────────────────────── */
@@ -121,6 +129,7 @@
       border-top: 4px solid var(--amber);
     }
     .feature.is-billetsys { border-top-color: var(--crimson); }
+    .feature.is-cisys { border-top-color: var(--green); }
     .feature-left { padding: 3rem; }
     .feature-tag {
       font-size: 0.72rem; font-weight: 700; letter-spacing: 0.1em;
@@ -131,6 +140,7 @@
       margin: 0.5rem 0 0.2rem; color: var(--amber);
     }
     .feature-word.is-billetsys { color: var(--crimson); }
+    .feature-word.is-cisys { color: var(--green); }
     .feature-sub { font-size: 1.15rem; font-weight: 700; letter-spacing: -0.01em; }
     .feature-desc { margin-top: 0.9rem; color: var(--ink-2); font-size: 0.95rem; line-height: 1.7; max-width: 80ch; }
     .feature-actions { margin-top: 1.75rem; display: flex; flex-wrap: wrap; gap: 0.7rem; }
@@ -147,9 +157,11 @@
     }
     .flist li:hover { border-color: var(--amber-line); transform: translateY(-2px); }
     .feature.is-billetsys .flist li:hover { border-color: var(--crimson-line); }
+    .feature.is-cisys .flist li:hover { border-color: var(--green-line); }
     .flist h4 { font-size: 0.92rem; font-weight: 700; display: flex; align-items: center; gap: 0.55rem; }
     .flist h4::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: var(--amber); flex-shrink: 0; }
     .feature.is-billetsys .flist h4::before { background: var(--crimson); }
+    .feature.is-cisys .flist h4::before { background: var(--green); }
     .flist p { font-size: 0.85rem; color: var(--ink-2); margin-top: 0.4rem; line-height: 1.55; }
     @media (max-width: 1100px) { .flist { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 560px)  { .flist { grid-template-columns: 1fr; } }
@@ -177,9 +189,11 @@
     .prod .name { font-family: 'Red Hat Mono', monospace; font-weight: 600; font-size: 1rem; color: var(--brand-deep); }
     .prod .name.is-orangu { color: var(--amber); }
     .prod .name.is-billetsys { color: var(--crimson); }
+    .prod .name.is-cisys { color: var(--green); }
     .prod .desc { font-size: 0.8rem; color: var(--ink-2); line-height: 1.55; }
     .prod .pill { align-self: flex-start; font-size: 0.62rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--amber); background: var(--amber-soft); border: 1px solid var(--amber-line); padding: 0.12rem 0.45rem; border-radius: 4px; margin-top: 0.25rem; }
     .prod .pill.is-billetsys { color: var(--crimson); background: var(--crimson-soft); border-color: var(--crimson-line); }
+    .prod .pill.is-cisys { color: var(--green); background: var(--green-soft); border-color: var(--green-line); }
     @media (max-width: 880px) { .prod-grid { grid-template-columns: repeat(2, 1fr); } }
     @media (max-width: 480px) { .prod-grid { grid-template-columns: 1fr; } }
 
@@ -232,7 +246,7 @@
     <span class="eyebrow">Intelligent solutions for PostgreSQL &amp; developers</span>
     <h1>Open source, built to run on <em>your</em> infrastructure.</h1>
     <p>
-      mnemosyne systems builds intelligent open source for PostgreSQL — backup, high availability, monitoring, and connection management — plus <strong>orangu</strong>, a private, Git-centric AI coding assistant that keeps every line of your code on your own machine, and <strong>billetsys</strong>, a modern support ticket system that gives every role a focused view of the same case.
+      mnemosyne systems builds intelligent open source for PostgreSQL — backup, high availability, monitoring, and connection management — plus <strong>orangu</strong>, a private, Git-centric AI coding assistant that keeps every line of your code on your own machine, and <strong>billetsys</strong>, a modern support ticket system that gives every role a focused view of the same case, and <strong>cisys</strong>, a modern continuous integration system that builds your Git projects in disposable containers on your own servers.
     </p>
     <div class="hero-cta">
       <a class="btn btn-orangu" href="orangu/index.html">
@@ -241,6 +255,10 @@
       </a>
       <a class="btn btn-billetsys" href="billetsys/index.html">
         Discover billetsys
+        <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
+      </a>
+      <a class="btn btn-cisys" href="cisys/index.html">
+        Discover cisys
         <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 8h10M9 4l4 4-4 4"/></svg>
       </a>
       <a class="btn btn-ghost" href="https://www.mnemosyne-systems.ai/" target="_blank" rel="noopener">mnemosyne-systems.ai</a>
@@ -343,6 +361,50 @@
         </div>
       </div>
     </div>
+
+    <div class="feature is-cisys" style="margin-top: 1.5rem;">
+      <div class="feature-left">
+        <span class="feature-tag">Open source · EPL v2.0 · Quarkus + React</span>
+        <div class="feature-word is-cisys">cisys</div>
+        <div class="feature-sub">Continuous integration on your own servers.</div>
+        <p class="feature-desc">
+          A modern, open source continuous integration system for local installations and multi-user servers. It registers Git projects and builds them in disposable containers with Podman or Docker — started by hand, by new commits, by pull requests or on a schedule — built on Quarkus, PostgreSQL, Keycloak, and React.
+        </p>
+
+        <ul class="flist">
+          <li>
+            <h4>Workflows in the repository</h4>
+            <p>Each branch carries its own <code>.cisys/workflows/ci.yml</code> with jobs, steps, secrets, and artifacts.</p>
+          </li>
+          <li>
+            <h4>Disposable containers</h4>
+            <p>Every build runs in a fresh image, without network by default and within memory, CPU, and process limits.</p>
+          </li>
+          <li>
+            <h4>Builds on every trigger</h4>
+            <p>Manual, new commits, GitHub and GitLab pull requests, and cron schedules — no push hook or provider API needed.</p>
+          </li>
+          <li>
+            <h4>Roles, teams &amp; insight</h4>
+            <p>Member, Lead, and Admin roles, public and private projects, webhooks, build reports, and an audit log.</p>
+          </li>
+        </ul>
+
+        <div class="install">
+          <span class="p">$</span>
+          <span class="cmd">git clone https://github.com/mnemosyne-systems/cisys.git &amp;&amp; cd cisys &amp;&amp; make platform-start &amp;&amp; make run</span>
+          <button class="copy" onclick="navigator.clipboard.writeText('git clone https://github.com/mnemosyne-systems/cisys.git && cd cisys && make platform-start && make run');this.textContent='Copied';setTimeout(()=>this.textContent='Copy',2000)">Copy</button>
+        </div>
+
+        <div class="feature-actions">
+          <a class="btn btn-cisys" href="cisys/index.html">Home</a>
+          <a class="btn btn-cisys" href="cisys/doc/getting-started.html">Get started</a>
+          <a class="btn btn-cisys" href="cisys/features.html">Features</a>
+          <a class="btn btn-cisys" href="https://github.com/mnemosyne-systems/cisys" target="_blank" rel="noopener">GitHub</a>
+          <a class="btn btn-cisys-ghost" href="https://github.com/mnemosyne-systems/cisys/releases/latest/download/cisys-en.pdf" target="_blank" rel="noopener">Manual (PDF)</a>
+        </div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -364,6 +426,11 @@
         <span class="name is-billetsys">billetsys</span>
         <span class="desc">Modern, role-based support ticket system on Quarkus, PostgreSQL &amp; React.</span>
         <span class="pill is-billetsys">On this site</span>
+      </a>
+      <a class="prod" href="cisys/index.html">
+        <span class="name is-cisys">cisys</span>
+        <span class="desc">Modern continuous integration system with builds in disposable containers.</span>
+        <span class="pill is-cisys">On this site</span>
       </a>
       <a class="prod" href="https://www.mnemosyne-systems.ai/opensource/pgagroal/" target="_blank" rel="noopener">
         <span class="name">pgagroal</span>

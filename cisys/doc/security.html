@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Security — cisys</title>
+  <link rel="icon" href="../favicon.ico" />
+  <link rel="stylesheet" href="doc.css" />
+  <style>
+    .doc-content img { max-width: min(100%, 760px); height: auto; display: block; border: 1px solid var(--border); border-radius: 8px; margin: 1.5rem 0; }
+    .doc-content figure { margin: 1.5rem 0; }
+    .doc-content figcaption { font-size: 0.8rem; color: var(--text-3); margin-top: 0.5rem; }
+  </style>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('cisys-theme') || 'light');</script>
+</head>
+<body>
+
+<nav class="doc-nav">
+  <a class="doc-nav-logo" href="../index.html">
+    <img src="logo/logo-32.png" alt="" width="20" height="20" style="vertical-align:-5px;margin-right:.45rem" />CISYS
+  </a>
+  <ul class="doc-nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../features.html">Features</a></li>
+    <li><a href="introduction.html">Docs</a></li>
+    <li><a href="../releases.html">Releases</a></li>
+    <li><a href="https://mnemosyne-systems.ai/products/cisys/" target="_blank">Support</a></li>
+  </ul>
+  <div class="doc-nav-right">
+    <a href="https://github.com/mnemosyne-systems/cisys" target="_blank">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+      GitHub
+    </a>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+      <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</nav>
+
+<div class="doc-shell">
+  <aside class="doc-sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Overview</div>
+      <ul>
+        <li><a href="introduction.html">Introduction</a></li>
+        <li><a href="getting-started.html">Getting Started</a></li>
+        <li><a href="roles.html">Roles</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Projects &amp; Builds</div>
+      <ul>
+        <li><a href="projects.html">Projects</a></li>
+        <li><a href="builds.html">Builds</a></li>
+        <li><a href="workflows.html">Workflows</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Knowledge &amp; Reporting</div>
+      <ul>
+        <li><a href="reports.html">Reports</a></li>
+        <li><a href="articles.html">Articles</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Administration</div>
+      <ul>
+        <li><a href="users.html">Users</a></li>
+        <li><a href="branding.html">Branding</a></li>
+        <li><a href="security.html" class="active">Security</a></li>
+        <li><a href="audit.html">Audit Log</a></li>
+        <li><a href="installing.html">Installing</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Development</div>
+      <ul>
+        <li><a href="architecture.html">Architecture</a></li>
+        <li><a href="building.html">Building</a></li>
+      </ul>
+    </div>
+    <hr class="sidebar-divider" />
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">On this page</div>
+      <ul>
+      <li><a href="#security" id="toc-security">Security</a>
+      <ul>
+      <li><a href="#keycloak" id="toc-keycloak">Keycloak</a></li>
+      <li><a href="#how-to-sign-in" id="toc-how-to-sign-in">How to sign
+      in</a></li>
+      <li><a href="#public-front-page" id="toc-public-front-page">Public
+      front page</a></li>
+      <li><a href="#home-page" id="toc-home-page">Home page</a></li>
+      <li><a href="#development-accounts"
+      id="toc-development-accounts">Development accounts</a></li>
+      <li><a href="#authorization"
+      id="toc-authorization">Authorization</a></li>
+      <li><a href="#master-key" id="toc-master-key">Master key</a></li>
+      <li><a href="#audit-log" id="toc-audit-log">Audit log</a></li>
+      <li><a href="#monitoring" id="toc-monitoring">Monitoring</a></li>
+      <li><a href="#build-runner" id="toc-build-runner">Build
+      runner</a></li>
+      <li><a href="#tls" id="toc-tls">TLS</a></li>
+      </ul></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="doc-content">
+<h1 id="security">Security</h1>
+<p>The <strong>Security</strong> model in cisys controls who can sign
+in, what they can access, and which actions each role may perform.</p>
+<h2 id="keycloak">Keycloak</h2>
+<p>Cisys uses <strong>Keycloak</strong> as its identity provider.</p>
+<ul>
+<li><strong>Centralized credentials</strong>: passwords and accounts are
+managed in Keycloak, not in cisys.</li>
+<li><strong>Role-based access control</strong>: the realm roles
+<code>member</code>, <code>lead</code> and <code>admin</code> decide
+which actions are available.</li>
+<li><strong>PKCE</strong>: the browser uses the authorization-code flow
+with PKCE as the public client <code>cisys-ui</code>.</li>
+</ul>
+<p>The backend validates the access token, reads roles from
+<code>realm_access/roles</code> and uses the immutable subject
+(<code>sub</code>) as the user identity.</p>
+<h2 id="how-to-sign-in">How to sign in</h2>
+<ol type="1">
+<li>Open the application at <a href="http://localhost:6173"
+class="uri">http://localhost:6173</a>.</li>
+<li>If you are not signed in, click <strong>Sign in</strong> in the
+header.</li>
+<li>Enter your user name and password and click <strong>Sign
+In</strong>.</li>
+</ol>
+<figure>
+<img src="images/keycloak-login.png" style="width:100.0%"
+alt="Keycloak sign-in page" />
+<figcaption aria-hidden="true">Keycloak sign-in page</figcaption>
+</figure>
+<ol start="4" type="1">
+<li>Keycloak redirects you back to cisys.</li>
+</ol>
+<p>To sign out, select <strong>Sign out</strong> in the account menu
+(the user icon) in the header. You return to the public front page.</p>
+<h2 id="public-front-page">Public front page</h2>
+<figure>
+<img src="images/front-page.png" style="width:100.0%"
+alt="Public front page" />
+<figcaption aria-hidden="true">Public front page</figcaption>
+</figure>
+<p>Visitors who are not signed in see the public front page. A bar at
+the top shows statistics for the public projects of the instance:</p>
+<ul>
+<li>The number of public projects</li>
+<li>Their builds, and how many passed, failed or are running</li>
+<li>The success rate of finished builds</li>
+<li>The number of builds started in the last 7 days</li>
+<li>How long ago the last build was, in seconds (<code>s</code>),
+minutes (<code>m</code>), hours (<code>h</code>) or days
+(<code>d</code>)</li>
+</ul>
+<p>Below the bar, the public projects are listed on the left, each with
+its newest build, and the newest builds of those projects on the right,
+newest first. The builds are shown ten to a page, with buttons for the
+previous and next page when there are more.</p>
+<p>Private projects and their builds are never shown or counted, and the
+page does not show who requested a build.</p>
+<h2 id="home-page">Home page</h2>
+<p>When you are signed in, <code>/</code> is your home page; click the
+logo in the header to return to it. The projects list is at
+<code>/projects</code>.</p>
+<figure>
+<img src="images/home-admin.png" style="width:100.0%"
+alt="Administration, Admin view" />
+<figcaption aria-hidden="true">Administration, Admin view</figcaption>
+</figure>
+<figure>
+<img src="images/home-member.png" style="width:100.0%"
+alt="Home page, Member view" />
+<figcaption aria-hidden="true">Home page, Member view</figcaption>
+</figure>
+<ul>
+<li>Administrators see <strong>Administration</strong>: one tile for
+each area (Projects, Images, Users, Audit, Queue, Reports, Settings,
+Articles and Manual) with a figure for it, such as the number of
+projects or the builds running and queued. The header has no page links
+for administrators; the tiles replace them.</li>
+<li>Other users see the same layout as the public front page, over the
+projects they own or are a member of, directly or through a team,
+private projects included: the statistics bar, their projects on the
+left, each with an open (public) or closed (private) lock icon, and the
+newest builds of those projects on the right, ten to a page.</li>
+</ul>
+<p>Only administrators see the <strong>Manual</strong> icon in the
+header. Administrators also see the version and commit of the server in
+the footer.</p>
+<h2 id="development-accounts">Development accounts</h2>
+<ul>
+<li>Member: <code>member</code> / <code>member</code>. Lands on a home
+page with statistics, their own projects (public and private) and the
+latest builds in them. Can view public projects and the private projects
+they are assigned to, read build logs, and start, re-run and comment on
+builds in their projects. Cannot create projects, and edits only the
+projects where they hold a <code>LEAD</code> row.</li>
+<li>Lead: <code>lead</code> / <code>lead</code>. Everything a member can
+do, plus: create projects; manage any project they are a lead of (edit
+it, switch it between public and private, start, pin and cancel its
+builds, and manage its members); manage the teams they are a
+<code>LEAD</code> of; create members and assign them to their projects,
+and set their temporary passwords, under <strong>Users</strong>; and
+build cross-project <strong>Reports</strong>.</li>
+<li>Admin: <code>admin</code> / <code>admin</code>. Manages the
+instance. Lands on the <strong>Administration</strong> page with tiles
+for Projects, Images, Users, Audit, Queue, Reports, Settings, Articles
+and Manual. Can see and manage every project, user and team, create
+teams, delete projects, manage build images, branding and settings, and
+read the audit log and build queue. Only admins see the
+<strong>Manual</strong> and the server version and commit in the
+footer.</li>
+</ul>
+<p>These credentials, HTTP, and Keycloak development mode are for a
+trusted local machine only and must be replaced for any shared server. A
+production build refuses to start while <code>DB_PASSWORD</code> or
+<code>KEYCLOAK_ADMIN_CLIENT_SECRET</code> is blank or still the
+development value, or while proxy forwarding is on without
+<code>TRUSTED_PROXIES</code>.</p>
+<p>Anonymous requests (the front page, public project pages, their logs
+and the public statistics) are rate limited per client: 120 requests per
+60 seconds by default (<code>cisys.public.rate-limit.requests</code>,
+<code>cisys.public.rate-limit.window-seconds</code>,
+<code>cisys.public.rate-limit.max-clients</code>; <code>0</code>
+requests turns it off). A client over the limit gets <code>429</code>
+with <code>Retry-After</code>. Behind a reverse proxy, configure proxy
+forwarding, or every visitor shares one limit.</p>
+<p>With <code>cisys.session.invalidate-on-shutdown</code>
+(<code>SESSION_INVALIDATE_ON_SHUTDOWN</code>, default
+<code>false</code>) cisys signs every user out of the realm when it
+stops.</p>
+<h2 id="authorization">Authorization</h2>
+<p>Private projects and their build logs are visible to direct project
+members, members of the project’s team, and admins. The effective
+project role is the higher of the direct project role and the team role.
+Any user with effective project access can start a build; effective
+project LEADs can manage the project. Only admins set the project
+<code>credentialRef</code>; team LEADs and admins set or clear the
+team’s encrypted repository token. The full endpoint mapping is in
+<code>docs/SECURITY.md</code>.</p>
+<h2 id="master-key">Master key</h2>
+<p>Team repository tokens, webhook signing secrets and project build
+secrets are stored encrypted. The key is derived from a master key file,
+<code>~/.cisys/master.key</code>, which cisys never creates itself.
+Create it once as the user that runs cisys, not as root:</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="ex">contrib/cisys-admin</span> master-key <span class="at">-g</span></span></code></pre></div>
+<ul>
+<li><code>-g</code> generates a random 64-character key. Without it the
+key is read from <code>CISYS_MASTER_KEY</code>, or you are prompted. A
+key must have at least 8 characters and at most 8191 bytes.</li>
+<li>The directory is created with mode <code>0700</code> and the file
+with <code>0600</code>. cisys refuses the file if it or its directory is
+accessible to group or others.</li>
+<li>An existing file is never replaced. Set
+<code>CISYS_MASTER_KEY_FILE</code> to use another path, for both the
+command and the server.</li>
+<li>The file holds the key and a random salt in base64. cisys derives
+the AES-256 key with PBKDF2-HMAC-SHA256 and 600,000 iterations the first
+time it is needed and keeps it in memory.</li>
+</ul>
+<p>cisys starts without the file, but team tokens and project secrets
+cannot be saved (<code>503</code>) and webhooks cannot be added or
+rotated (<code>400</code>) until it exists; a new file is picked up
+without a restart, while a replaced file takes effect after a restart.
+Back the file up and keep it private. If it is lost or replaced,
+re-enter the team tokens and project secrets, and rotate the webhook
+secrets. When upgrading from <code>CISYS_SECRET_KEY</code>, create the
+file and keep <code>CISYS_SECRET_KEY</code> set until cisys has
+restarted once: it re-encrypts the stored tokens and webhook secrets
+with the master key at startup, and webhook secrets do not change.</p>
+<h2 id="audit-log">Audit log</h2>
+<p>Administrative, ownership, security-sensitive and privileged build
+actions are recorded with their actor and target. Only admins can read
+the <strong>Audit</strong> page and the <code>/api/audit</code> API.
+Password resets are recorded, but passwords, tokens, secrets, request
+bodies, build logs and image data never are. See the <strong>Audit
+log</strong> chapter for the event catalog, outcomes, retention and the
+limits of the audit guarantee.</p>
+<h2 id="monitoring">Monitoring</h2>
+<p>The backend answers four monitoring endpoints without a token on the
+management interface, a separate HTTP server on port <code>9000</code>,
+so a probe or a Prometheus agent can use them:</p>
+<ul>
+<li><a href="http://localhost:9000/health"
+class="uri">http://localhost:9000/health</a> — all health checks</li>
+<li><a href="http://localhost:9000/health/live"
+class="uri">http://localhost:9000/health/live</a> — the application is
+running</li>
+<li><a href="http://localhost:9000/health/ready"
+class="uri">http://localhost:9000/health/ready</a> — the application can
+serve requests, including the database check</li>
+<li><a href="http://localhost:9000/metrics"
+class="uri">http://localhost:9000/metrics</a> — metrics in the
+Prometheus exposition format</li>
+</ul>
+<p>They are separate from the API, which keeps its own authentication.
+The management interface has no authentication by default, so an
+<code>Authorization</code> header is ignored. In a production build it
+binds to <code>0.0.0.0</code>, so do not expose port <code>9000</code>
+to untrusted networks; keep it on an internal network or behind a
+firewall. Set <code>quarkus.management.host</code> or
+<code>QUARKUS_MANAGEMENT_HOST</code> to change the address.</p>
+<h2 id="build-runner">Build runner</h2>
+<p>Builds execute repository-controlled code through the local container
+engine. Read the <strong>Builds</strong> chapter, including the trust
+boundary, before enabling the runner.</p>
+<h2 id="tls">TLS</h2>
+<p>TLS is not configured. Terminate TLS in a reverse proxy or configure
+the Quarkus TLS registry before any shared deployment.</p>
+    <div class="doc-footer-nav">
+      <a class="prev" href="branding.html">Branding</a>
+      <a class="next" href="audit.html">Audit Log</a>
+    </div>
+  </main>
+</div>
+
+<footer class="doc-site-footer">
+  <span>EPL&nbsp;v2.0 · <a href="https://mnemosyne-systems.ai/" target="_blank">mnemosyne systems</a></span>
+  <span>Generated with pandoc from the <a href="https://github.com/mnemosyne-systems/cisys/tree/main/docs/manual/en" target="_blank">cisys manual</a></span>
+</footer>
+
+<script>
+  (function() {
+    var btn = document.getElementById('theme-toggle');
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('cisys-theme', t);
+      btn.querySelector('.icon-sun').style.display = t === 'dark' ? 'block' : 'none';
+      btn.querySelector('.icon-moon').style.display = t === 'light' ? 'block' : 'none';
+    }
+    applyTheme(localStorage.getItem('cisys-theme') || 'light');
+    btn.addEventListener('click', function() {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+  })();
+</script>
+</body>
+</html>

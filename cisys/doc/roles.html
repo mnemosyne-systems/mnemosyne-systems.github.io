@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Roles — cisys</title>
+  <link rel="icon" href="../favicon.ico" />
+  <link rel="stylesheet" href="doc.css" />
+  <style>
+    .doc-content img { max-width: min(100%, 760px); height: auto; display: block; border: 1px solid var(--border); border-radius: 8px; margin: 1.5rem 0; }
+    .doc-content figure { margin: 1.5rem 0; }
+    .doc-content figcaption { font-size: 0.8rem; color: var(--text-3); margin-top: 0.5rem; }
+  </style>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('cisys-theme') || 'light');</script>
+</head>
+<body>
+
+<nav class="doc-nav">
+  <a class="doc-nav-logo" href="../index.html">
+    <img src="logo/logo-32.png" alt="" width="20" height="20" style="vertical-align:-5px;margin-right:.45rem" />CISYS
+  </a>
+  <ul class="doc-nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../features.html">Features</a></li>
+    <li><a href="introduction.html">Docs</a></li>
+    <li><a href="../releases.html">Releases</a></li>
+    <li><a href="https://mnemosyne-systems.ai/products/cisys/" target="_blank">Support</a></li>
+  </ul>
+  <div class="doc-nav-right">
+    <a href="https://github.com/mnemosyne-systems/cisys" target="_blank">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+      GitHub
+    </a>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+      <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</nav>
+
+<div class="doc-shell">
+  <aside class="doc-sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Overview</div>
+      <ul>
+        <li><a href="introduction.html">Introduction</a></li>
+        <li><a href="getting-started.html">Getting Started</a></li>
+        <li><a href="roles.html" class="active">Roles</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Projects &amp; Builds</div>
+      <ul>
+        <li><a href="projects.html">Projects</a></li>
+        <li><a href="builds.html">Builds</a></li>
+        <li><a href="workflows.html">Workflows</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Knowledge &amp; Reporting</div>
+      <ul>
+        <li><a href="reports.html">Reports</a></li>
+        <li><a href="articles.html">Articles</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Administration</div>
+      <ul>
+        <li><a href="users.html">Users</a></li>
+        <li><a href="branding.html">Branding</a></li>
+        <li><a href="security.html">Security</a></li>
+        <li><a href="audit.html">Audit Log</a></li>
+        <li><a href="installing.html">Installing</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Development</div>
+      <ul>
+        <li><a href="architecture.html">Architecture</a></li>
+        <li><a href="building.html">Building</a></li>
+      </ul>
+    </div>
+    <hr class="sidebar-divider" />
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">On this page</div>
+      <ul>
+      <li><a href="#roles" id="toc-roles">Roles</a>
+      <ul>
+      <li><a href="#member" id="toc-member">Member</a></li>
+      <li><a href="#lead" id="toc-lead">Lead</a></li>
+      <li><a href="#admin" id="toc-admin">Admin</a></li>
+      <li><a href="#teams" id="toc-teams">Teams</a></li>
+      <li><a href="#access-summary" id="toc-access-summary">Access
+      summary</a></li>
+      </ul></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="doc-content">
+<h1 id="roles">Roles</h1>
+<p><a
+href="https://github.com/mnemosyne-systems/cisys"><strong>cisys</strong></a>
+uses two sets of roles:</p>
+<ul>
+<li><strong>Keycloak realm roles</strong> — <code>member</code>,
+<code>lead</code> and <code>admin</code>. They are assigned to the
+account and decide what you can do at the instance level, and are
+checked on every request.</li>
+<li><strong>Project access rows</strong> — <code>MEMBER</code> and
+<code>LEAD</code> in the project’s own <code>projectmember</code> table,
+and in the reusable <code>team</code> the project may belong to. They
+decide what a user can do inside a project. The project creator is
+automatically assigned a direct <code>LEAD</code> when the project is
+created, and a project always keeps at least one direct
+<code>LEAD</code>.</li>
+</ul>
+<p>The effective role in a project is the higher of the caller’s direct
+project role and their role in that project’s team. A team
+<code>LEAD</code> therefore supplies project <code>LEAD</code> access,
+while a team <code>MEMBER</code> supplies project <code>MEMBER</code>
+access. Team membership never counts toward the rule that a project
+keeps at least one direct <code>LEAD</code>.</p>
+<p>The two kinds of role are independent: a member with
+<code>LEAD</code> realm role is still a mere <code>MEMBER</code> of
+projects where they were assigned with the <code>MEMBER</code> role, and
+a <code>LEAD</code> row in a project or team does not grant a caller any
+global <code>lead</code> realm powers. A global admin bypasses project
+roles; a global <code>lead</code> does not gain access to every
+project.</p>
+<h2 id="member">Member</h2>
+<p>The <strong>Member</strong> role provides standard project access
+without project-management privileges. Members can view public projects,
+the private projects they have direct or team access to, and the build
+history and logs of the projects they can access. Members of a project
+(or users with a <code>LEAD</code> row in it, directly or through its
+team) can start builds there; they cannot edit the project, manage its
+team, pin builds, or delete it.</p>
+<h2 id="lead">Lead</h2>
+<p>The <strong>Lead</strong> role is for people who run projects. Leads
+can create projects; the creator becomes the project’s <code>LEAD</code>
+automatically. Every <code>LEAD</code> of a project can edit it, switch
+it between public and private, pin and unpin builds, start builds, and
+manage its direct members from the project’s settings page
+(<code>/&lt;name&gt;/settings</code>, <strong>Team</strong> tab): adding
+existing users to the project, assigning them <code>MEMBER</code> or
+<code>LEAD</code>, changing a member’s role, and removing members. Only
+administrators create teams; a team’s <code>LEAD</code>s then manage
+it.</p>
+<p>A project always keeps at least one direct <code>LEAD</code>;
+removing or demoting the last one is rejected with
+<code>HTTP 409 Conflict</code>, even for an administrator. A project’s
+creator is additionally protected: a project <code>LEAD</code>,
+including the creator themselves and any other project
+<code>LEAD</code>, cannot remove the creator or demote them out of
+<code>LEAD</code> while the creator remains <code>LEAD</code>. Only an
+administrator can remove or demote the creator; once that is done, the
+creator is managed like any other member and there is no automatic
+re-promotion.</p>
+<h2 id="admin">Admin</h2>
+<p>The <strong>Admin</strong> role manages the installation. Admins can
+see every project, the entire user directory and every team. They can
+create teams and manage any project, its direct members, any team member
+and any team token; start, cancel and pin builds; use credential
+references for private Git repositories; manage the build images, change
+the branding, and change the settings such as build retention, the build
+queue, the hosts build steps may reach, the checkout limits and the
+build resource limits. Only administrators can delete projects. A
+project keeps at least one direct <code>LEAD</code> even for an
+administrator, and the last one is protected: it cannot be removed or
+demoted (also <code>HTTP 409</code>). A team always keeps at least one
+<code>LEAD</code> under the same rule.</p>
+<h2 id="teams">Teams</h2>
+<p>Teams have an owner subject, a unique case-insensitive name, members
+with <code>MEMBER</code> or <code>LEAD</code> roles, and one encrypted
+repository token. A public project never uses its team’s token. The
+Teams section is under <strong>Users</strong>; the Users API does not
+assign team memberships.</p>
+<p>Team members and administrators can view a team. A team
+<code>LEAD</code> or administrator can rename it, add or remove members,
+change member roles, set or clear its token, and delete it. An attempted
+removal or demotion that would leave a team without a <code>LEAD</code>
+returns <code>HTTP 409</code>, including for administrators. Only an
+administrator can remove or demote the team creator.</p>
+<p>Deleting a team detaches it from its projects; direct project members
+and their roles remain unchanged.</p>
+<p>The project creator or a direct project <code>LEAD</code> can change
+a project’s team only when they are also a <code>LEAD</code> of the
+target team; administrators can always do so. This requirement prevents
+a project lead from attaching a project to a team whose token they do
+not control. Clearing a team requires only the project creator or a
+direct project <code>LEAD</code>.</p>
+<p>At project creation, <code>teamId</code> is optional. The creator
+must lead the selected team, unless they are an administrator. No
+personal team is created automatically.</p>
+<p>The project Team tab manages direct project members only.
+Team-membership writes from the Teams API and user deletion use the same
+locked service, so the last-<code>LEAD</code> rule is safe under
+concurrent requests.</p>
+<h2 id="access-summary">Access summary</h2>
+<p>The Member, Lead and Admin columns below refer to the caller’s global
+Keycloak realm role; what a caller can do inside a project is decided by
+their direct <code>projectmember</code> row there (<code>MEMBER</code>
+or <code>LEAD</code>) or by their role in the project’s team. A global
+<code>lead</code> has no automatic power inside a project whose access
+rows were assigned differently.</p>
+<table style="width:100%;">
+<colgroup>
+<col style="width: 70%" />
+<col style="width: 12%" />
+<col style="width: 8%" />
+<col style="width: 10%" />
+</colgroup>
+<thead>
+<tr>
+<th style="text-align: left;">Action</th>
+<th style="text-align: left;">Member</th>
+<th style="text-align: left;">Lead</th>
+<th style="text-align: left;">Admin</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: left;">View public projects</td>
+<td style="text-align: left;">yes</td>
+<td style="text-align: left;">yes</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">View assigned private projects</td>
+<td style="text-align: left;">yes</td>
+<td style="text-align: left;">yes</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">View other users’ private projects</td>
+<td style="text-align: left;">no</td>
+<td style="text-align: left;">no</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Create a project</td>
+<td style="text-align: left;">no</td>
+<td style="text-align: left;">yes</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">View build history and logs</td>
+<td style="text-align: left;">yes</td>
+<td style="text-align: left;">yes</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Start a build</td>
+<td style="text-align: left;">assigned (MEMBER)</td>
+<td style="text-align: left;">assigned</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Pin / unpin a build</td>
+<td style="text-align: left;">if project <code>LEAD</code></td>
+<td style="text-align: left;">assigned (LEAD)</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Comment on a build</td>
+<td style="text-align: left;">assigned</td>
+<td style="text-align: left;">assigned</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Edit a comment</td>
+<td style="text-align: left;">own, assigned</td>
+<td style="text-align: left;">own, assigned</td>
+<td style="text-align: left;">own</td>
+</tr>
+<tr>
+<td style="text-align: left;">Delete a comment</td>
+<td style="text-align: left;">own, assigned</td>
+<td style="text-align: left;">own; any assigned (LEAD)</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Create, edit and delete articles</td>
+<td style="text-align: left;">if allowed</td>
+<td style="text-align: left;">if allowed</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Cancel a build</td>
+<td style="text-align: left;">any in a project they lead</td>
+<td style="text-align: left;">own, or any in a project they lead</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Re-run a build</td>
+<td style="text-align: left;">assigned</td>
+<td style="text-align: left;">assigned</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Edit a project and manage its team</td>
+<td style="text-align: left;">if project <code>LEAD</code></td>
+<td style="text-align: left;">assigned (LEAD)</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Make a project public or private</td>
+<td style="text-align: left;">if project <code>LEAD</code></td>
+<td style="text-align: left;">assigned (LEAD)</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">View build reports</td>
+<td style="text-align: left;">no</td>
+<td style="text-align: left;">assigned (LEAD)</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Delete a project</td>
+<td style="text-align: left;">no</td>
+<td style="text-align: left;">no</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Use a Git credential reference</td>
+<td style="text-align: left;">no</td>
+<td style="text-align: left;">no</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Create a team</td>
+<td style="text-align: left;">no</td>
+<td style="text-align: left;">no</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Manage a team</td>
+<td style="text-align: left;">no</td>
+<td style="text-align: left;">team <code>LEAD</code></td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Set or clear a team token</td>
+<td style="text-align: left;">no</td>
+<td style="text-align: left;">team <code>LEAD</code></td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Manage build images</td>
+<td style="text-align: left;">no</td>
+<td style="text-align: left;">no</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Change branding</td>
+<td style="text-align: left;">no</td>
+<td style="text-align: left;">no</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">Change settings</td>
+<td style="text-align: left;">no</td>
+<td style="text-align: left;">no</td>
+<td style="text-align: left;">yes</td>
+</tr>
+<tr>
+<td style="text-align: left;">View the audit log</td>
+<td style="text-align: left;">no</td>
+<td style="text-align: left;">no</td>
+<td style="text-align: left;">yes</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>“Assigned” means the caller has a direct <code>projectmember</code>
+row or belongs to the project’s team; for Start a build any role
+(<code>MEMBER</code> or <code>LEAD</code>) suffices, while Pin / unpin,
+Cancel of others’ builds and project management require
+<code>LEAD</code>.</li>
+<li>In the Cancel row, the global realm <code>lead</code> role
+additionally allows cancelling your own requested builds regardless of
+project rows.</li>
+<li>“own” means builds requested by the caller themselves (while holding
+the global <code>lead</code> realm role); “any in their project” means
+any build in a project where the caller is project <code>LEAD</code>,
+regardless of who requested it.</li>
+<li>Everyone can read articles, also without signing in. Who may write
+them is set under Settings → General: admins only (the default), leads
+and admins, or all users.</li>
+<li>A realm <code>member</code> who holds a project <code>LEAD</code>
+row, directly or through the project’s team, has the same rights in that
+project as a lead.</li>
+<li>The address of a project or build that does not exist or is not
+visible to the user opens the home page instead (the public front page
+when not signed in), so a private project is not revealed; the same
+applies to any unknown address.</li>
+</ul>
+<p>The following chapters describe the application areas in more
+detail.</p>
+    <div class="doc-footer-nav">
+      <a class="prev" href="getting-started.html">Getting Started</a>
+      <a class="next" href="projects.html">Projects</a>
+    </div>
+  </main>
+</div>
+
+<footer class="doc-site-footer">
+  <span>EPL&nbsp;v2.0 · <a href="https://mnemosyne-systems.ai/" target="_blank">mnemosyne systems</a></span>
+  <span>Generated with pandoc from the <a href="https://github.com/mnemosyne-systems/cisys/tree/main/docs/manual/en" target="_blank">cisys manual</a></span>
+</footer>
+
+<script>
+  (function() {
+    var btn = document.getElementById('theme-toggle');
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('cisys-theme', t);
+      btn.querySelector('.icon-sun').style.display = t === 'dark' ? 'block' : 'none';
+      btn.querySelector('.icon-moon').style.display = t === 'light' ? 'block' : 'none';
+    }
+    applyTheme(localStorage.getItem('cisys-theme') || 'light');
+    btn.addEventListener('click', function() {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+  })();
+</script>
+</body>
+</html>

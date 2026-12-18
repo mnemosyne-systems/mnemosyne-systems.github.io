@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Projects — cisys</title>
+  <link rel="icon" href="../favicon.ico" />
+  <link rel="stylesheet" href="doc.css" />
+  <style>
+    .doc-content img { max-width: min(100%, 760px); height: auto; display: block; border: 1px solid var(--border); border-radius: 8px; margin: 1.5rem 0; }
+    .doc-content figure { margin: 1.5rem 0; }
+    .doc-content figcaption { font-size: 0.8rem; color: var(--text-3); margin-top: 0.5rem; }
+  </style>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('cisys-theme') || 'light');</script>
+</head>
+<body>
+
+<nav class="doc-nav">
+  <a class="doc-nav-logo" href="../index.html">
+    <img src="logo/logo-32.png" alt="" width="20" height="20" style="vertical-align:-5px;margin-right:.45rem" />CISYS
+  </a>
+  <ul class="doc-nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../features.html">Features</a></li>
+    <li><a href="introduction.html">Docs</a></li>
+    <li><a href="../releases.html">Releases</a></li>
+    <li><a href="https://mnemosyne-systems.ai/products/cisys/" target="_blank">Support</a></li>
+  </ul>
+  <div class="doc-nav-right">
+    <a href="https://github.com/mnemosyne-systems/cisys" target="_blank">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+      GitHub
+    </a>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+      <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</nav>
+
+<div class="doc-shell">
+  <aside class="doc-sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Overview</div>
+      <ul>
+        <li><a href="introduction.html">Introduction</a></li>
+        <li><a href="getting-started.html">Getting Started</a></li>
+        <li><a href="roles.html">Roles</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Projects &amp; Builds</div>
+      <ul>
+        <li><a href="projects.html" class="active">Projects</a></li>
+        <li><a href="builds.html">Builds</a></li>
+        <li><a href="workflows.html">Workflows</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Knowledge &amp; Reporting</div>
+      <ul>
+        <li><a href="reports.html">Reports</a></li>
+        <li><a href="articles.html">Articles</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Administration</div>
+      <ul>
+        <li><a href="users.html">Users</a></li>
+        <li><a href="branding.html">Branding</a></li>
+        <li><a href="security.html">Security</a></li>
+        <li><a href="audit.html">Audit Log</a></li>
+        <li><a href="installing.html">Installing</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Development</div>
+      <ul>
+        <li><a href="architecture.html">Architecture</a></li>
+        <li><a href="building.html">Building</a></li>
+      </ul>
+    </div>
+    <hr class="sidebar-divider" />
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">On this page</div>
+      <ul>
+      <li><a href="#projects" id="toc-projects">Projects</a>
+      <ul>
+      <li><a href="#visibility" id="toc-visibility">Visibility</a></li>
+      <li><a href="#public-project-page"
+      id="toc-public-project-page">Public project page</a></li>
+      <li><a href="#create-a-project" id="toc-create-a-project">Create a
+      project</a></li>
+      <li><a href="#webhooks" id="toc-webhooks">Webhooks</a></li>
+      <li><a href="#ownership" id="toc-ownership">Ownership</a></li>
+      <li><a href="#credentials"
+      id="toc-credentials">Credentials</a></li>
+      </ul></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="doc-content">
+<h1 id="projects">Projects</h1>
+<p>A <strong>project</strong> registers a Git repository with cisys so
+that it can be built.</p>
+<figure>
+<img src="images/projects-admin.png" style="width:100.0%"
+alt="Projects, Admin view" />
+<figcaption aria-hidden="true">Projects, Admin view</figcaption>
+</figure>
+<h2 id="visibility">Visibility</h2>
+<ul>
+<li><strong>Public</strong> projects are visible to every signed-in
+user.</li>
+<li><strong>Private</strong> projects are visible only to admins, direct
+project members, and members of the project’s team. Effective project
+roles combine the direct role and the team role by taking the higher
+one.</li>
+<li>Direct project members are assigned on the project’s settings page
+(<code>/&lt;name&gt;/settings</code>, <strong>Team</strong> tab); team
+members are managed under <strong>Users → Teams</strong>.</li>
+</ul>
+<p>The project’s <code>LEAD</code>s and admins switch a project between
+public and private on the <strong>General</strong> tab of its settings,
+in either direction. Making a project public clears its credential
+reference; an admin sets it again if the project becomes private once
+more. The private flag controls visibility of the project and its build
+logs inside cisys. It does not grant or restrict access to the Git
+repository itself.</p>
+<figure>
+<img src="images/projects-member.png" style="width:100.0%"
+alt="Projects, Member view" />
+<figcaption aria-hidden="true">Projects, Member view</figcaption>
+</figure>
+<h2 id="public-project-page">Public project page</h2>
+<p>Every public project has a page at <code>/&lt;name&gt;/</code>, for
+example <code>http://localhost:6173/cisys/</code>. It shows the
+repository branches in a panel on the left and the build history in a
+table on the right, newest first. Anonymous visitors can read it.</p>
+<p>Selecting a branch in the left panel filters the build history to
+that branch. The page starts on <code>main</code>, else
+<code>master</code>, else the first branch. Each build row shows a green
+thumbs up for a passing build, a red thumbs down for a failing build, a
+spinner while it runs, a clock while it is queued and a crossed circle
+when it was cancelled, followed by the build number, branch, commit,
+trigger, start time and duration. The page lists the project’s 50 newest
+builds.</p>
+<p>Selecting a build opens its own page at
+<code>/&lt;name&gt;/&lt;branch&gt;/build/&lt;id&gt;</code>, for example
+<code>http://localhost:6173/cisys/master/build/51</code>, with the build
+details and the full log. The <code>&lt;id&gt;</code> is the internal
+build ID, not the build number.</p>
+<p>The page has <strong>Builds</strong> and <strong>Commits</strong>
+tabs. <strong>Builds</strong> is the default. <strong>Commits</strong>
+lists the selected branch’s Git history, newest first, with the short
+commit ID, message, author, date and links to every build of that
+commit. Selecting a branch filters both tabs. Add
+<code>?tab=commits</code> to the project URL to open the Commits tab
+directly, for example
+<code>http://localhost:6173/cisys/?tab=commits</code>; after opening a
+build from that tab, the browser’s Back button returns to it.</p>
+<p>The history comes from cisys’s repository mirror rather than from a
+fresh repository read on every page view. When the mirror directory or
+the selected branch is absent, the tab shows the commits that cisys
+already has builds for and explains that full history is unavailable. A
+private project without a usable credential is never polled, so it uses
+that fallback too. cisys shows at most the newest 5000 commits; if the
+branch has older history, it says that the history was truncated only
+when a request reaches that limit, so a branch with exactly 5000 commits
+is complete. The list loads 50 commits at a time; <strong>Load older
+commits</strong> fetches the next page. If the mirror exists but cannot
+be read, the tab shows an error and a retry button.</p>
+<p>Private projects use the same page once you sign in as a direct
+member of the project, a member of its team or an administrator;
+everyone else is told the project does not exist. The branches panel
+reads the repository when the project has a usable credential — a team
+token or a credential reference (see <strong>Credentials</strong>
+below); without one it lists only the branches that already have
+builds.</p>
+<h2 id="create-a-project">Create a project</h2>
+<p>Leads and admins can create projects. Enter</p>
+<ul>
+<li><strong>Name</strong>: up to 100 letters, digits, <code>.</code>,
+<code>_</code> and <code>-</code>, starting with a letter or digit, for
+example <code>my-project</code>. The name is the project’s URL,
+<code>/&lt;name&gt;/</code>. <code>manual</code>, <code>articles</code>,
+<code>home</code>, <code>projects</code>, <code>images</code>,
+<code>users</code>, <code>reports</code>, <code>settings</code>,
+<code>profile</code>, <code>audit</code> and <code>queue</code> are
+reserved for the application’s own pages</li>
+<li><strong>Repository URL</strong>: an HTTPS URL without embedded
+credentials, up to 2048 characters</li>
+<li><strong>Private</strong>: whether the project is private</li>
+<li><strong>Team</strong>: optional. The project is attached to a
+reusable team, and the creator must be a <code>LEAD</code> of that team
+unless they are an administrator</li>
+<li><strong>Credential reference</strong>: admins only, and only for
+private projects. The name of an environment variable that holds a
+read-only token for the repository, for example
+<code>CISYS_GIT_PROJECT</code>. The token itself is never entered here
+or stored in the database.</li>
+</ul>
+<p>The project credential is used for branch discovery, the poller’s
+mirror fetches, automatic builds, and manual or rerun builds that do not
+supply a per-build credential. When the project belongs to a team with a
+stored token, that token takes precedence over the environment
+reference; see <strong>Credentials</strong> below. The Commits tab reads
+the local mirror and does not resolve the credential itself. An admin
+can name another reference for one build through the API
+(<code>POST /api/projects/{id}/builds</code> with
+<code>credentialRef</code>). See <strong>Private Git
+repositories</strong> in the <strong>Builds</strong> chapter for a
+worked example. An admin can change or clear the project credential
+later on the project’s settings page
+(<code>PUT /api/projects/{id}</code>) or directly through
+<code>PUT /api/projects/{id}/credential</code>. When a lead changes the
+repository URL, the credential is cleared, so it is never sent to a new
+host; an admin must set it again for the new repository. The same change
+deletes the project’s secrets and drops its branch and pull request
+state and its cache. For a private project whose team has a stored
+token, a lead must also be a <code>LEAD</code> of that team to change
+the URL.</p>
+<p>Admins and the project’s <code>LEAD</code>s, directly or through its
+team, can open its settings page with the pencil button in the
+repositories list. <strong>Save changes</strong> and <strong>Discard
+changes</strong> appear while the current tab has unsaved changes;
+saving the <strong>General</strong> tab returns to the project page,
+other tabs stay open, and Discard restores the tab. Leaving with unsaved
+changes asks for confirmation. Saving keeps queued and running builds on
+the repository URL, branch, image, command and credential they started
+with; the change affects new page views and new builds. The
+<strong>General</strong> tab changes the name, URL, visibility, optional
+team and <strong>Cache</strong> and, for admins only, the
+<code>credentialRef</code>; a public project also offers <strong>Copy
+badge Markdown</strong>. The <strong>Team</strong> tab manages direct
+project members and is separate from the reusable teams under
+<strong>Users → Teams</strong>. The <strong>Secrets</strong>,
+<strong>Webhooks</strong> and, while scheduled builds are on,
+<strong>Schedules</strong> tabs are described below and in
+<strong>Builds</strong> and <strong>Workflows</strong>.</p>
+<p>Project names are unique regardless of case and repository URLs are
+unique; a clash answers <code>409</code>. A <code>credentialRef</code>
+must match <code>CISYS_GIT_[A-Z0-9_]{1,80}</code>. Only admins delete a
+project, with the trash button in the repositories list; that answers
+<code>409</code> while one of its builds is queued or running, and
+removes its branches, pull requests, schedules, secrets, cache and
+mirror.</p>
+<p><strong>Cache</strong> keeps the directory
+<code>$HOME/.cisys/&lt;project name&gt;</code> from one build to the
+next, for example for a local Maven repository
+(<code>mvn -Dmaven.repo.local=$HOME/.cisys/my-project/m2 package</code>).
+A build copies the stored cache there before the first step. After a
+build whose steps all passed, that directory replaces the stored cache;
+pull request builds use the cache but never save it. The cache is kept
+on the server under <code>cisys.cache.dir</code> by project id, so
+renaming the project keeps it; changing the repository URL or deleting
+the project removes it. A cache larger than
+<code>cisys.cache.max-mib</code> (default 2048) is not saved, and the
+build log says so. The project name must follow the rule above.</p>
+<p>Projects created before this naming rule keep working. An
+administrator can rename one in the database; its builds follow, because
+they reference the project’s id:</p>
+<div class="sourceCode" id="cb1"><pre
+class="sourceCode sql"><code class="sourceCode sql"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="kw">UPDATE</span> project <span class="kw">SET</span> name <span class="op">=</span> <span class="st">&#39;new-name&#39;</span> <span class="kw">WHERE</span> name <span class="op">=</span> <span class="st">&#39;old name&#39;</span>;</span></code></pre></div>
+<p>The repository must be on an allowed host and must not resolve to a
+loopback, private, link-local or metadata address. By default only
+<code>github.com</code> and <code>gitlab.com</code> on port 443 are
+allowed; the backend settings <code>cisys.git.allowed-hosts</code>,
+<code>cisys.git.allowed-ports</code> and
+<code>cisys.git.allowed-networks</code> extend that list. A local server
+with a self-signed certificate can be named in
+<code>cisys.git.insecure-tls-hosts</code>; adding its certificate to the
+JVM truststore is preferred.</p>
+<h2 id="webhooks">Webhooks</h2>
+<p>A project <code>LEAD</code> or an administrator adds webhooks on the
+project’s settings page (Webhooks tab), at most 10 per project. Each
+webhook receives a JSON <code>POST</code> for the events it is
+subscribed to:</p>
+<ul>
+<li><strong>Finished</strong> — every passed or failed build
+(<code>build.passed</code>, <code>build.failed</code> or
+<code>build.fixed</code>).</li>
+<li><strong>Failed</strong> — a failed build
+(<code>build.failed</code>).</li>
+<li><strong>Fixed</strong> — a passed build whose previous finished
+build on the same branch, or of the same pull request, failed
+(<code>build.fixed</code>).</li>
+</ul>
+<p>Cancelled builds send nothing. A build sends at most one request per
+webhook, with the most specific event. A build that was running when the
+server restarted is marked failed and sends <code>build.failed</code>
+with <code>"reason": "server_restart"</code>; otherwise
+<code>reason</code> is <code>null</code>.</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode json"><code class="sourceCode json"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="fu">{</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;event&quot;</span><span class="fu">:</span> <span class="st">&quot;build.fixed&quot;</span><span class="fu">,</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;delivery&quot;</span><span class="fu">:</span> <span class="dv">1201</span><span class="fu">,</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;reason&quot;</span><span class="fu">:</span> <span class="kw">null</span><span class="fu">,</span></span>
+<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;project&quot;</span><span class="fu">:</span> <span class="fu">{</span> <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="dv">51</span><span class="fu">,</span> <span class="dt">&quot;name&quot;</span><span class="fu">:</span> <span class="st">&quot;my-project&quot;</span> <span class="fu">},</span></span>
+<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>  <span class="dt">&quot;build&quot;</span><span class="fu">:</span> <span class="fu">{</span></span>
+<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;id&quot;</span><span class="fu">:</span> <span class="dv">3401</span><span class="fu">,</span> <span class="dt">&quot;number&quot;</span><span class="fu">:</span> <span class="dv">42</span><span class="fu">,</span> <span class="dt">&quot;status&quot;</span><span class="fu">:</span> <span class="st">&quot;PASSED&quot;</span><span class="fu">,</span> <span class="dt">&quot;trigger&quot;</span><span class="fu">:</span> <span class="st">&quot;POLL&quot;</span><span class="fu">,</span></span>
+<span id="cb2-8"><a href="#cb2-8" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;branch&quot;</span><span class="fu">:</span> <span class="st">&quot;main&quot;</span><span class="fu">,</span> <span class="dt">&quot;revision&quot;</span><span class="fu">:</span> <span class="st">&quot;4f2c…&quot;</span><span class="fu">,</span> <span class="dt">&quot;pullRequest&quot;</span><span class="fu">:</span> <span class="kw">null</span><span class="fu">,</span> <span class="dt">&quot;exitCode&quot;</span><span class="fu">:</span> <span class="dv">0</span><span class="fu">,</span></span>
+<span id="cb2-9"><a href="#cb2-9" aria-hidden="true" tabindex="-1"></a>    <span class="dt">&quot;startedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-11-27T10:00:00Z&quot;</span><span class="fu">,</span> <span class="dt">&quot;finishedAt&quot;</span><span class="fu">:</span> <span class="st">&quot;2026-11-27T10:03:12Z&quot;</span></span>
+<span id="cb2-10"><a href="#cb2-10" aria-hidden="true" tabindex="-1"></a>  <span class="fu">}</span></span>
+<span id="cb2-11"><a href="#cb2-11" aria-hidden="true" tabindex="-1"></a><span class="fu">}</span></span></code></pre></div>
+<p>Every request carries <code>X-Cisys-Event</code>,
+<code>X-Cisys-Delivery</code>, <code>X-Cisys-Timestamp</code> (Unix
+seconds) and <code>X-Cisys-Signature: sha256=&lt;hex&gt;</code>, the
+HMAC-SHA256 of <code>&lt;timestamp&gt;.&lt;body&gt;</code> keyed with
+the webhook’s secret. The secret is shown once, when the webhook is
+created or its secret is rotated. It is stored encrypted, so webhooks
+need the master key file (see <strong>Master key</strong> in the
+<strong>Security</strong> chapter), the same key that protects team
+tokens; without it a webhook cannot be added or rotated, and deliveries
+fail with an error until the key is restored. A receiver should
+recompute the signature, compare it in constant time and reject old
+timestamps.</p>
+<p>Any <code>2xx</code> answer counts as delivered. Other answers and
+network errors are retried after 30 seconds, 2, 8 and 32 minutes, five
+attempts in all; a <code>3xx</code> (redirects are not followed) and a
+<code>4xx</code> other than <code>408</code> and <code>429</code> are
+not retried. Each attempt must finish within 20 seconds, and up to four
+are sent at once, so a slow endpoint does not delay the others.
+Deliveries never change a build’s result, and the tab lists the latest
+50 of them. Finished deliveries are kept for 30 days or until their
+build is deleted.</p>
+<p>The URL must use HTTPS on an allowed port
+(<code>cisys.webhooks.allowed-ports</code>, default 443) and must not
+resolve to a loopback, private, link-local or metadata address. It is
+checked when it is saved and again before every attempt, and the request
+goes to the address that check approved. Any public host is allowed
+unless <code>cisys.webhooks.allowed-hosts</code> lists hosts;
+<code>cisys.webhooks.allowed-networks</code> allows private CIDR ranges
+on purpose. The URL is shown only as <code>https://host/…</code>,
+because paths often carry a token.</p>
+<h2 id="ownership">Ownership</h2>
+<p>Two different things are recorded per project:</p>
+<ul>
+<li><code>owner_subject</code> — the Keycloak subject of the user who
+created the project. It is written once at creation and <strong>never
+changes afterwards</strong>, not even when the project’s membership or
+team changes. It identifies the original creator and is useful as a
+marker of who started the project (for example, for audit). It is not
+used to drive current authorization, and it does not follow an
+administrator who promotes other users to <code>LEAD</code>.</li>
+<li><code>projectmember</code> rows — one row per (project, user),
+holding <code>MEMBER</code> or <code>LEAD</code>. These rows decide what
+a user can do directly in the project: <code>MEMBER</code> can view,
+start and re-run builds and comment on them; <code>LEAD</code> can also
+edit the project, pin, unpin and cancel its builds, and manage its team,
+secrets, webhooks and schedules. The credential stays with admins. When
+the project is attached to a reusable team, that team’s members also act
+on the project with their team role, and the effective role is the
+higher of the direct and team roles.</li>
+</ul>
+<p>The creator is automatically assigned a <code>LEAD</code> membership
+at project creation. A project can have more than one <code>LEAD</code>.
+A project always keeps at least one direct <code>LEAD</code>; the system
+refuses to remove or demote the last direct <code>LEAD</code> and
+reports an <code>HTTP 409 Conflict</code> — even for an administrator. A
+project <code>LEAD</code> (including the creator themselves, and another
+<code>LEAD</code>) cannot remove the creator or demote them out of
+<code>LEAD</code> while they remain <code>LEAD</code>; that is reserved
+for administrators. Once an administrator has demoted the creator to
+<code>MEMBER</code>, the creator is no longer protected and the normal
+team rules apply; <code>owner_subject</code> is left untouched either
+way.</p>
+<p>Changing a project’s team requires the project creator or a direct
+project <code>LEAD</code> to also be a <code>LEAD</code> of the target
+team; administrators bypass this requirement. Clearing the team requires
+only the creator or a direct project <code>LEAD</code>. For a user who
+is <code>LEAD</code> only through the team, the <strong>Team</strong>
+field on the General tab is disabled, with a note saying who can change
+it. The target-team requirement prevents a project lead from making
+builds use a token controlled by a team they do not lead. Deleting a
+reusable team detaches it from its projects; direct project members and
+their roles remain.</p>
+<p>Databases created before direct project membership was introduced do
+not carry any membership rows over: <code>R__schema.sql</code> repairs
+nothing, so direct project membership is absent for existing projects.
+Upgrading such a database requires <code>make reset</code>, which
+deletes the local PostgreSQL and Keycloak data volumes, including
+projects, builds and users. Databases created after that change are not
+affected, and not every future upgrade requires a reset. The reusable
+Teams feature needs no reset: <code>R__schema.sql</code> adds its tables
+and the project’s <code>teamid</code> column to existing databases.</p>
+<h2 id="credentials">Credentials</h2>
+<p>Private repository access uses the following resolution order:</p>
+<ol type="1">
+<li>An administrator-supplied per-build <code>credentialRef</code>.</li>
+<li>The encrypted token stored on the project’s team.</li>
+<li>The admin-only project <code>credentialRef</code>, which names a
+<code>CISYS_GIT_*</code> environment variable.</li>
+</ol>
+<p>Only private projects resolve a credential. A public project never
+uses its team’s token; making a project public clears its
+<code>credentialRef</code>, and the team token is ignored until the
+project is private again.</p>
+<p>The team token is managed at <code>/api/teams/{id}/token</code> or in
+<strong>Users → Teams</strong>. It is write-only, encrypted with
+AES-256-GCM using a key derived from the master key file and the team id
+as additional authenticated data, and is never returned. A token must be
+non-blank and at most 4096 characters. An optional private project id
+lets the server validate the token with <code>ls-remote</code> through
+the repository URL validator, allowlist and resolver before saving it.
+Without that id, the token is stored without repository validation.</p>
+<p>Pull request builds receive no credential. A build queued with the
+team-token sentinel <code>@team-secret:&lt;teamId&gt;</code> fails
+closed if the project’s repository URL or team changes before it runs. A
+build queued without a credential reference resolves the project’s
+current team token while the repository URL matches the one it was
+queued with, so a team change can supply a different token to such a
+build.</p>
+    <div class="doc-footer-nav">
+      <a class="prev" href="roles.html">Roles</a>
+      <a class="next" href="builds.html">Builds</a>
+    </div>
+  </main>
+</div>
+
+<footer class="doc-site-footer">
+  <span>EPL&nbsp;v2.0 · <a href="https://mnemosyne-systems.ai/" target="_blank">mnemosyne systems</a></span>
+  <span>Generated with pandoc from the <a href="https://github.com/mnemosyne-systems/cisys/tree/main/docs/manual/en" target="_blank">cisys manual</a></span>
+</footer>
+
+<script>
+  (function() {
+    var btn = document.getElementById('theme-toggle');
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('cisys-theme', t);
+      btn.querySelector('.icon-sun').style.display = t === 'dark' ? 'block' : 'none';
+      btn.querySelector('.icon-moon').style.display = t === 'light' ? 'block' : 'none';
+    }
+    applyTheme(localStorage.getItem('cisys-theme') || 'light');
+    btn.addEventListener('click', function() {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+  })();
+</script>
+</body>
+</html>

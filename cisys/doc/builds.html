@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Builds — cisys</title>
+  <link rel="icon" href="../favicon.ico" />
+  <link rel="stylesheet" href="doc.css" />
+  <style>
+    .doc-content img { max-width: min(100%, 760px); height: auto; display: block; border: 1px solid var(--border); border-radius: 8px; margin: 1.5rem 0; }
+    .doc-content figure { margin: 1.5rem 0; }
+    .doc-content figcaption { font-size: 0.8rem; color: var(--text-3); margin-top: 0.5rem; }
+  </style>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('cisys-theme') || 'light');</script>
+</head>
+<body>
+
+<nav class="doc-nav">
+  <a class="doc-nav-logo" href="../index.html">
+    <img src="logo/logo-32.png" alt="" width="20" height="20" style="vertical-align:-5px;margin-right:.45rem" />CISYS
+  </a>
+  <ul class="doc-nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../features.html">Features</a></li>
+    <li><a href="introduction.html">Docs</a></li>
+    <li><a href="../releases.html">Releases</a></li>
+    <li><a href="https://mnemosyne-systems.ai/products/cisys/" target="_blank">Support</a></li>
+  </ul>
+  <div class="doc-nav-right">
+    <a href="https://github.com/mnemosyne-systems/cisys" target="_blank">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+      GitHub
+    </a>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+      <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</nav>
+
+<div class="doc-shell">
+  <aside class="doc-sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Overview</div>
+      <ul>
+        <li><a href="introduction.html">Introduction</a></li>
+        <li><a href="getting-started.html">Getting Started</a></li>
+        <li><a href="roles.html">Roles</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Projects &amp; Builds</div>
+      <ul>
+        <li><a href="projects.html">Projects</a></li>
+        <li><a href="builds.html" class="active">Builds</a></li>
+        <li><a href="workflows.html">Workflows</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Knowledge &amp; Reporting</div>
+      <ul>
+        <li><a href="reports.html">Reports</a></li>
+        <li><a href="articles.html">Articles</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Administration</div>
+      <ul>
+        <li><a href="users.html">Users</a></li>
+        <li><a href="branding.html">Branding</a></li>
+        <li><a href="security.html">Security</a></li>
+        <li><a href="audit.html">Audit Log</a></li>
+        <li><a href="installing.html">Installing</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Development</div>
+      <ul>
+        <li><a href="architecture.html">Architecture</a></li>
+        <li><a href="building.html">Building</a></li>
+      </ul>
+    </div>
+    <hr class="sidebar-divider" />
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">On this page</div>
+      <ul>
+      <li><a href="#builds" id="toc-builds">Builds</a>
+      <ul>
+      <li><a href="#start-a-build" id="toc-start-a-build">Start a
+      build</a></li>
+      <li><a href="#how-a-build-runs" id="toc-how-a-build-runs">How a
+      build runs</a></li>
+      <li><a href="#cancel-a-build" id="toc-cancel-a-build">Cancel a
+      build</a></li>
+      <li><a href="#build-queue" id="toc-build-queue">Build
+      queue</a></li>
+      <li><a href="#re-run-a-build" id="toc-re-run-a-build">Re-run a
+      build</a></li>
+      <li><a href="#automatic-builds"
+      id="toc-automatic-builds">Automatic builds</a></li>
+      <li><a href="#scheduled-builds"
+      id="toc-scheduled-builds">Scheduled builds</a></li>
+      <li><a href="#pull-request-builds"
+      id="toc-pull-request-builds">Pull request builds</a></li>
+      <li><a href="#workflow-file" id="toc-workflow-file">Workflow
+      file</a></li>
+      <li><a href="#what-a-build-records"
+      id="toc-what-a-build-records">What a build records</a></li>
+      <li><a href="#build-logs" id="toc-build-logs">Build logs</a></li>
+      <li><a href="#pinned-builds" id="toc-pinned-builds">Pinned
+      builds</a></li>
+      <li><a href="#comments" id="toc-comments">Comments</a></li>
+      <li><a href="#email-notifications"
+      id="toc-email-notifications">Email notifications</a></li>
+      <li><a href="#build-retention" id="toc-build-retention">Build
+      retention</a></li>
+      <li><a href="#repository-urls" id="toc-repository-urls">Repository
+      URLs</a></li>
+      <li><a href="#private-git-repositories"
+      id="toc-private-git-repositories">Private Git repositories</a>
+      <ul>
+      <li><a href="#example-a-private-github-repository"
+      id="toc-example-a-private-github-repository">Example: a private
+      GitHub repository</a></li>
+      </ul></li>
+      <li><a href="#images" id="toc-images">Images</a></li>
+      <li><a href="#container-runtime"
+      id="toc-container-runtime">Container runtime</a></li>
+      <li><a href="#verification-status"
+      id="toc-verification-status">Verification status</a></li>
+      </ul></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="doc-content">
+<h1 id="builds">Builds</h1>
+<p>A <strong>build</strong> runs a branch’s workflow,
+<code>.cisys/workflows/ci.yml</code>, by building a container image from
+it on the backend host. The <strong>Workflows</strong> chapter describes
+the file and the image build.</p>
+<figure>
+<img src="images/builds.png" style="width:100.0%"
+alt="A project page with its builds" />
+<figcaption aria-hidden="true">A project page with its
+builds</figcaption>
+</figure>
+<h2 id="start-a-build">Start a build</h2>
+<p>Project members and admins select <strong>Build</strong> next to a
+branch on a project page. That runs the branch’s workflow. A build of a
+private project uses the resolved team or environment credential when
+one exists; see <strong>Private Git repositories</strong> below.</p>
+<p>An admin can also turn on <strong>Automatic builds</strong> under
+<strong>Settings</strong> → <strong>Builds</strong>. A timer then looks
+for new commits on the project’s watched branches and starts a build for
+each; see <strong>Automatic builds</strong> below. Automatic builds are
+on by default, for the whole instance, and are only for repositories you
+trust.</p>
+<p>Members can view build history and logs for projects they can access
+directly or through the project’s team. Private projects and their logs
+are otherwise hidden with <code>404</code>. A project page lists its 50
+newest builds, and a queued or running build page refreshes its status
+every five seconds; the log itself updates with
+<strong>Refresh</strong>. Reports a workflow asks for are tabs on the
+build page, see <strong>Workflows</strong>.</p>
+<h2 id="how-a-build-runs">How a build runs</h2>
+<ol type="1">
+<li>The branch is fetched afresh with JGit at depth 1, so a force push
+is reflected in the next build, and its commit ID is recorded. An
+automatic, pull request or scheduled build checks out the exact commit
+it was queued for from the project’s local mirror, not the branch tip.
+When an admin turns on <strong>Manual builds</strong> → <strong>Check
+out from the repository mirror</strong> under <strong>Settings</strong>
+→ <strong>Builds</strong> (off by default), manual builds and re-runs
+also fetch into the mirror and check out from it, falling back to a
+direct fetch if the mirror fetch fails. If that commit is gone, the
+build fails rather than falling back to the branch tip; if the mirror
+directory itself is gone, the build fetches the exact commit from the
+project’s repository instead. The checkout must stay within the size and
+file limits.</li>
+<li>The branch’s <code>.cisys/workflows/ci.yml</code> is read and stored
+with the build, then validated. A branch without the file, an invalid
+file, or a <code>container</code> image that is not on the build host or
+that an admin has not allowed on the <strong>Images</strong> page fails
+the build with a message in the log.</li>
+<li>The workflow becomes a Containerfile. The image installs
+<code>git</code>, <code>make</code>, <code>podman</code> and
+<code>podman-compose</code> if they are missing and the workflow’s
+<code>dependencies</code>, copies the checkout from step 1, and runs the
+steps as <code>65534:65534</code> without network. When admins allow
+hosts under <strong>Settings</strong> → <strong>Network</strong>, steps
+reach those hosts over HTTPS through the egress proxy and nothing else
+(Podman only). Podman builds with <code>no-new-privileges</code> and no
+layer cache. Docker uses its legacy builder, which honors the resource
+limits that BuildKit ignores: it first builds an image with the tools
+and dependencies, then builds the steps from that image with network
+off. See <strong>Workflows</strong>.</li>
+<li>The status is <code>PASSED</code> when the image build succeeds,
+otherwise <code>FAILED</code> with the exit code of the failing step. A
+build that exceeds the timeout is stopped and marked
+<code>FAILED</code>, with no exit code and the timeout in the log.</li>
+<li>After every build, also a failed, cancelled or timed-out one, the
+runner removes what the build left on the host: its image, the builder’s
+containers with the files the steps wrote, and its tag of the base
+image. With Podman on systemd, each build’s processes run in a systemd
+slice of their own, <code>cisys-build-&lt;id&gt;.slice</code>; stopping
+the slice ends the processes of a stopped build, which Podman would
+otherwise leave running. When the server starts, it removes what a
+previous run left behind. The last step deletes the files the steps
+wrote before the builder saves its layer, so a large build does not fill
+the builder’s temporary directory (<code>/var/tmp</code> by
+default).</li>
+</ol>
+<p>Build containers are limited to <code>BUILD_MAX_MEMORY_MIB</code>
+(<code>cisys.build.max-memory-mib</code>, default 1024) MiB of memory,
+<code>BUILD_MAX_CPUS</code> (<code>cisys.build.max-cpus</code>, default
+1) CPU cores and <code>BUILD_MAX_PIDS</code>
+(<code>cisys.build.max-pids</code>, default 512) processes. All three
+must be positive. Admins can change them under <strong>Settings</strong>
+→ <strong>Performance</strong> (64–65536 MiB, 1–16 cores, 16–32768
+processes); saved values replace the configured ones for new builds. The
+process limit uses <code>ulimit nproc</code>, so it caps the processes
+of the unprivileged build user rather than every process in a
+cgroup.</p>
+<p>Build requests are stored as <code>QUEUED</code> and claimed in
+request order. Each accepted request gets the next build number of its
+project, starting at #1; numbers are not reused after builds are
+deleted. By default one build runs at a time. Set
+<code>BUILD_CONCURRENCY</code> (<code>cisys.build.concurrency</code>) to
+change the number of concurrent builds and
+<code>BUILD_QUEUE_LIMIT</code> (<code>cisys.build.queue-limit</code>,
+default 100) to limit waiting requests. Both limits must be positive.
+The image build of one build may take <code>BUILD_TIMEOUT_MINUTES</code>
+(<code>cisys.build.timeout-minutes</code>, default 10) minutes, which
+must be positive. Admins can change all three under
+<strong>Settings</strong> → <strong>Builds</strong> (1–16 concurrent
+builds, 1–1000 queued builds, a timeout of 1–1440 minutes); saved values
+replace the configured ones, and a new timeout applies to builds that
+start after it is saved. A full queue returns HTTP 429 with a clear
+error. Requests keep their repository URL, branch and credential
+reference. An environment credential is read when execution begins. A
+team’s stored token is also resolved at execution time, so rotation
+affects queued builds only when the captured repository URL still
+matches. If the project URL changed after a build was queued, that build
+fails closed instead of sending the current team token to the queued
+URL. Clearing the team token makes a queued build use the configured
+environment reference, or fail if none exists.</p>
+<p>The artifacts of one build are limited to
+<code>BUILD_ARTIFACTS_MAX_MIB</code>
+(<code>cisys.build.artifacts.max-mib</code>, default 100) MiB and
+<code>BUILD_ARTIFACTS_MAX_FILES</code>
+(<code>cisys.build.artifacts.max-files</code>, default 1000) files.
+Admins can change both under <strong>Settings</strong> →
+<strong>General</strong> (1–10240 MiB, 1–100000 files). See
+<strong>Artifacts</strong> in the <strong>Workflows</strong>
+chapter.</p>
+<p>A checkout is limited to <code>BUILD_MAX_CHECKOUT_MIB</code>
+(<code>cisys.build.max-checkout-mib</code>, default 1024) MiB and
+<code>BUILD_MAX_CHECKOUT_FILES</code>
+(<code>cisys.build.max-checkout-files</code>, default 100000) files.
+Both limits must be positive. Admins can change both under
+<strong>Settings</strong> → <strong>Checkout</strong> (1–102400 MiB,
+1–1000000 files); saved values replace the configured ones. The fetched
+data is checked during the fetch, the files are measured as they will be
+written, after line ending conversion such as <code>eol=crlf</code> in
+<code>.gitattributes</code>, before checkout, and the working tree is
+measured again after checkout. The image copies this checkout and does
+not fetch the branch again. A repository over a limit fails the build
+with
+<code>Build failed: Repository checkout exceeds the limit of N MiB</code>
+(or <code>N files</code>) in the log, and the checkout directory is
+removed.</p>
+<p>If saving a completed result fails, the runner retains it in memory
+and retries on each dispatcher tick without rerunning the build. Its
+slot stays reserved until the result is saved.</p>
+<p>On restart, interrupted <code>RUNNING</code> builds become
+<code>FAILED</code>, or <code>CANCELLED</code> when a cancellation was
+requested, and retain their partial logs. <code>QUEUED</code> builds
+remain queued and run when a slot is available. Startup also removes
+leftover <code>cisys-build-*</code> containers and images and
+<code>cisys-*</code> checkout directories from an unclean stop; a
+cleanup failure is logged and does not stop startup. Queued and running
+builds are protected from retention cleanup and prevent project
+deletion. This runner supports one backend instance; startup recovery
+assumes the previous instance has stopped.</p>
+<h2 id="cancel-a-build">Cancel a build</h2>
+<p>Admins, the project’s <code>LEAD</code>s (directly or through its
+team), and whoever started the build if they hold the <code>lead</code>
+role can cancel it while it is <code>QUEUED</code> or
+<code>RUNNING</code> with the cancel button on its build page. A queued
+build becomes <code>CANCELLED</code> at once and never runs. For a
+running build, the runner stops the fetch or the image build within
+about a second, forcibly after ten more seconds, removes the image and
+records <code>CANCELLED</code> with <code>Build cancelled</code> at the
+end of the log. A cancellation that arrives while the build is finishing
+still wins. Cancelling a finished build returns HTTP 409.</p>
+<h2 id="build-queue">Build queue</h2>
+<p>Admins see every running and queued build of all projects with the
+<strong>Queue</strong> tile on their home page, on the <strong>Build
+queue</strong> page: the position in the claim order, the project and
+build number, the branch, the trigger, who requested it, and how long it
+has waited or run. The page refreshes every five seconds.
+<strong>Cancel</strong> cancels one build like its build page does.
+<strong>Cancel all queued for project</strong> cancels that project’s
+queued builds in one step and leaves its running build alone; each
+cancelled build is recorded as its own <code>build.cancel</code> audit
+event with <code>bulk</code> set.</p>
+<h2 id="re-run-a-build">Re-run a build</h2>
+<p>Project members and admins can run a finished build again with the
+re-run button on its build page. The new build is a manual build of the
+same branch and commit, with the project’s current resolved credential,
+and the page opens it. The rerun snapshots the credential like a new
+build: the team’s stored token when one is set, otherwise the
+environment reference. The branch’s newer commits are not built.
+Re-running returns HTTP 409 for a build that is still queued or running,
+a pull request build, a build that never recorded a commit, and a build
+of a repository URL the project no longer uses. When the commit is no
+longer reachable on the branch, the new build fails at checkout.</p>
+<p>A build that passed or failed is marked with inconsistent results
+when another build of the same commit on the same branch got the
+opposite result. The marker shows in the build list and on the build
+page; the cause can be the tests or something outside the commit, such
+as a credential or an image.</p>
+<h2 id="automatic-builds">Automatic builds</h2>
+<p><strong>Automatic builds</strong> are one global setting for the
+whole instance, not a per-project option; only an admin can change them.
+They are on by default. cisys then polls each project’s repository on a
+timer with plain Git and queues a build for a new commit. It needs no
+push hook and no provider API, so GitHub, GitLab, self-hosted and
+private repositories all work the same way, and no provider needs to
+reach cisys.</p>
+<p>The settings are global:</p>
+<ul>
+<li><strong>Automatic builds</strong>: on or off.</li>
+<li><strong>Granularity</strong>: <strong>One build per commit</strong>
+(default) queues every new commit, oldest first; <strong>Tip
+only</strong> queues just the branch tip when it moves.</li>
+<li><strong>Branches</strong>: <strong>All branches with
+<code>.cisys/workflows/ci.yml</code></strong> (default) or <strong>main
+or master only</strong>. In both cases a branch is watched only when its
+tip has the workflow file; a commit whose tree has no workflow file is
+skipped but does not stop the branch.</li>
+<li><strong>Poll interval (seconds)</strong>: how often the timer
+checks; the default comes from <code>cisys.poll.every</code>
+(<code>POLL_EVERY</code>, default 60 s), from 5 to 86400 seconds.</li>
+</ul>
+<p>The first time a branch is seen, its tip is recorded but nothing is
+built, so turning automatic builds on never builds a repository’s
+history. (A branch whose tip has no workflow file has no cursor either,
+so the commit that adds the file is a first sighting: it is seeded, not
+built.) Afterwards only the commits that appeared since the last time
+cisys looked are queued. A commit already built by the poller, or
+covered by a pull request build, is skipped whatever its status and
+whatever branch reaches it. A manual build, whatever its status, never
+stops the poller, so a manual build may share a commit.</p>
+<p>All detection uses the project’s own bare mirror, a fetch of every
+branch with forced refs and no garbage collection, so a commit a queued
+build still needs stays readable even after it leaves the remote. The
+poller and the runner support one backend instance, and
+<code>cisys.poll.mirror-dir</code> must be on that instance’s local
+storage, not on storage shared by several instances. The mirror lives
+under <code>cisys.poll.mirror-dir</code> (<code>POLL_MIRROR_DIR</code>,
+default <code>~/.cisys/mirrors</code>), outside the temporary checkout
+directory, and is removed when the project is deleted or when automatic
+builds, pull request builds and mirror checkout for manual builds are
+all off. Its size is limited per project by
+<code>cisys.poll.mirror-max-mib</code>
+(<code>POLL_MIRROR_MAX_MIB</code>, default 4096; <code>0</code> turns
+the limit off); exceeding the limit stops that project’s polling until
+the mirror is cleaned up. Private projects use the resolved project
+credential for polling.</p>
+<p>The last-seen commit of a branch moves only after a commit was queued
+or found to have been built, so a full build queue slows polling down
+instead of losing commits: the branch is retried on the next tick. A
+project that cannot be fetched (bad URL, host rule, authentication,
+network) is logged once and retried later, and one failing project never
+stops the tick. The build page shows <strong>Poll</strong> as the
+trigger.</p>
+<p>Turning automatic builds off deletes every last-seen cursor, so that
+nothing is built for what happened while it was off. Mirrors are deleted
+too when pull request builds and mirror checkout for manual builds are
+also off. If a project has a queued or running build, its mirror is kept
+until that build finishes, because the build reads its commits from the
+mirror at run time.</p>
+<p>Repository URLs use the same rules as manual builds (HTTPS, allowed
+hosts and ports). Automatic builds execute the repository’s code in a
+container on the backend host; enable them only for repositories you
+trust.</p>
+<h2 id="scheduled-builds">Scheduled builds</h2>
+<p><strong>Scheduled builds</strong> are off by default. An admin turns
+them on under <strong>Settings</strong> → <strong>Builds</strong>; they
+work whether or not automatic builds and pull request builds are on.
+While they are on, project LEADs and admins add, edit, pause, resume and
+delete schedules on the <strong>Schedules</strong> tab of the project’s
+settings. A schedule names a branch, a standard five-field cron
+expression (<code>minute hour day-of-month month day-of-week</code>, for
+example <code>0 2 * * *</code> for nightly at 02:00) and a time zone
+(default UTC), and records who created it; the tab shows each schedule’s
+next run.</p>
+<p>Turning scheduled builds off keeps every schedule but queues nothing,
+and refuses new, changed, paused or resumed schedules. The
+<strong>Schedules</strong> tab stays only for a project that still has
+schedules, and there they can only be removed. Turning them back on
+initializes each schedule’s last-fired timestamp and next run from then,
+so nothing runs for the times that passed while they were off.
+Individual schedules can also be paused and resumed without removing
+them; creating or resuming a schedule initializes its last-fired
+timestamp to now so it does not fire in the current minute.</p>
+<p>When an enabled schedule’s slot falls within the current tick window
+(<code>cisys.schedule.tick</code>, default 30 seconds) and has not
+already fired, cisys fetches the project’s mirror and queues the
+branch’s current tip; the build page shows <strong>Schedule</strong> as
+the trigger and records <code>schedule#&lt;id&gt;</code> as the trigger
+actor. Scheduled builds always run, even when the commit was already
+built, so a nightly build can catch flaky or time-dependent failures. A
+firing is skipped (and logged once until a run succeeds) when a
+scheduled build of the same project and branch is already queued or
+running, when the branch does not exist, when its tip has no workflow
+file, when a private project has no credential, when the project’s
+mirror is over its size limit, or when the build queue is full. A
+schedule with an invalid cron expression or time zone is logged and
+never fires. A failed repository fetch keeps the slot un-marked so it
+can retry within the tick window; missed windows after downtime are
+dropped with no catch-up builds. A project can have up to 20
+schedules.</p>
+<h2 id="pull-request-builds">Pull request builds</h2>
+<p><strong>Pull request builds</strong> are a separate, admin-only
+global setting under <strong>Settings</strong> →
+<strong>Builds</strong>, next to <strong>Automatic builds</strong>. They
+are off by default and support GitHub pull requests
+(<code>refs/pull/N/head</code>) and GitLab merge requests
+(<code>refs/merge-requests/N/head</code>) on <code>github.com</code> and
+<code>gitlab.com</code>. Merge refs are never used, and no provider API
+or webhook is involved: discovery uses the same Git access as automatic
+builds. Fork pull requests are not supported in 0.1.0: their heads are
+never fetched into the project’s mirror. A fork commit that a
+same-repository branch already reaches is treated like any other
+commit.</p>
+<ul>
+<li>Enabling the feature records the highest current pull request number
+as a baseline and seeds every existing pull request without building it.
+Only a head above the baseline, or a head that changes afterwards, is
+built. Turning the feature off, or on again, clears every project’s
+cursors and baseline as part of the setting change, so re-enabling
+always seeds the heads that exist at that moment and never builds
+changes made while the feature was off. The reset does not depend on a
+project being idle, and branch polling is not affected.</li>
+<li>Only the pull request head is built; the merge result and the
+intermediate commits of the branch are not tested.</li>
+<li>A head is eligible only when its commit is present in the project’s
+mirror, a local branch reaches it, and
+<code>.cisys/workflows/ci.yml</code> exists at that exact commit. The
+branch scope (<strong>All branches</strong> or <strong>main or master
+only</strong>) and the <strong>Automatic builds</strong> switch do not
+apply to pull request builds.</li>
+<li>A pull request build checks out the exact commit from the project’s
+mirror. If the mirror or the commit is missing, the build fails instead
+of fetching the repository again, and it never resolves or receives a
+credential. Discovery and the mirror fetch may use the resolved project
+credential, like automatic builds.</li>
+<li>If the project already has a usable build for the same commit,
+whatever started it, no new pull request build is queued. A usable build
+is any build whose status is not <code>CANCELLED</code>, so a cancelled
+pull request row never hides a queued, running or finished poll or
+manual build. The existing build keeps its own trigger, so a poll build
+is not relabelled as a pull request build, and two pull requests with
+the same head share one build. A build that failed is not retried
+automatically.</li>
+<li>Every successful discovery pass cancels queued pull request builds
+whose commit no longer belongs to any tracked, eligible pull request,
+whether it moved, closed, or became ineligible. The set is project-wide,
+so a commit shared by several pull requests is cancelled only after the
+last of them no longer needs it. Running, finished, poll and manual
+builds are left alone, and a queued build cancelled this way is queued
+again if its commit becomes needed later. A build cancelled by a user or
+admin, or one that had already started, is not revived.</li>
+<li>Because only one build row may exist per project and commit, a
+cancelled pull request row that is not revived still covers its commit:
+a later pull request pointing at the same commit gets no new build until
+retention removes the row. This is deliberate; cisys does not override
+an intentional cancellation.</li>
+<li>Turning the feature off clears every project’s pull request cursors
+and baseline and keeps the build history. The reset happens in the same
+transaction as the setting change, so it is not skipped when a project
+is busy, and a discovery pass racing the change cannot recreate the old
+cursors or baseline. Branch cursors and branch polling are untouched.
+Changing the repository URL resets the cursors in the same way. Mirrors
+are kept while automatic builds, pull request builds or mirror checkout
+for manual builds is enabled, and removed when all are off unless a
+queued or running build still needs one.</li>
+<li>The poller, the runner and pull request discovery support one
+backend instance.</li>
+</ul>
+<p>Reachability from a local branch does not prove that the head came
+from the base repository. A fork pull request whose head commit already
+exists in the base repository is built; the poller already trusts that
+commit. Treat write access to the repository as the ability to trigger a
+build: there is no approval step in 0.1.0.</p>
+<p>Discovery was verified once for each provider, on public repositories
+without a credential: GitHub still listed <code>refs/pull/1/head</code>
+for closed <code>octocat/Hello-World</code> pull request 1, and GitLab
+still listed <code>refs/merge-requests/3/head</code> for merged
+<code>gitlab-org/gitlab-test</code> merge request 3. Not verified:
+whether a head ref updates after a push, whether GitLab deletes merge
+request refs after some time, and private repositories read with a
+credential. A missing ref simply stops further builds for that
+number.</p>
+<h2 id="workflow-file">Workflow file</h2>
+<p>The workflow file format, how the image is built, and its limits are
+described in the <strong>Workflows</strong> chapter.</p>
+<h2 id="what-a-build-records">What a build records</h2>
+<p>Each build stores the requested branch, the text of the workflow file
+it read (shown on the build page), the full name of the base image it
+found, the credential reference name if one was used (returned by the
+API to admins only), the generated Dockerfile (shown on the build page),
+the base image digest when the container runtime reports one, the commit
+ID, how it was started (manual, poll, pull request or schedule) and by
+which actor, the provider and number of a pull request build, the exit
+code of the image build, which is that of the failing step (none when
+the build timed out, was cancelled or never ran), who started it, and
+when it started and finished; the duration is derived from these
+times.</p>
+<h2 id="build-logs">Build logs</h2>
+<p>The complete output of the build, standard output and standard error
+together, is stored in PostgreSQL as one large object per build,
+appended while the build runs. It is stored as the raw bytes the build
+wrote and shown as UTF-8. Output from a running build is visible within
+about five seconds; use <strong>Refresh</strong> on the build.</p>
+<ul>
+<li><code>BUILD_LOG_MAX_BYTES</code> (default 1 GiB) is a safety limit
+per build, not a normal cap. Output beyond it is read and discarded, a
+marker line is added, and the build is marked as truncated. The limit is
+exact in bytes, so if it falls inside a multi-byte character, the last
+character shown may be incomplete.</li>
+<li>A build is also marked as truncated if the log could not be stored
+completely. Logs from before this version were capped at 120 KB; those
+that reached the cap are marked as truncated.</li>
+<li>The build page shows the first 2 MiB of a log. For a running build,
+<strong>Refresh</strong> appends only the new output instead of
+downloading the log from the start; once 2 MiB are shown, it switches to
+the latest 2 MiB so new output stays visible. <strong>Download
+log</strong> saves the full log; in Chromium-based browsers it is
+written straight to the chosen file, in other browsers it is held in
+browser memory first. The backend never holds a whole log in
+memory.</li>
+<li>A visitor who is not signed in can read at most
+<code>PUBLIC_LOG_MAX_BYTES</code> (2 MiB by default) of a log in one
+response. The page requests the log in chunks and retries a rate-limited
+page after <code>Retry-After</code> from the same offset, so
+<strong>Download log</strong> can save a log larger than the limit, even
+across rate-limit windows. Signed-in members of a private project, and
+administrators, are not capped.</li>
+<li>Public pages pause their refresh while the tab is hidden and refresh
+less often when no build is running. Anonymous requests to a public
+page, its branches, its logs and the public statistics are also rate
+limited; a client that sends too many requests is told to wait and
+retry.</li>
+</ul>
+<h2 id="pinned-builds">Pinned builds</h2>
+<p>The project’s <code>LEAD</code>s and admins can <strong>Pin</strong>
+a build on its build page, and <strong>Unpin</strong> it again. A pinned
+build, with its log, is kept permanently; build retention cleanup skips
+it. Pinned builds are marked with a pin icon in the build history.</p>
+<h2 id="comments">Comments</h2>
+<p>Members of a project and admins can comment on a build at the bottom
+of its build page. Only the author can edit a comment, and only while
+they are still a member of the project; an edited comment is marked
+<strong>(edited)</strong>. The author, the project’s leads and admins
+can delete a comment. Deleting cannot be undone. Comments are also
+deleted together with their build. Anyone who can see the build can read
+its comments, including visitors of a public project who are not signed
+in.</p>
+<h2 id="email-notifications">Email notifications</h2>
+<p>Signed-in users can opt in to email notifications on their
+<strong>Profile</strong> page, separately for each area:</p>
+<ul>
+<li><strong>My builds</strong> — sends an email when a manual build you
+started passes or fails (including builds marked failed after a server
+restart). Cancelled, polled, pull request and scheduled builds do not
+send these emails.</li>
+<li><strong>Build comments</strong> — sends an email when another user
+comments on a build you started or previously commented on. Your own
+comments, edits and deletions do not send emails.</li>
+<li><strong>Other builds in my projects</strong> — sends an email when
+any other build in a project you are a direct or team member of passes
+or fails, including polled, pull request, scheduled and builds started
+by other members. A build you started yourself is left to <strong>My
+builds</strong>, and cancelled builds never send an email. Admins who
+are not project or team members do not receive these emails.</li>
+</ul>
+<p>All three options are off by default. Emails are sent to the address
+on the user’s Keycloak account. Notification rows are written in the
+same transaction as the event they describe: if they cannot be written,
+the build result is saved again on the next retry, and a comment request
+fails without saving the comment. Before sending, cisys re-checks that
+the account is enabled, still has a cisys role, still has the preference
+enabled, and still has access to the project. For private projects,
+emails contain only metadata (project name, build number, branch, status
+or commenter) and a link to the build; commit revisions, exit codes,
+build logs and comment text are omitted. Transient SMTP errors are
+retried after 30 seconds, 2, 8 and 32 minutes (five attempts in all),
+and finished delivery records are kept for 30 days or until their build
+or comment is deleted.</p>
+<p>Email delivery is off until an administrator sets both
+<code>CISYS_MAIL_FROM</code> and <code>CISYS_SMTP_HOST</code>. Optional
+settings are <code>CISYS_SMTP_PORT</code> (default <code>587</code>),
+<code>CISYS_SMTP_USERNAME</code>, <code>CISYS_SMTP_PASSWORD</code>,
+<code>CISYS_SMTP_START_TLS</code> (default <code>REQUIRED</code>),
+<code>CISYS_SMTP_TIMEOUT</code> (default <code>15s</code>),
+<code>NOTIFICATIONS_EVERY</code> (default <code>5s</code>) and
+<code>CISYS_PUBLIC_URL</code> (base URL for build links; omitted when
+blank in production). Additional delivery channels can be added through
+the <code>NotificationChannel</code> SPI.</p>
+<h2 id="build-retention">Build retention</h2>
+<p>Every hour, and a minute after startup, cisys deletes old builds of
+each project together with their logs. A finished or cancelled, unpinned
+build is deleted when either</p>
+<ul>
+<li>it finished more than the maximum age ago (default 30 days), or</li>
+<li>the project has more newer finished or cancelled, unpinned builds
+than the maximum count (default 50).</li>
+</ul>
+<p>Admins change both limits under <strong>Settings</strong> →
+<strong>Retention</strong>; <code>0</code> turns a limit off. Running
+and pinned builds are never deleted, and pinned builds do not count
+towards the limit. Deleted builds cannot be restored, so pin a build to
+keep it. <code>BUILD_RETENTION_EVERY</code> (default <code>1h</code>)
+changes how often the cleanup runs.</p>
+<h2 id="repository-urls">Repository URLs</h2>
+<p>Only HTTPS repositories on an allowed host are accepted for builds.
+Redirects, embedded credentials, query strings and fragments are
+rejected. Hosts, ports and private networks are configured by an
+administrator; see the <strong>Projects</strong> chapter.</p>
+<h2 id="private-git-repositories">Private Git repositories</h2>
+<p>cisys supports two private-repository credential methods. An
+environment-variable reference names a variable such as
+<code>CISYS_GIT_ACME_APP</code>. Alternatively, a team LEAD or admin can
+enter a token for a team under <strong>Teams</strong> (admins:
+<strong>Users</strong> → <strong>Teams</strong>); cisys encrypts it with
+AES-256-GCM using a key derived from the master key file and the team id
+as additional authenticated data, stores it on the team, and never
+returns it. Both methods are used for branch discovery and for
+automatic, pull request, scheduled and manual builds, re-runs
+included.</p>
+<ul>
+<li>The variable name starts with <code>CISYS_GIT_</code>, followed by 1
+to 80 capital letters, digits or underscores. The names that configure
+the backend, such as <code>CISYS_GIT_ALLOWED_HOSTS</code>, cannot be
+used.</li>
+<li>Only admins can set the project environment-variable reference. Team
+LEADs and admins can set or clear the team token.</li>
+<li>When a private validation project is supplied, cisys validates a new
+team token with <code>ls-remote</code> through the same URL, allowlist
+and resolver checks used for repository access. Without a project id, it
+stores the token without repository validation. The image build does not
+receive the token, so it is not stored in the image, Dockerfile, build
+row or log, and steps cannot read it.</li>
+<li>Credential resolution is: per-build admin reference, team token,
+then project environment reference. Pull request builds never use a
+credential.</li>
+<li>Never place secrets in workflow files or build output; each build
+stores its workflow file.</li>
+</ul>
+<h3 id="example-a-private-github-repository">Example: a private GitHub
+repository</h3>
+<p>This example builds the private repository
+<code>https://github.com/acme/app</code> and keeps its token in the
+variable <code>CISYS_GIT_ACME_APP</code>. It takes five steps: create a
+token on GitHub, check it, give it to the backend, create the project,
+and run a build.</p>
+<p><strong>1. Create a read-only token on GitHub.</strong> Use a
+<em>fine-grained personal access token</em>: it can be limited to the
+one repository and to reading it. Sign in to GitHub as a user who can
+read <code>acme/app</code>, then:</p>
+<ol type="1">
+<li>Select your profile picture → <strong>Settings</strong> →
+<strong>Developer settings</strong> → <strong>Personal access
+tokens</strong> → <strong>Fine-grained tokens</strong> →
+<strong>Generate new token</strong>. The form is also at <a
+href="https://github.com/settings/personal-access-tokens/new"
+class="uri">https://github.com/settings/personal-access-tokens/new</a>.</li>
+<li><strong>Token name</strong>: a name that says where the token is
+used, for example <code>cisys acme/app</code>.</li>
+<li><strong>Expiration</strong>: the shortest period you are willing to
+renew, for example 90 days. An organization may set a maximum lifetime
+(366 days unless its owners change it).</li>
+<li><strong>Description</strong> (optional): for example
+<code>Read-only checkout for the cisys build server</code>.</li>
+<li><strong>Resource owner</strong>: the account or organization that
+owns the repository, here <code>acme</code>. The token can only reach
+repositories of this owner. If the organization requires approval, a
+<strong>Justification</strong> box appears; say what the token is
+for.</li>
+<li><strong>Repository access</strong>: <strong>Only select
+repositories</strong>, then pick <code>acme/app</code> from
+<strong>Select repositories</strong>.</li>
+<li><strong>Permissions</strong> → <strong>Repository
+permissions</strong> → <strong>Contents</strong>:
+<strong>Read-only</strong>. Leave every other permission at <strong>No
+access</strong>; <strong>Metadata</strong> stays at read-only, as GitHub
+requires it.</li>
+<li>Select <strong>Generate token</strong> and copy the token, which
+starts with <code>github_pat_</code>. GitHub shows it only once; if it
+is lost, regenerate it.</li>
+</ol>
+<p>If <code>acme</code> is an organization that requires approval, the
+token is <code>pending</code> and reads only public repositories until
+an organization owner approves it under the organization’s
+<strong>Settings</strong> → <strong>Personal access tokens</strong> →
+<strong>Pending requests</strong>. A token created by an organization
+owner is approved at once. If the organization does not allow
+fine-grained tokens, ask an owner to allow them under
+<strong>Settings</strong> → <strong>Personal access tokens</strong>.</p>
+<p>A <em>classic</em> token with the <code>repo</code> scope also works,
+but it can read and write every repository its user can reach; GitHub
+recommends fine-grained tokens instead. For an organization that uses
+SAML single sign-on, a classic token must also be authorized for that
+organization (<strong>Configure SSO</strong> next to the token).</p>
+<p>A good practice is a dedicated machine user that is a read-only
+member of the repositories cisys builds, so that the token does not
+depend on one person’s account.</p>
+<p><strong>2. Check the token.</strong> Before giving the token to
+cisys, check that it can read the repository, with the same user name
+cisys sends. GitHub does not use the user name to authenticate; only the
+token counts.</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> <span class="at">-c</span> credential.helper= ls-remote https://oauth2@github.com/acme/app.git</span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Password: paste the token</span></span></code></pre></div>
+<p>The command lists the repository’s branches, for example
+<code>… refs/heads/main</code>. <em>Repository not found</em> or
+<em>Authentication failed</em> means the token cannot read
+<code>acme/app</code>: check the resource owner, the selected
+repository, the <strong>Contents</strong> permission and whether the
+token is still pending. <code>credential.helper=</code> keeps Git from
+saving the token in a credential store.</p>
+<p>On GitLab, create a <strong>project access token</strong> instead,
+under the project’s <strong>Settings</strong> → <strong>Access
+tokens</strong>, with the role <strong>Reporter</strong> and only the
+scope <code>read_repository</code>; check it the same way with the
+GitLab URL.</p>
+<p><strong>3. Give the token to the backend.</strong> For the
+environment-reference method, set the variable in the environment the
+backend starts from, then restart it. For a stored team token, open
+<strong>Teams</strong> (admins: <strong>Users</strong> →
+<strong>Teams</strong>), select the team, enter the token under
+<strong>Token</strong> and select <strong>Save token</strong>; the token
+is write-only and is never shown again. Optionally select a private
+project of the team to validate the token with <code>ls-remote</code>;
+without it the token is stored without repository validation.</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="bu">read</span> <span class="at">-rs</span> <span class="va">CISYS_GIT_ACME_APP</span>     <span class="co"># paste the token; it is not echoed or kept in the shell history</span></span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="bu">export</span> <span class="va">CISYS_GIT_ACME_APP</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> run</span></code></pre></div>
+<p>For a backend run as a systemd service, keep the token in a file that
+only the service account can read, and load it with
+<code>EnvironmentFile=</code>:</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">sudo</span> install <span class="at">-m</span> 600 <span class="at">-o</span> cisys /dev/null /etc/cisys/git.env</span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="ex">sudoedit</span> /etc/cisys/git.env      <span class="co"># add the line CISYS_GIT_ACME_APP=github_pat_...</span></span></code></pre></div>
+<div class="sourceCode" id="cb4"><pre
+class="sourceCode ini"><code class="sourceCode ini"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co"># ~cisys/.config/systemd/user/cisys.service.d/git.conf</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="kw">[Service]</span></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="dt">EnvironmentFile</span><span class="ot">=</span><span class="st">/etc/cisys/git.env</span></span></code></pre></div>
+<p>Then run
+<code>sudo systemctl --user -M cisys@ daemon-reload &amp;&amp; sudo systemctl --user -M cisys@ restart cisys</code>.
+See the <strong>Installing</strong> chapter for the service.</p>
+<p><strong>4. Create the project.</strong> Sign in to cisys as an admin
+and fill in <strong>Add a project</strong> on the
+<strong>Projects</strong> page:</p>
+<ul>
+<li><strong>Project name</strong>: <code>app</code></li>
+<li><strong>Repository URL</strong>:
+<code>https://github.com/acme/app.git</code></li>
+<li><strong>Private project</strong>: ticked; the <strong>Credential
+reference</strong> field appears</li>
+<li><strong>Team</strong>: select a team whose token should be used;
+optional</li>
+<li><strong>Credential reference</strong>:
+<code>CISYS_GIT_ACME_APP</code>, the name of the variable, not the
+token</li>
+</ul>
+<p>Then select <strong>Add project</strong>. For an existing project,
+tick <strong>Private project</strong> and enter the credential reference
+on the <strong>General</strong> tab of the project’s settings page
+instead.</p>
+<p><strong>5. Run a build.</strong> Open the project page. The branches
+panel lists the repository’s branches once the backend can read it.
+Select <strong>Build</strong> next to a branch; the build page shows the
+commit it fetched. Add direct project members on the
+<strong>Team</strong> tab of the project’s settings page.</p>
+<p><strong>When it fails:</strong></p>
+<ul>
+<li><em>Missing Git credential</em> when the branches are read, or
+<em>Build failed during checkout or container execution
+(IllegalStateException)</em> in the build log: the variable is not set,
+or is empty, in the backend’s environment. Set it and restart the
+backend.</li>
+<li><em>Unable to read branches from the repository</em>, or a failed
+checkout in the build log, while the variable is set: the token has
+expired, lacks read access to <strong>Contents</strong>, or is waiting
+for the organization’s approval. Run the check from step 2 again.</li>
+<li>A project URL change does not move or copy a team token. Queued
+builds fail closed if their captured URL no longer matches the project
+URL. Enter a new team token or reference for the new private
+repository.</li>
+<li>To renew a team token, enter the new value under
+<strong>Teams</strong>; queued builds resolve the rotated value only for
+the captured URL. To renew an environment token, update the backend
+environment and restart it. Delete a revoked token at the provider as
+soon as cisys no longer needs it.</li>
+</ul>
+<p>A queued build never uses a team token or environment-variable
+fallback for a different repository URL or team than the ones captured
+when it was queued; it fails closed. A build’s snapshotted environment
+reference and an administrator’s per-build reference are not replaced by
+a later project URL change. The stored-token snapshot sentinel is
+<code>@team-secret:&lt;teamId&gt;</code>.</p>
+<h2 id="images">Images</h2>
+<p>Admins manage build images with the <strong>Images</strong> tile on
+their home page. The page lists the images present in the container
+runtime on the backend host, with their ID, size and age.</p>
+<ul>
+<li><strong>Pull</strong> downloads an image from its registry, for
+example <code>docker.io/library/alpine:3.23</code>.</li>
+<li><strong>Remove</strong> deletes a local image and takes it off the
+allowed list.</li>
+<li>Tick the images that builds may use and select
+<strong>Save</strong>. A workflow whose <code>container</code> resolves
+to any other image fails. A workflow may name an allowed image by its
+short name, full name or ID; see <strong>Workflows</strong>.</li>
+</ul>
+<p>An image that is allowed but no longer present locally is listed
+separately, where it can be pulled again or cleared.</p>
+<h2 id="container-runtime">Container runtime</h2>
+<p>The runner is always on. It uses Podman when it is installed and
+Docker otherwise. It needs Podman 5 or later: Podman 4, as in Ubuntu
+24.04, cannot read the generated Containerfiles, and a build fails with
+<code>Podman 4.9.3 is not supported; builds need Podman 5 or later</code>.</p>
+<p><strong>Trust boundary:</strong> the runner lets project members,
+admins and anyone who can push to a watched repository execute code
+through the local container daemon. Docker socket access grants
+host-level control to the backend. These limits are not a hostile-code
+sandbox. Use a dedicated machine, disk quotas and trusted repositories,
+and do not expose this setup to the Internet. Installing the build tools
+and cloning the branch happen with network access, as root and as
+<code>65534:65534</code> respectively; the workflow’s steps run without
+network, or reach the allowed hosts through the egress proxy only. An
+allowed host can receive anything a step sends it; allow only registries
+you trust.</p>
+<h2 id="verification-status">Verification status</h2>
+<p>The image build was verified with Podman 5.8 on Linux with
+<code>alpine:3.23</code> and <code>debian:13-slim</code> base images and
+a public GitHub repository. Docker’s legacy builder was verified on
+Linux to apply the memory, CPU and process limits from the generated
+Containerfiles. It has not been verified end-to-end with a real private
+Git provider, a full Docker build, or Windows/WSL.</p>
+    <div class="doc-footer-nav">
+      <a class="prev" href="projects.html">Projects</a>
+      <a class="next" href="workflows.html">Workflows</a>
+    </div>
+  </main>
+</div>
+
+<footer class="doc-site-footer">
+  <span>EPL&nbsp;v2.0 · <a href="https://mnemosyne-systems.ai/" target="_blank">mnemosyne systems</a></span>
+  <span>Generated with pandoc from the <a href="https://github.com/mnemosyne-systems/cisys/tree/main/docs/manual/en" target="_blank">cisys manual</a></span>
+</footer>
+
+<script>
+  (function() {
+    var btn = document.getElementById('theme-toggle');
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('cisys-theme', t);
+      btn.querySelector('.icon-sun').style.display = t === 'dark' ? 'block' : 'none';
+      btn.querySelector('.icon-moon').style.display = t === 'light' ? 'block' : 'none';
+    }
+    applyTheme(localStorage.getItem('cisys-theme') || 'light');
+    btn.addEventListener('click', function() {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+  })();
+</script>
+</body>
+</html>

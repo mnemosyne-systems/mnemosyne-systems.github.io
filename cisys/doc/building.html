@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Building — cisys</title>
+  <link rel="icon" href="../favicon.ico" />
+  <link rel="stylesheet" href="doc.css" />
+  <style>
+    .doc-content img { max-width: min(100%, 760px); height: auto; display: block; border: 1px solid var(--border); border-radius: 8px; margin: 1.5rem 0; }
+    .doc-content figure { margin: 1.5rem 0; }
+    .doc-content figcaption { font-size: 0.8rem; color: var(--text-3); margin-top: 0.5rem; }
+  </style>
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('cisys-theme') || 'light');</script>
+</head>
+<body>
+
+<nav class="doc-nav">
+  <a class="doc-nav-logo" href="../index.html">
+    <img src="logo/logo-32.png" alt="" width="20" height="20" style="vertical-align:-5px;margin-right:.45rem" />CISYS
+  </a>
+  <ul class="doc-nav-links">
+    <li><a href="../index.html">Home</a></li>
+    <li><a href="../features.html">Features</a></li>
+    <li><a href="introduction.html">Docs</a></li>
+    <li><a href="../releases.html">Releases</a></li>
+    <li><a href="https://mnemosyne-systems.ai/products/cisys/" target="_blank">Support</a></li>
+  </ul>
+  <div class="doc-nav-right">
+    <a href="https://github.com/mnemosyne-systems/cisys" target="_blank">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
+      GitHub
+    </a>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+      <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</nav>
+
+<div class="doc-shell">
+  <aside class="doc-sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Overview</div>
+      <ul>
+        <li><a href="introduction.html">Introduction</a></li>
+        <li><a href="getting-started.html">Getting Started</a></li>
+        <li><a href="roles.html">Roles</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Projects &amp; Builds</div>
+      <ul>
+        <li><a href="projects.html">Projects</a></li>
+        <li><a href="builds.html">Builds</a></li>
+        <li><a href="workflows.html">Workflows</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Knowledge &amp; Reporting</div>
+      <ul>
+        <li><a href="reports.html">Reports</a></li>
+        <li><a href="articles.html">Articles</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Administration</div>
+      <ul>
+        <li><a href="users.html">Users</a></li>
+        <li><a href="branding.html">Branding</a></li>
+        <li><a href="security.html">Security</a></li>
+        <li><a href="audit.html">Audit Log</a></li>
+        <li><a href="installing.html">Installing</a></li>
+      </ul>
+    </div>
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">Development</div>
+      <ul>
+        <li><a href="architecture.html">Architecture</a></li>
+        <li><a href="building.html" class="active">Building</a></li>
+      </ul>
+    </div>
+    <hr class="sidebar-divider" />
+    <div class="sidebar-section">
+      <div class="sidebar-section-title">On this page</div>
+      <ul>
+      <li><a href="#building" id="toc-building">Building</a>
+      <ul>
+      <li><a href="#development-workflow"
+      id="toc-development-workflow">Development workflow</a></li>
+      <li><a href="#tests-and-checks" id="toc-tests-and-checks">Tests
+      and checks</a></li>
+      <li><a href="#production-build"
+      id="toc-production-build">Production build</a></li>
+      <li><a href="#postgresql-upgrades"
+      id="toc-postgresql-upgrades">PostgreSQL upgrades</a></li>
+      <li><a href="#makefile" id="toc-makefile">Makefile</a></li>
+      <li><a href="#manual" id="toc-manual">Manual</a></li>
+      </ul></li>
+      </ul>
+    </div>
+  </aside>
+
+  <main class="doc-content">
+<h1 id="building">Building</h1>
+<h2 id="development-workflow">Development workflow</h2>
+<p><a
+href="https://github.com/mnemosyne-systems/cisys/"><strong>cisys</strong></a>
+uses <a href="https://quarkus.io/">Quarkus</a> for the backend and a <a
+href="https://vite.dev/">Vite</a> dev server for the React frontend.
+They are started separately.</p>
+<p>It needs Java 25 or later, Maven, Node.js 24 and npm, and Docker
+Compose or Podman with Compose. Building the manual also needs Pandoc
+with the Eisvogel template.</p>
+<p>In development the services listen on</p>
+<ul>
+<li><code>http://localhost:6173</code> - the frontend (Vite)</li>
+<li><code>http://localhost:9080</code> - the backend API, with a Java
+debugger on port 6005</li>
+<li><code>http://localhost:9180</code> - Keycloak</li>
+<li><code>127.0.0.1:6432</code> - PostgreSQL, database, user and
+password <code>cisys</code></li>
+</ul>
+<p>Start the support services from the repository root</p>
+<div class="sourceCode" id="cb1"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> platform-start</span></code></pre></div>
+<p>create the master key once, after the first build, for team tokens
+and webhooks</p>
+<div class="sourceCode" id="cb2"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="ex">mvn</span> <span class="at">-q</span> compile</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="ex">contrib/cisys-admin</span> master-key <span class="at">-g</span></span></code></pre></div>
+<p>then the application stack</p>
+<div class="sourceCode" id="cb3"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> run</span></code></pre></div>
+<p>To stop the application press Ctrl+c in the application window,
+and</p>
+<div class="sourceCode" id="cb4"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> platform-stop</span></code></pre></div>
+<p>Use</p>
+<div class="sourceCode" id="cb5"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> clean</span></code></pre></div>
+<p>when you need to clear <code>target/</code> and force a fresh
+rebuild.</p>
+<h2 id="tests-and-checks">Tests and checks</h2>
+<div class="sourceCode" id="cb6"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> test</span></code></pre></div>
+<p>The backend tests run against a PostgreSQL container started by
+Quarkus Dev Services, so Docker or Podman must be running; they do not
+need Keycloak or the <code>make platform-start</code> database. cisys
+supports PostgreSQL only. <code>make test</code> runs the frontend lint
+(<code>npm run lint</code>), the formatting check, Checkstyle and then
+the backend tests. The frontend Vitest tests run with
+<code>npm --prefix src/frontend run test</code>, or as part of
+<code>make check</code>. The Husky <code>pre-commit</code> hook runs
+ESLint on staged frontend files; there is no <code>pre-push</code> hook.
+Bypass the hook once with <code>--no-verify</code>.</p>
+<h2 id="production-build">Production build</h2>
+<div class="sourceCode" id="cb7"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="fu">make</span> package</span></code></pre></div>
+<p>This builds the backend into <code>target/quarkus-app</code> and the
+frontend into <code>src/frontend/dist</code>. Build from a Git checkout:
+the version and commit shown to admins in the footer come from it. The
+<strong>Installing</strong> chapter covers running them.</p>
+<h2 id="postgresql-upgrades">PostgreSQL upgrades</h2>
+<p>The development database runs PostgreSQL 19. The image keeps each
+major version’s data in its own directory of the
+<code>cisys-postgres</code> volume, and PostgreSQL 19 does not start
+while the volume still holds PostgreSQL 18 data. Either start fresh with
+<code>make reset</code>, which deletes the local data, or dump the
+database with a temporary PostgreSQL 18 container and restore it into
+PostgreSQL 19 before starting cisys; <code>docs/BUILDING.md</code> lists
+the commands.</p>
+<h2 id="makefile">Makefile</h2>
+<p>The targets are</p>
+<ul>
+<li><code>all</code> - Clean, lint and run (Default)</li>
+<li><code>setup</code> - Install frontend dependencies and the Git
+hooks</li>
+<li><code>clean</code> - Clean</li>
+<li><code>lint</code> - Run the frontend ESLint check</li>
+<li><code>check</code> - Run the frontend checks (lint, Vitest tests and
+build), as CI does</li>
+<li><code>format</code> - Format the backend (OpenRewrite and
+google-java-format) and the frontend (Prettier)</li>
+<li><code>format-check</code> - Check the formatting without changing
+anything, as CI does</li>
+<li><code>checkstyle</code> - Run the Checkstyle rules in
+<code>checkstyle.xml</code></li>
+<li><code>build</code> - Build the frontend</li>
+<li><code>package</code> - Build the frontend and the backend for an
+install</li>
+<li><code>build-info</code> - Write the version and commit that admins
+see in the footer to <code>target/classes/git.properties</code>; every
+Maven build does this too</li>
+<li><code>run</code> - Run the backend and the frontend in development
+mode, after <code>build-info</code></li>
+<li><code>test</code> - Run the frontend lint, the formatting check,
+Checkstyle and the backend test cases</li>
+<li><code>docs</code> - Generate the manual</li>
+<li><code>platform-start</code> - Start compose services (PostgreSQL +
+Keycloak)</li>
+<li><code>platform-stop</code> - Stop the compose services</li>
+<li><code>reset</code> - Stop the compose services and delete their data
+volumes, after confirmation</li>
+<li><code>full</code> - Run everything (platform-start, clean, frontend,
+lint, test, build, docs, run)</li>
+</ul>
+<h2 id="manual">Manual</h2>
+<p>The manual is built with <a href="https://pandoc.org/">Pandoc</a> and
+the Eisvogel template:</p>
+<div class="sourceCode" id="cb8"><pre class="sourceCode sh"><code class="sourceCode bash"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> docs/manual/en</span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="ex">./generate-manual.sh</span></span></code></pre></div>
+<p>This creates <code>target/cisys-en.html</code> and
+<code>target/cisys-en.pdf</code>.</p>
+    <div class="doc-footer-nav">
+      <a class="prev" href="architecture.html">Architecture</a>
+      <span></span>
+    </div>
+  </main>
+</div>
+
+<footer class="doc-site-footer">
+  <span>EPL&nbsp;v2.0 · <a href="https://mnemosyne-systems.ai/" target="_blank">mnemosyne systems</a></span>
+  <span>Generated with pandoc from the <a href="https://github.com/mnemosyne-systems/cisys/tree/main/docs/manual/en" target="_blank">cisys manual</a></span>
+</footer>
+
+<script>
+  (function() {
+    var btn = document.getElementById('theme-toggle');
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('cisys-theme', t);
+      btn.querySelector('.icon-sun').style.display = t === 'dark' ? 'block' : 'none';
+      btn.querySelector('.icon-moon').style.display = t === 'light' ? 'block' : 'none';
+    }
+    applyTheme(localStorage.getItem('cisys-theme') || 'light');
+    btn.addEventListener('click', function() {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+  })();
+</script>
+</body>
+</html>

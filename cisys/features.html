@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Features — cisys</title>
+  <meta name="description" content="Everything cisys can do: public and private projects, container builds, workflows, automatic, pull request and scheduled builds, secrets, artifacts, webhooks, reports, and a secure modern stack." />
+  <link rel="icon" href="favicon.ico" />
+  <link rel="stylesheet" href="style.css" />
+  <script>document.documentElement.setAttribute('data-theme', localStorage.getItem('cisys-theme') || 'light');</script>
+</head>
+<body>
+
+<nav>
+  <a class="nav-logo" href="index.html"><img src="logo.svg" alt="" width="22" height="22" style="vertical-align:-6px;margin-right:.5rem" />CISYS</a>
+  <ul class="nav-center">
+    <li><a href="features.html" class="active">Features</a></li>
+    <li><a href="install.html">Install</a></li>
+    <li><a href="doc/introduction.html">Docs</a></li>
+    <li><a href="releases.html">Releases</a></li>
+    <li><a href="https://mnemosyne-systems.ai/products/cisys/" target="_blank">Support</a></li>
+  </ul>
+  <div class="nav-right">
+    <a class="btn-nav-ghost btn-nav-github" href="https://github.com/mnemosyne-systems/cisys" target="_blank" aria-label="GitHub"><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg></a>
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle theme">
+      <svg class="icon-sun" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+      <svg class="icon-moon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+    </button>
+  </div>
+</nav>
+
+<main>
+
+  <section class="hero" style="min-height: 36vh; padding-bottom: 2rem; display:block;">
+    <p class="hero-eyebrow">Features</p>
+    <h1 class="hero-title">Everything a build needs,<br>on your own host.</h1>
+    <p class="hero-subtitle" style="margin-bottom: 0;">
+      cisys registers Git projects, runs their workflows in disposable containers, and keeps the full build history — with roles, teams and settings that let one server be shared safely by many projects.
+    </p>
+  </section>
+
+  <section class="section reveal">
+    <div class="container">
+      <span class="section-label">Core</span>
+      <div class="sep"></div>
+      <h2 class="section-title">Projects and builds.</h2>
+      <div class="grid-3">
+        <div class="g-cell">
+          <h3>Public &amp; private projects</h3>
+          <p>Register an HTTPS Git repository as a project. Public projects get a page anyone can read; private projects are visible only to their members, their team and admins.</p>
+        </div>
+        <div class="g-cell">
+          <h3>Project pages</h3>
+          <p>Branches on the left, the build history on the right, and a <strong>Commits</strong> tab with the branch's Git history and the builds of each commit. Public projects offer badge Markdown.</p>
+        </div>
+        <div class="g-cell">
+          <h3>Build history</h3>
+          <p>Every build records its requester, status, commit ID, timing, workflow, image digest, exit code and complete output, stored in PostgreSQL.</p>
+        </div>
+        <div class="g-cell">
+          <h3>Re-run, pin &amp; comment</h3>
+          <p>Re-run a finished build on the same commit, pin a build to keep it from retention, and discuss it in comments at the bottom of the build page.</p>
+        </div>
+        <div class="g-cell">
+          <h3>Build queue</h3>
+          <p>Requests are queued and claimed in order, with configurable concurrency, queue limit and timeout. Admins see and cancel every queued and running build.</p>
+        </div>
+        <div class="g-cell">
+          <h3>Flaky build detection</h3>
+          <p>A build is marked with inconsistent results when another build of the same commit on the same branch got the opposite result.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reveal" id="triggers">
+    <div class="container">
+      <span class="section-label">Triggers &amp; workflows</span>
+      <div class="sep"></div>
+      <h2 class="section-title">Build on every change,<br>defined in the repository.</h2>
+      <div class="grid-3">
+        <div class="g-cell">
+          <h3>Workflow files</h3>
+          <p>Each branch carries <code>.cisys/workflows/ci.yml</code> with its container image, environment, dependencies, jobs and steps — reviewed like any other change.</p>
+        </div>
+        <div class="g-cell">
+          <h3>Automatic builds</h3>
+          <p>cisys polls each repository with plain Git and queues a build for every new commit, or just the branch tip. No push hook, no provider API — GitHub, GitLab and self-hosted alike.</p>
+        </div>
+        <div class="g-cell">
+          <h3>Pull request builds</h3>
+          <p>GitHub pull requests and GitLab merge requests are discovered through the same Git access and built without secrets or credentials.</p>
+        </div>
+        <div class="g-cell">
+          <h3>Scheduled builds</h3>
+          <p>Nightly or any other cadence: a branch, a five-field cron expression and a time zone, with pause and resume per schedule.</p>
+        </div>
+        <div class="g-cell">
+          <h3>Secrets &amp; artifacts</h3>
+          <p>Encrypted project secrets reach the steps through a secret mount and are masked in the log. Artifacts keep the files you name, for passed and failed builds.</p>
+        </div>
+        <div class="g-cell">
+          <h3>Build reports</h3>
+          <p>A workflow can ask for reports that run after its jobs; each report becomes a tab on the build page without changing the build's result.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section reveal" id="ops">
+    <div class="container">
+      <span class="section-label">Operations &amp; security</span>
+      <div class="sep"></div>
+      <h2 class="section-title">Ready for a shared server.</h2>
+      <div class="grid-3">
+        <div class="g-cell">
+          <h3>Isolated container builds</h3>
+          <p>Steps run as an unprivileged user without network, within memory, CPU and process limits. Allowed hosts are reached over HTTPS through an egress proxy only.</p>
+        </div>
+        <div class="g-cell">
+          <h3>Roles &amp; teams</h3>
+          <p>Member, Lead and Admin realm roles in Keycloak, plus direct project members and reusable teams with <code>MEMBER</code> and <code>LEAD</code> roles.</p>
+        </div>
+        <div class="g-cell">
+          <h3>Private Git access</h3>
+          <p>Credentials come from an encrypted team token or an admin-only environment-variable reference; the token itself is never stored in the database.</p>
+        </div>
+        <div class="g-cell">
+          <h3>Webhooks &amp; email</h3>
+          <p>HMAC-signed webhooks for finished, failed and fixed builds, with retries, and opt-in email notifications per user.</p>
+        </div>
+        <div class="g-cell">
+          <h3>Reports &amp; audit log</h3>
+          <p>Cross-project build reports with trends and PDF export, and an append-only audit log of who did what, to which object, and when.</p>
+        </div>
+        <div class="g-cell">
+          <h3>Branding &amp; themes</h3>
+          <p>Display name, colors, logo and background image — also on the Keycloak sign-in pages — with light and dark mode per user.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ─── Stack table ───────────────── -->
+  <style>
+    .cmp-wrap { border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-top: 2.5rem; }
+    .cmp-table { width: 100%; border-collapse: collapse; }
+    .cmp-table th, .cmp-table td { text-align: left; padding: 1rem 1.25rem; font-size: 0.85rem; line-height: 1.5; border-bottom: 1px solid var(--border); vertical-align: top; }
+    .cmp-table tr:last-child td { border-bottom: none; }
+    .cmp-table thead th { font-size: 0.72rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-3); font-weight: 600; }
+    .cmp-table td:first-child, .cmp-table th:first-child { color: var(--text); font-weight: 600; width: 30%; }
+    .cmp-table td.cmp-ou { color: var(--text); background: var(--amber-soft); }
+  </style>
+  <section class="section reveal">
+    <div class="container">
+      <span class="section-label">Under the hood</span>
+      <div class="sep"></div>
+      <h2 class="section-title">A modern, open stack.</h2>
+      <div class="cmp-wrap">
+        <table class="cmp-table">
+          <thead><tr><th>Layer</th><th class="cmp-ou">cisys uses</th></tr></thead>
+          <tbody>
+            <tr><td>Backend</td><td class="cmp-ou">Quarkus framework on Java 25</td></tr>
+            <tr><td>Database</td><td class="cmp-ou">PostgreSQL, with build logs as large objects</td></tr>
+            <tr><td>Identity</td><td class="cmp-ou">Keycloak Single Sign-On</td></tr>
+            <tr><td>Repository access</td><td class="cmp-ou">JGit, with a local mirror per project</td></tr>
+            <tr><td>Build containers</td><td class="cmp-ou">Podman 5 or later, or Docker</td></tr>
+            <tr><td>Frontend</td><td class="cmp-ou">React, bundled with Vite, shadcn/ui and Tailwind CSS, Red Hat Text</td></tr>
+            <tr><td>Build</td><td class="cmp-ou">Maven and Make, with Node.js and npm</td></tr>
+            <tr><td>License</td><td class="cmp-ou">Eclipse Public License v2.0</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container-sm">
+      <div class="cta-band reveal">
+        <span class="section-label" style="display:block; margin-bottom: 1.25rem;">Ready?</span>
+        <h2 class="section-title" style="font-size: clamp(1.5rem, 3vw, 2rem); letter-spacing: -0.03em; margin-bottom: 1rem;">
+          Run your first build.
+        </h2>
+        <p style="font-size: 0.95rem; color: var(--text-2); max-width: 440px; margin: 0 auto 2.5rem; line-height: 1.8;">
+          Clone the repository, run <code>make platform-start</code> and <code>make run</code>, and sign in as a member, a lead or an admin.
+        </p>
+        <div style="display: flex; gap: 0.875rem; justify-content: center; flex-wrap: wrap;">
+          <a href="install.html" class="btn-primary">Install cisys</a>
+          <a href="doc/introduction.html" class="btn-secondary">Read the docs</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <a class="footer-brand" href="index.html">CISYS</a>
+  <ul class="footer-links">
+    <li><a href="features.html">Features</a></li>
+    <li><a href="install.html">Install</a></li>
+    <li><a href="doc/introduction.html">Docs</a></li>
+    <li><a href="releases.html">Releases</a></li>
+    <li><a href="https://github.com/mnemosyne-systems/cisys" target="_blank">GitHub</a></li>
+    <li><a href="https://mnemosyne-systems.ai/products/cisys/" target="_blank">Commercial Support</a></li>
+  </ul>
+  <span class="footer-copy">EPL v2.0 · <a href="https://mnemosyne-systems.ai/" target="_blank">mnemosyne systems</a></span>
+</footer>
+
+<script>
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+</script>
+<script>
+  (function() {
+    var btn = document.getElementById('theme-toggle');
+    function applyTheme(t) {
+      document.documentElement.setAttribute('data-theme', t);
+      localStorage.setItem('cisys-theme', t);
+      btn.querySelector('.icon-sun').style.display = t === 'dark' ? 'block' : 'none';
+      btn.querySelector('.icon-moon').style.display = t === 'light' ? 'block' : 'none';
+    }
+    applyTheme(localStorage.getItem('cisys-theme') || 'light');
+    btn.addEventListener('click', function() {
+      applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+    });
+  })();
+</script>
+<script src="border-glow.js"></script>
+
+</body>
+</html>
