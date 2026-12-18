@@ -1,0 +1,23 @@
+name: main
+container: alpine:3.23
+
+dependencies:
+  - name: HTML Tidy
+    value: tidyhtml
+
+jobs:
+  - job: Check
+    steps:
+      # tidy exits 1 for warnings and 2 for errors; only errors fail the build.
+      - name: Check HTML
+        run: |
+          status=0
+          for f in $(find . -name '*.html' -not -path './.git/*' | sort); do
+            rc=0
+            tidy -errors -quiet --show-warnings no "$f" > /dev/null || rc=$?
+            if [ "$rc" -ge 2 ]; then
+              echo "Errors in $f"
+              status=1
+            fi
+          done
+          exit $status
